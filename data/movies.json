@@ -1,5 +1,65 @@
 [
   {
+    "id": "757279-april-x-2026-hindi-dual-audio-web-dl-720p-480p-1080p",
+    "title": "April X 2026",
+    "slug": "757279-april-x-2026-hindi-dual-audio-web-dl-720p-480p-1080p",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt30850718/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt30850718/img",
+    "imdb": {
+      "id": "tt1795958282",
+      "rating": "4.8",
+      "title": "April X 2026",
+      "director": "Michel K. Parandi",
+      "cast": [
+        "Connor Storrie",
+        "Lilly Krug",
+        "Tudor Chirilă"
+      ],
+      "genres": "Action, Thriller, Science Fiction, Drama",
+      "summary": "When his twin sister April (Lilly Krug) goes missing, Bax (Connor Storrie) searches every corner of their futuristic, post-Soviet cityscape to find her. Ultimately descending into a violent criminal underworld and madness, Bax is forced to confront the cost of identity, love, and survival."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 78,
+      "post_link": "https://t.me/c/4487173033/78",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/78.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl"
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/78.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/78.mp4",
+    "fastdl_url": "https://nexdrive.help/genxfm477626328033466/",
+    "qualities": [
+      {
+        "quality_name": "720p HD",
+        "file_id": "757279-april-x-2026-hindi-dual-audio-web-dl-720p-480p-1080p",
+        "filecode": "757279-april-x-2026-hindi-dual-audio-web-dl-720p-480p-1080p",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/78.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/78.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/78.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/78"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://nexdrive.help/genxfm477626328033466/"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "rahun-main-tere-rubaru-2026-hindi-movie",
     "title": "Rahun Main Tere Rubaru (2026) Hindi Movie",
     "slug": "rahun-main-tere-rubaru-2026-hindi-movie",
