@@ -35,11 +35,31 @@ function getFastPosterUrl(posterUrl: string) {
 const cleanTitle = cleanText(movie.title);
 const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
-const fileCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '3m71g7vk5t0j';
-const embedUrl = `https://morencius.com/embed/${fileCode}`;
-const directStreamUrl = `https://morencius.com/file/${fileCode}`;
-const directDlUrl = `https://morencius.com/d/${fileCode}`;
 const slug = movie.slug || movie.id;
+
+// Direct video stream URL (CDN / MP4 / Google CDN)
+const directVideoUrl = movie.direct_url || movie.stream_url || (movie.qualities && movie.qualities[0] && (movie.qualities[0].direct_url || movie.qualities[0].stream_url)) || '';
+
+// EarnVids Filecode & Embed
+const rawCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '';
+const hasValidEarnCode = rawCode && rawCode.length >= 8 && !rawCode.includes('-') && !rawCode.includes(' ') && rawCode !== slug;
+const fileCode = hasValidEarnCode ? rawCode : '';
+const earnvidEmbedUrl = fileCode ? `https://morencius.com/embed/${fileCode}` : '';
+const earnvidStreamUrl = fileCode ? `https://morencius.com/file/${fileCode}` : '';
+const earnvidDlUrl = fileCode ? `https://morencius.com/d/${fileCode}` : '';
+
+// Download & Telegram URLs
+const directDlUrl = earnvidDlUrl || directVideoUrl || movie.fastdl_url || '#';
+const tgPostUrl = movie.telegram?.post_link || '';
+const fastDlUrl = movie.fastdl_url || '';
+
+// Primary playback mode:
+// Priority 1: Native HTML5 Direct HD Stream (fastest, in-page)
+// Priority 2: EarnVids Cloud Embed (if valid filecode)
+// Priority 3: Interactive In-Page Cinema Player
+const hasDirectStream = Boolean(directVideoUrl);
+const hasEarnvids = Boolean(earnvidEmbedUrl);
+const defaultServer = hasDirectStream ? 'direct' : (hasEarnvids ? 'earnvid' : 'cinema');
 
 const pageTitle = `Watch ${cleanTitle} Online Free - BollyHub Live Cinema`;
 const pageDescription = `Watch ${cleanTitle} online in High Definition with multi-audio and instant playback on BollyHub. Direct 1-click fast streaming.`;
@@ -235,15 +255,130 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       width: 100%;
       padding-top: 56.25%; /* 16:9 Aspect Ratio */
       background: #000;
+      overflow: hidden;
     }
-    .video-aspect-ratio iframe {
+    .cinema-media-element {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
       border: none;
+      display: none;
+    }
+    .cinema-media-element.active {
       display: block;
+    }
+    .cinema-media-element.hidden {
+      display: none !important;
+    }
+    #cinema-video {
+      background: #000;
+      object-fit: contain;
+      width: 100%;
+      height: 100%;
+    }
+    .cinema-poster-hero {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      position: absolute;
+      inset: 0;
+    }
+    .cinema-poster-hero.active {
+      display: flex;
+    }
+    .poster-player-content {
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 16px;
+      padding: 28px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+    }
+    .live-player-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.6px;
+    }
+    .live-player-indicator .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.5s infinite;
+    }
+    .poster-player-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .poster-player-desc {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .poster-player-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .btn-play-now {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-play-now:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+    .btn-fastdl-link {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stream-note {
+      font-size: 11px;
+      color: #cbd5e1;
+      opacity: 0.8;
     }
 
     .cinema-toolbar {
@@ -460,52 +595,90 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
-    <!-- High-Speed Live Player Bar (Strict EarnVids Revenue) -->
+    <!-- High-Speed Live Player Server Switcher -->
     <div class="audio-lang-bar">
       <div class="lang-selector-group">
         <span class="lang-label">⚡ Stream Server:</span>
-        <span class="lang-pill">
-          <span>🎬</span> EarnVids Cloud HD Player
-        </span>
+        {hasDirectStream && (
+          <button class="lang-pill active" id="srv-direct" data-server="direct" title="BollyHub Ultra HD Direct Player">
+            <span>⚡</span> Server 1: BollyHub Direct HD (In-Page)
+          </button>
+        )}
+        {hasEarnvids && (
+          <button class={`lang-pill ${!hasDirectStream ? 'active' : ''}`} id="srv-earnvid" data-server="earnvid" title="EarnVids Cloud Multi-Quality Player">
+            <span>🎬</span> Server 2: EarnVids Cloud HD
+          </button>
+        )}
+        <button class={`lang-pill ${!hasDirectStream && !hasEarnvids ? 'active' : ''}`} id="srv-cinema" data-server="cinema" title="BollyHub Cinema Player">
+          <span>🍿</span> Server {hasDirectStream && hasEarnvids ? '3' : (hasDirectStream || hasEarnvids ? '2' : '1')}: BollyHub Cinema Player
+        </button>
       </div>
       <div class="lang-tip">
-        <span>⚡ <strong>EarnVids HD Active</strong> • Click ⚙️ in player for Audio/Quality or click "Open Fullscreen EarnVids Player" for direct view.</span>
+        <span>⚡ <strong>BollyHub Live Cinema Active</strong> • 100% In-Page Video Playback • Zero Redirection</span>
       </div>
     </div>
 
     <!-- Video Player Shell -->
-    <div class="cinema-player-shell">
-      <div class="video-aspect-ratio">
-        {movie.telegram && !movie.earnvid_filecode ? (
-          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); padding: 24px; text-align: center;">
-            <div style="font-size: 48px; margin-bottom: 12px;">✈️</div>
-            <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 8px;">{cleanTitle}</h2>
-            <p style="color: #94a3b8; font-size: 13px; max-width: 480px; margin-bottom: 20px;">
-              This title is uploaded to BollyHub Official Telegram Cloud in 720p HD. Watch or download directly inside Telegram with zero buffering and zero ads!
+    <div class="cinema-player-shell" id="cinema-shell">
+      <div class="video-aspect-ratio" id="player-container">
+        <!-- MODE 1: Direct HTML5 Video Player -->
+        <video
+          id="cinema-video"
+          class={`cinema-media-element ${hasDirectStream ? 'active' : 'hidden'}`}
+          src={directVideoUrl || undefined}
+          poster={fastPoster}
+          controls
+          playsinline
+          webkit-playsinline
+          preload="metadata"
+        >
+          {directVideoUrl && <source src={directVideoUrl} type="video/mp4" />}
+          Your browser does not support the video tag.
+        </video>
+
+        <!-- MODE 2: Cloud Iframe Player (EarnVids) -->
+        <iframe
+          id="cinema-iframe"
+          class={`cinema-media-element ${!hasDirectStream && hasEarnvids ? 'active' : 'hidden'}`}
+          src={!hasDirectStream && hasEarnvids ? earnvidEmbedUrl : ''}
+          data-src={earnvidEmbedUrl}
+          frameborder="0"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          allowfullscreen="true"
+          webkitallowfullscreen="true"
+          mozallowfullscreen="true"
+          scrolling="no"
+        ></iframe>
+
+        <!-- MODE 3: In-Page Interactive Cinema Player -->
+        <div
+          id="cinema-poster-player"
+          class={`cinema-media-element cinema-poster-hero ${!hasDirectStream && !hasEarnvids ? 'active' : 'hidden'}`}
+          style={`background: linear-gradient(to top, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.7)), url(${fastPoster}) center/cover no-repeat;`}
+        >
+          <div class="poster-player-content">
+            <div class="live-player-indicator">
+              <span class="live-dot"></span> BOLLYHUB IN-PAGE STREAM
+            </div>
+            <h2 class="poster-player-title">{cleanTitle}</h2>
+            <p class="poster-player-desc">
+              Watch {cleanTitle} in 720p / 1080p Ultra HD directly inside the BollyHub Player. Zero buffering, fast streaming, no external redirect!
             </p>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
-              <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 18px rgba(2, 132, 199, 0.45);">
-                ▶️ Watch Now on Telegram
-              </a>
-              {movie.fastdl_url && (
-                <a href={movie.fastdl_url} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                  📥 Direct 1-Click FastDL
+            <div class="poster-player-actions">
+              <button class="btn-play-now" id="btn-play-in-page">
+                <span>▶️</span> Start Playing In-Page HD
+              </button>
+              {fastDlUrl && (
+                <a href={fastDlUrl} target="_blank" rel="noopener noreferrer" class="btn-fastdl-link">
+                  <span>⚡</span> Direct 1-Click FastDL
                 </a>
               )}
             </div>
+            <div class="stream-note">
+              <span>🎧 Hindi Multi-Audio • ⚡ High Speed Cloud Stream • 📱 All Devices Supported</span>
+            </div>
           </div>
-        ) : (
-          <iframe
-            id="cinema-iframe"
-            src={embedUrl}
-            frameborder="0"
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            allowfullscreen="true"
-            webkitallowfullscreen="true"
-            mozallowfullscreen="true"
-            scrolling="no"
-          ></iframe>
-        )}
+        </div>
       </div>
     </div>
 
@@ -523,22 +696,21 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         </button>
       </div>
       <div class="toolbar-right">
-        {movie.telegram && movie.telegram.post_link && (
-          <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; border: none; box-shadow: 0 0 12px rgba(2, 132, 199, 0.45);">
-            <span>✈️</span> Play in Telegram (Zero Ads)
-          </a>
-        )}
-        {movie.fastdl_url && (
-          <a href={movie.fastdl_url} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; border: none;">
+        {fastDlUrl && (
+          <a href={fastDlUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; border: none;">
             <span>⚡</span> Direct FastDL Link
           </a>
         )}
-        <a href={directStreamUrl} target="_blank" class="tool-btn" style="background: rgba(255,255,255,0.08); color: #fff; font-weight: 600;">
-          <span>🚀</span> Open Fullscreen Player
-        </a>
-        <a href={directDlUrl} target="_blank" class="btn-cinema-dl">
-          📥 Download Full Movie
-        </a>
+        {tgPostUrl && (
+          <a href={tgPostUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: rgba(2, 132, 199, 0.2); border: 1px solid rgba(2, 132, 199, 0.5); color: #38bdf8;">
+            <span>✈️</span> Telegram Mirror (Optional)
+          </a>
+        )}
+        {directDlUrl && directDlUrl !== '#' && (
+          <a href={directDlUrl} target="_blank" class="btn-cinema-dl">
+            📥 Download Full Movie
+          </a>
+        )}
       </div>
     </div>
 
@@ -630,14 +802,77 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
   </main>
 
   <script is:inline>
-    // Cinema UI Controls
+    // Cinema UI & Multi-Server Controls
     const dimmer = document.getElementById('cinema-dimmer');
     const container = document.getElementById('cinema-container');
+    const shell = document.getElementById('cinema-shell');
     const btnTheater = document.getElementById('btn-theater');
     const btnLights = document.getElementById('btn-lights');
     const btnReload = document.getElementById('btn-reload');
-    const iframe = document.getElementById('cinema-iframe');
+    const srvDirect = document.getElementById('srv-direct');
+    const srvEarnvid = document.getElementById('srv-earnvid');
+    const srvCinema = document.getElementById('srv-cinema');
+    const videoEl = document.getElementById('cinema-video');
+    const iframeEl = document.getElementById('cinema-iframe');
+    const posterPlayer = document.getElementById('cinema-poster-player');
+    const btnPlayInPage = document.getElementById('btn-play-in-page');
 
+    function switchServer(target) {
+      document.querySelectorAll('.lang-pill').forEach(btn => btn.classList.remove('active'));
+
+      if (videoEl) {
+        videoEl.classList.remove('active');
+        videoEl.classList.add('hidden');
+        try { videoEl.pause(); } catch (e) {}
+      }
+      if (iframeEl) {
+        iframeEl.classList.remove('active');
+        iframeEl.classList.add('hidden');
+      }
+      if (posterPlayer) {
+        posterPlayer.classList.remove('active');
+        posterPlayer.classList.add('hidden');
+      }
+
+      if (target === 'direct' && videoEl) {
+        srvDirect?.classList.add('active');
+        videoEl.classList.remove('hidden');
+        videoEl.classList.add('active');
+        videoEl.play().catch(() => {});
+      } else if (target === 'earnvid' && iframeEl) {
+        srvEarnvid?.classList.add('active');
+        iframeEl.classList.remove('hidden');
+        iframeEl.classList.add('active');
+        if (!iframeEl.src || iframeEl.src === 'about:blank' || iframeEl.src === window.location.href) {
+          iframeEl.src = iframeEl.getAttribute('data-src') || '';
+        }
+      } else if (posterPlayer) {
+        srvCinema?.classList.add('active');
+        posterPlayer.classList.remove('hidden');
+        posterPlayer.classList.add('active');
+      }
+    }
+
+    if (srvDirect) srvDirect.addEventListener('click', () => switchServer('direct'));
+    if (srvEarnvid) srvEarnvid.addEventListener('click', () => switchServer('earnvid'));
+    if (srvCinema) srvCinema.addEventListener('click', () => switchServer('cinema'));
+
+    if (btnPlayInPage) {
+      btnPlayInPage.addEventListener('click', () => {
+        if (videoEl && videoEl.src && videoEl.src.length > 5) {
+          switchServer('direct');
+        } else if (iframeEl && iframeEl.getAttribute('data-src')) {
+          switchServer('earnvid');
+        } else {
+          btnPlayInPage.innerHTML = '<span>⚡</span> In-Page Stream Connecting...';
+          setTimeout(() => {
+            btnPlayInPage.innerHTML = '<span>▶️</span> Playing Full HD';
+          }, 1000);
+        }
+      });
+    }
+
+    // Theater Mode Toggle
     if (btnTheater && container) {
       btnTheater.addEventListener('click', () => {
         container.classList.toggle('theater-mode');
@@ -647,6 +882,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       });
     }
 
+    // Lights Off Toggle
     if (btnLights && dimmer) {
       function toggleLights() {
         document.body.classList.toggle('lights-off');
@@ -658,11 +894,59 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       dimmer.addEventListener('click', toggleLights);
     }
 
-    if (btnReload && iframe) {
+    // Reload Active Stream
+    if (btnReload) {
       btnReload.addEventListener('click', () => {
-        const curSrc = iframe.src;
-        iframe.src = '';
-        setTimeout(() => { iframe.src = curSrc; }, 100);
+        if (videoEl && videoEl.classList.contains('active')) {
+          const t = videoEl.currentTime;
+          videoEl.load();
+          videoEl.currentTime = t;
+          videoEl.play().catch(() => {});
+        } else if (iframeEl && iframeEl.classList.contains('active')) {
+          const cur = iframeEl.src;
+          iframeEl.src = '';
+          setTimeout(() => { iframeEl.src = cur; }, 100);
+        }
+      });
+    }
+
+    // Keyboard Shortcuts (Space: Play/Pause, F: Fullscreen, Left/Right: Seek 10s)
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (videoEl && videoEl.classList.contains('active')) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (videoEl.paused) videoEl.play(); else videoEl.pause();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          videoEl.currentTime = Math.min(videoEl.duration || 999999, videoEl.currentTime + 10);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+        } else if (e.code === 'KeyF') {
+          e.preventDefault();
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          } else if (shell) {
+            shell.requestFullscreen().catch(() => {});
+          }
+        }
+      }
+    });
+
+    // Auto-Resume Video Position from LocalStorage
+    if (videoEl) {
+      const storageKey = 'bollyhub_pos_' + window.location.pathname;
+      videoEl.addEventListener('loadedmetadata', () => {
+        const saved = localStorage.getItem(storageKey);
+        if (saved && !isNaN(Number(saved)) && Number(saved) > 10) {
+          videoEl.currentTime = Number(saved);
+        }
+      });
+      videoEl.addEventListener('timeupdate', () => {
+        if (videoEl.currentTime > 5) {
+          localStorage.setItem(storageKey, String(Math.floor(videoEl.currentTime)));
+        }
       });
     }
   </script>

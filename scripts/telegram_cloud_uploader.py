@@ -98,7 +98,7 @@ def save_skipped(slug):
     with open(SKIPPED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(skipped), f, indent=2)
 
-def sync_movie_to_website_catalog(movie, msg_id, target_chat):
+def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
     """
     Automatically syncs newly posted Telegram movie/series to BollyHub website catalog (data/movies.json).
     Ensures that as soon as a movie is uploaded to Telegram, it instantly appears on the website homepage
@@ -163,14 +163,22 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat):
             "channel_link": CHANNEL_LINK
         },
         "canplay": 1,
+        "direct_url": direct_url or fastdl,
+        "stream_url": direct_url or fastdl,
         "fastdl_url": fastdl,
         "qualities": [
             {
                 "quality_name": movie.get("qualityName") or "720p HD",
                 "file_id": slug,
                 "filecode": slug,
+                "direct_url": direct_url or fastdl,
+                "stream_url": direct_url or fastdl,
                 "embed_url": "",
                 "mirrors": [
+                    {
+                        "provider": "BollyHub Direct HD Stream (In-Page Player)",
+                        "url": direct_url or fastdl
+                    },
                     {
                         "provider": "Telegram Cloud HD Stream (In-App Instant Play)",
                         "url": tg_post_link
@@ -1884,7 +1892,7 @@ async def main():
             msg_id = await upload_movie_to_telegram(client, target_chat, movie, temp_video, thumb_path)
             if msg_id:
                 save_posted(slug)
-                sync_movie_to_website_catalog(movie, msg_id, target_chat)
+                sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url)
                 successful_uploads += 1
                 print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} to Telegram Channel!")
 
