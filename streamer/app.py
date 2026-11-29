@@ -80,17 +80,21 @@ async def stream_video(request):
     except Exception as e:
         return web.Response(text=f"Streaming error: {e}", status=500)
 
-async def init_app():
+async def on_startup(app):
     await client.start(bot_token=BOT_TOKEN)
     print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
 
+async def on_cleanup(app):
+    await client.disconnect()
+
+def create_app():
     app = web.Application()
     app.router.add_get("/", health_check)
     app.router.add_get("/stream/{msg_id}", stream_video)
+    app.on_startup.append(on_startup)
+    app.on_cleanup.append(on_cleanup)
     return app
 
 if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    app = loop.run_until_complete(init_app())
     print(f"🚀 BollyHub MTProto Streamer starting on port {PORT}...")
-    web.run_app(app, host="0.0.0.0", port=PORT)
+    web.run_app(create_app(), host="0.0.0.0", port=PORT)
