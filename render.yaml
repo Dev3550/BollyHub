@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: bollyhub-streamer
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: streamer
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
