@@ -1,5 +1,56 @@
 [
   {
+    "id": "pati-patni-aur-woh-2-2026-hindi-movie",
+    "title": "Pati Patni Aur Woh Do (2026) Hindi Movie",
+    "slug": "pati-patni-aur-woh-2-2026-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt33054858/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt33054858/img",
+    "imdb": {
+      "id": "tt1795949942",
+      "rating": "5.7",
+      "title": "Pati Patni Aur Woh Do (2026) Hindi Movie",
+      "director": "Mudassar Aziz",
+      "cast": [
+        "Ayushmann Khurrana",
+        "Wamiqa Gabbi",
+        "Rakul Preet Singh"
+      ],
+      "genres": "Comedy, Drama, Romance",
+      "summary": "A seemingly perfect marriage in Prayagraj takes an unexpected turn when one decision leads to a chain of misunderstandings, suspicion, and comedic chaos."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 74,
+      "post_link": "https://t.me/c/4487173033/74",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl"
+    },
+    "canplay": 1,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=QkpwOWNPUEU3eE9MZDMrd1NWZ05YYUxxQ0RINHNhWmlzL2YyQjlqV0NhM1VDZmFGNTZ6ck9oanh4d3FNYWhIUA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Pati Patni Aur Woh 2 (2026) Hindi 720p [940MB]",
+        "file_id": "pati-patni-aur-woh-2-2026-hindi-movie",
+        "filecode": "pati-patni-aur-woh-2-2026-hindi-movie",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "Telegram Cloud HD Stream (In-App Instant Play)",
+            "url": "https://t.me/c/4487173033/74"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=QkpwOWNPUEU3eE9MZDMrd1NWZ05YYUxxQ0RINHNhWmlzL2YyQjlqV0NhM1VDZmFGNTZ6ck9oanh4d3FNYWhIUA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "marjaavaan-2019",
     "title": "Marjaavaan (2019)",
     "slug": "marjaavaan-2019",
