@@ -19,6 +19,8 @@ import asyncio
 from pathlib import Path
 import requests
 import urllib.parse
+import secrets
+import subprocess
 
 # Try importing Telethon
 try:
@@ -500,7 +502,6 @@ def extract_from_bollyspice_html(html, page_url):
 
 def search_bollyflix_tours(query):
     """Searches BollyFlix Tours (Site 1) for query and returns extracted movie dict if found."""
-    import urllib.parse
     from bs4 import BeautifulSoup
     domains = ["https://new1.bollyflix.tours", "https://bollyflix.tours"]
     words = [w.lower() for w in re.split(r'[^a-zA-Z0-9]+', query) if len(w) > 2 and w.lower() not in ['hindi', 'dual', 'audio', 'movie', 'download', '720p', '480p', '1080p']]
@@ -575,7 +576,6 @@ def search_bollyspice(query):
 
 def search_bollyflixi(query):
     """Searches BollyFlixi (Site 3) for query and returns extracted movie dict if found."""
-    import urllib.parse
     from bs4 import BeautifulSoup
     words = [w.lower() for w in re.split(r'[^a-zA-Z0-9]+', query) if len(w) > 2 and w.lower() not in ['hindi', 'dual', 'audio', 'movie', 'download', '720p', '480p', '1080p']]
     clean_q = " ".join(words) if words else query
@@ -789,6 +789,110 @@ def load_all_categorized_movies():
 
     return categories
 
+FASTDL_CF_IPS = ["104.21.19.167", "172.67.186.252"]
+
+def resolve_fast_dl_one(url, session=None):
+    """
+    Resolves fast-dl.one landing pages (e.g. https://fast-dl.one/dl/845d5c)
+    by interacting with their dynamic prepare=1 AJAX API to obtain direct Google CDN URL.
+    Includes Cloudflare IP resolution fallback in case local ISP DNS is poisoned.
+    """
+    from bs4 import BeautifulSoup
+
+    if not session:
+        session = requests.Session()
+    session.headers.update(BROWSER_HEADERS)
+
+    html = None
+    try:
+        r = session.get(url, headers={"Referer": url}, timeout=12)
+        if r.status_code == 200:
+            html = r.text
+    except Exception as e:
+        print(f"      ℹ️ fast-dl.one fetch notice: {e}. Trying Cloudflare IP direct...")
+
+    if not html or "<title>Fast Download Server</title>" not in html:
+        for ip in FASTDL_CF_IPS:
+            try:
+                res = subprocess.run([
+                    "curl", "-s", "-L",
+                    "--resolve", f"fast-dl.one:443:{ip}",
+                    "-H", f"User-Agent: {BROWSER_HEADERS['User-Agent']}",
+                    url
+                ], capture_output=True, text=True, timeout=12)
+                if "<title>Fast Download Server</title>" in res.stdout:
+                    html = res.stdout
+                    break
+            except Exception:
+                continue
+
+    if not html:
+        return None
+
+    soup = BeautifulSoup(html, "html.parser")
+    btn = soup.find("a", id="download-button") or soup.find("a", href=lambda h: h and "dl.php" in h)
+    if not btn or not btn.get("href"):
+        return None
+
+    href = btn["href"]
+    base_url = urllib.parse.urljoin(url, href)
+    parsed = urllib.parse.urlparse(base_url)
+    qs = urllib.parse.parse_qs(parsed.query)
+
+    qs['prepare'] = ['1']
+    qs['hash'] = [secrets.token_hex(12)]
+    qs['cfs'] = [secrets.token_hex(8)]
+
+    flat_qs = {k: v[0] for k, v in qs.items()}
+    prepare_url = urllib.parse.urlunparse((
+        parsed.scheme,
+        parsed.netloc,
+        parsed.path,
+        parsed.params,
+        urllib.parse.urlencode(flat_qs),
+        parsed.fragment
+    ))
+
+    json_text = None
+    try:
+        jr = session.get(prepare_url, headers={
+            "Accept": "application/json",
+            "Referer": url
+        }, timeout=15)
+        if jr.status_code == 200:
+            json_text = jr.text
+    except Exception:
+        pass
+
+    if not json_text or '"url"' not in json_text:
+        for ip in FASTDL_CF_IPS:
+            try:
+                res = subprocess.run([
+                    "curl", "-s",
+                    "--resolve", f"fast-dl.one:443:{ip}",
+                    "-H", f"User-Agent: {BROWSER_HEADERS['User-Agent']}",
+                    "-H", "Accept: application/json",
+                    "-H", f"Referer: {url}",
+                    prepare_url
+                ], capture_output=True, text=True, timeout=12)
+                if '"url"' in res.stdout:
+                    json_text = res.stdout
+                    break
+            except Exception:
+                continue
+
+    if json_text:
+        try:
+            data = json.loads(json_text)
+            if data.get("ok") and data.get("url"):
+                cdn_url = data["url"]
+                print(f"      ⚡ Successfully resolved fast-dl.one to Google CDN: {cdn_url[:65]}...")
+                return cdn_url
+        except Exception:
+            pass
+
+    return None
+
 def resolve_single_chain(start_url, session):
     """
     Follows redirects through fastdl, gdflix, instadl, and pages.dev to obtain direct Google CDN URL.
@@ -797,6 +901,10 @@ def resolve_single_chain(start_url, session):
     curr = start_url
     for hop in range(8):
         try:
+            if "fast-dl.one" in curr:
+                direct = resolve_fast_dl_one(curr, session)
+                if direct:
+                    return direct
             res = session.get(curr, headers={**BROWSER_HEADERS, "Referer": curr}, allow_redirects=False, timeout=20)
             
             if res.status_code in (301, 302, 307, 308):
@@ -876,6 +984,12 @@ def resolve_direct_link(start_url):
         return start_url
 
     session = requests.Session()
+
+    if "fast-dl.one" in start_url:
+        direct = resolve_fast_dl_one(start_url, session)
+        if direct:
+            return direct
+
     # Path A: Try primary start URL chain
     direct = resolve_single_chain(start_url, session)
     if direct:
