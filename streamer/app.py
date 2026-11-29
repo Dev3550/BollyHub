@@ -21,6 +21,17 @@ async def health_check(request):
         "streaming_active": True
     }, headers={"Access-Control-Allow-Origin": "*"})
 
+# In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
+MSG_CACHE = {}
+
+async def get_cached_message(msg_id: int):
+    if msg_id in MSG_CACHE:
+        return MSG_CACHE[msg_id]
+    msg = await client.get_messages(CHAT_ID, ids=msg_id)
+    if msg and msg.media:
+        MSG_CACHE[msg_id] = msg
+    return msg
+
 async def stream_video(request):
     raw_id = request.match_info.get("msg_id", "").replace(".mp4", "").replace(".mkv", "")
     try:
@@ -29,7 +40,7 @@ async def stream_video(request):
         return web.Response(text="Invalid message ID", status=400)
 
     try:
-        msg = await client.get_messages(CHAT_ID, ids=msg_id)
+        msg = await get_cached_message(msg_id)
         if not msg or not msg.media:
             return web.Response(text="Movie video media not found in Telegram channel", status=404)
 
@@ -44,15 +55,10 @@ async def stream_video(request):
             m = re.match(r"bytes=(\d+)-(\d*)", range_header)
             if m:
                 from_bytes = int(m.group(1))
-                if m.group(2):
+                if m.group(2) and int(m.group(2)) < file_size:
                     until_bytes = int(m.group(2))
 
-        # Cloudflare Edge friendly chunk slicing (max 2MB per segment)
         req_length = until_bytes - from_bytes + 1
-        chunk_limit = 2 * 1024 * 1024
-        if req_length > chunk_limit:
-            until_bytes = from_bytes + chunk_limit - 1
-            req_length = until_bytes - from_bytes + 1
 
         headers = {
             "Content-Type": mime_type,
@@ -68,16 +74,27 @@ async def stream_video(request):
         resp = web.StreamResponse(status=206 if range_header else 200, headers=headers)
         await resp.prepare(request)
 
-        async for chunk in client.iter_download(msg.media, offset=from_bytes, request_size=req_length):
+        # Telegram MTProto Native 512KB Fast Block Streaming
+        bytes_sent = 0
+        async for chunk in client.iter_download(
+            msg.media,
+            offset=from_bytes,
+            request_size=512 * 1024,
+            chunk_size=512 * 1024
+        ):
             await resp.write(chunk)
-            from_bytes += len(chunk)
-            if from_bytes > until_bytes:
+            bytes_sent += len(chunk)
+            if bytes_sent >= req_length:
                 break
 
         await resp.write_eof()
         return resp
 
+    except (ConnectionResetError, asyncio.CancelledError):
+        # Client sought or closed browser player cleanly
+        return web.Response(status=200)
     except Exception as e:
+        print(f"Stream error for msg {msg_id}: {e}")
         return web.Response(text=f"Streaming error: {e}", status=500)
 
 async def on_startup(app):
