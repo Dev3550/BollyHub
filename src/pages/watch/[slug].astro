@@ -37,9 +37,9 @@ const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
 const slug = movie.slug || movie.id;
 
-// Direct video stream URL (CDN / MP4 / Google CDN / Telegram MTProto Streamer)
+// Direct video stream URL (Priority 1: BollyHub MTProto Streamer via Telegram Cloud)
 const tgStreamUrl = movie.telegram?.message_id ? `https://bollyhub-streamer.onrender.com/stream/${movie.telegram.message_id}.mp4` : '';
-const directVideoUrl = movie.direct_url || movie.stream_url || tgStreamUrl || (movie.qualities && movie.qualities[0] && (movie.qualities[0].direct_url || movie.qualities[0].stream_url)) || '';
+const directVideoUrl = tgStreamUrl || movie.stream_url || movie.direct_url || (movie.qualities && movie.qualities[0] && (movie.qualities[0].stream_url || movie.qualities[0].direct_url)) || '';
 
 // EarnVids Filecode & Embed
 const rawCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '';
