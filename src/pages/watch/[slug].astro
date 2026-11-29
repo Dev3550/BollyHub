@@ -62,8 +62,8 @@ const hasDirectStream = Boolean(directVideoUrl);
 const hasEarnvids = Boolean(earnvidEmbedUrl);
 const defaultServer = hasDirectStream ? 'direct' : (hasEarnvids ? 'earnvid' : 'cinema');
 
-const pageTitle = `Watch ${cleanTitle} Online Free - BollyHub Live Cinema`;
-const pageDescription = `Watch ${cleanTitle} online in High Definition with multi-audio and instant playback on BollyHub. Direct 1-click fast streaming.`;
+const pageTitle = `Watch ${cleanTitle} Online Free - BollyHub`;
+const pageDescription = `Watch ${cleanTitle} online in High Definition with multi-audio and instant playback on BollyHub.`;
 ---
 
 <Layout
@@ -596,29 +596,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
-    <!-- High-Speed Live Player Server Switcher -->
-    <div class="audio-lang-bar">
-      <div class="lang-selector-group">
-        <span class="lang-label">⚡ Stream Server:</span>
-        {hasDirectStream && (
-          <button class="lang-pill active" id="srv-direct" data-server="direct" title="BollyHub Ultra HD Direct Player">
-            <span>⚡</span> Server 1: BollyHub Direct HD (In-Page)
-          </button>
-        )}
-        {hasEarnvids && (
-          <button class={`lang-pill ${!hasDirectStream ? 'active' : ''}`} id="srv-earnvid" data-server="earnvid" title="EarnVids Cloud Multi-Quality Player">
-            <span>🎬</span> Server 2: EarnVids Cloud HD
-          </button>
-        )}
-        <button class={`lang-pill ${!hasDirectStream && !hasEarnvids ? 'active' : ''}`} id="srv-cinema" data-server="cinema" title="BollyHub Cinema Player">
-          <span>🍿</span> Server {hasDirectStream && hasEarnvids ? '3' : (hasDirectStream || hasEarnvids ? '2' : '1')}: BollyHub Cinema Player
-        </button>
-      </div>
-      <div class="lang-tip">
-        <span>⚡ <strong>BollyHub Live Cinema Active</strong> • 100% In-Page Video Playback • Zero Redirection</span>
-      </div>
-    </div>
-
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
       <div class="video-aspect-ratio" id="player-container">
@@ -651,32 +628,18 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           scrolling="no"
         ></iframe>
 
-        <!-- MODE 3: In-Page Interactive Cinema Player -->
+        <!-- MODE 3: In-Page Interactive Player -->
         <div
           id="cinema-poster-player"
           class={`cinema-media-element cinema-poster-hero ${!hasDirectStream && !hasEarnvids ? 'active' : 'hidden'}`}
           style={`background: linear-gradient(to top, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.7)), url(${fastPoster}) center/cover no-repeat;`}
         >
           <div class="poster-player-content">
-            <div class="live-player-indicator">
-              <span class="live-dot"></span> BOLLYHUB IN-PAGE STREAM
-            </div>
             <h2 class="poster-player-title">{cleanTitle}</h2>
-            <p class="poster-player-desc">
-              Watch {cleanTitle} in 720p / 1080p Ultra HD directly inside the BollyHub Player. Zero buffering, fast streaming, no external redirect!
-            </p>
-            <div class="poster-player-actions">
+            <div class="poster-player-actions" style="margin-top: 14px;">
               <button class="btn-play-now" id="btn-play-in-page">
-                <span>▶️</span> Start Playing In-Page HD
+                <span>▶️</span> Watch Now
               </button>
-              {fastDlUrl && (
-                <a href={fastDlUrl} target="_blank" rel="noopener noreferrer" class="btn-fastdl-link">
-                  <span>⚡</span> Direct 1-Click FastDL
-                </a>
-              )}
-            </div>
-            <div class="stream-note">
-              <span>🎧 Hindi Multi-Audio • ⚡ High Speed Cloud Stream • 📱 All Devices Supported</span>
             </div>
           </div>
         </div>
@@ -697,21 +660,15 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         </button>
       </div>
       <div class="toolbar-right">
-        {fastDlUrl && (
-          <a href={fastDlUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; border: none;">
-            <span>⚡</span> Direct FastDL Link
+        {movie.telegram?.post_link ? (
+          <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-cinema-dl">
+            <span>📥</span> Download Full Movie
           </a>
-        )}
-        {tgPostUrl && (
-          <a href={tgPostUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: rgba(2, 132, 199, 0.2); border: 1px solid rgba(2, 132, 199, 0.5); color: #38bdf8;">
-            <span>✈️</span> Telegram Mirror (Optional)
-          </a>
-        )}
-        {directDlUrl && directDlUrl !== '#' && (
+        ) : directDlUrl && directDlUrl !== '#' ? (
           <a href={directDlUrl} target="_blank" class="btn-cinema-dl">
-            📥 Download Full Movie
+            <span>📥</span> Download Full Movie
           </a>
-        )}
+        ) : null}
       </div>
     </div>
 
@@ -743,47 +700,25 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           {cleanText(movie.imdb?.summary) || 'Watch this movie in high definition with multi-audio online on BollyHub without any video buffering.'}
         </div>
 
-        <div>
+        <div style="margin-top: 24px;">
           <div class="dl-section-header">
-            <span>📥</span> Direct Quality Fast Downloads (EarnVids Engine):
+            <span>📥</span> Download Full Movie in HD:
           </div>
-          <div class="qualities-download-grid">
-            {movie.qualities && movie.qualities.length > 0 ? (
-              movie.qualities.map((q: any) => {
-                const qTitle = cleanText(q.quality_name || 'HD WEB-DL');
-                const qCode = q.filecode || q.file_id || fileCode;
-                const sizeMatch = qTitle.match(/\[(.*?)\]/);
-                const sizeText = sizeMatch ? sizeMatch[1] : 'Direct DL';
-                return (
-                  <div class="quality-download-card">
-                    <div>
-                      <div class="q-name">{qTitle}</div>
-                      <div style="font-size:11px; color:#10b981; margin-top:4px;">⚡ 1-Click Fast Direct DL (EarnVids)</div>
-                    </div>
-                    <a href={`https://morencius.com/d/${qCode}`} target="_blank" class="q-action-btn">
-                      📥 Download ({sizeText})
-                    </a>
-                  </div>
-                );
-              })
-            ) : (
-              <div class="quality-download-card">
-                <div>
-                  <div class="q-name">{cleanTitle} - Full HD</div>
-                  <div style="font-size:11px; color:#10b981; margin-top:4px;">⚡ 1-Click Fast Direct DL (EarnVids)</div>
-                </div>
-                <a href={directDlUrl} target="_blank" class="q-action-btn">
-                  📥 Download Full HD
-                </a>
-              </div>
-            )}
+          <div style="background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 15px;">{cleanTitle} - 720p HD</div>
+              <div style="color: #94a3b8; font-size: 12px; margin-top: 4px;">Direct full movie file download with multi-audio support.</div>
+            </div>
+            {movie.telegram?.post_link ? (
+              <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; font-size: 13px; padding: 11px 22px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);">
+                <span>📥</span> Download Full Movie
+              </a>
+            ) : directDlUrl && directDlUrl !== '#' ? (
+              <a href={directDlUrl} target="_blank" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; font-size: 13px; padding: 11px 22px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);">
+                <span>📥</span> Download Full Movie
+              </a>
+            ) : null}
           </div>
-        </div>
-
-        <div style="margin-top: 20px;">
-          <a href={`/download/${slug}/`} style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #fbbf24; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); padding: 8px 16px; border-radius: 8px; text-decoration: none;">
-            📁 Open Dedicated FastDL Download Hub →
-          </a>
         </div>
       </div>
     </div>

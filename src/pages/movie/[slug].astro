@@ -97,74 +97,29 @@ const pageDescription = `Download ${cleanTitle} in 480p, 720p, 1080p Full HD wit
             </div>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            {movie.telegram && movie.telegram.post_link && (
-              <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-dl" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-size: 14px; font-weight: 700; padding: 12px 22px; border-radius: 8px; text-decoration: none; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); display: inline-flex; align-items: center; gap: 8px;">
-                ✈️ Watch on Telegram (0 Buffering)
-              </a>
-            )}
-            <a href={`/watch/${slug}/`} class="btn-dl" style="background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-size: 14px; font-weight: 700; padding: 12px 24px; border-radius: 8px; text-decoration: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); display: inline-flex; align-items: center; gap: 8px;">
-              ▶️ Play Cinema Player
-            </a>
-            <a href={`https://morencius.com/file/${fileCode}`} target="_blank" class="btn-dl" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 14px; font-weight: 700; padding: 12px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-              🚀 Direct Cloud Player
+            <a href={`/watch/${slug}/`} class="btn-dl" style="background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-size: 15px; font-weight: 700; padding: 12px 28px; border-radius: 8px; text-decoration: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); display: inline-flex; align-items: center; gap: 8px;">
+              ▶️ Watch Now
             </a>
           </div>
         </div>
 
         <!-- Download Section -->
         <div class="download-section">
-          <h3 style="margin-bottom: 16px;">📥 Download Options (~ BollyHub FastDL)</h3>
-          {movie.telegram && movie.telegram.post_link && (
-            <div class="quality-box" style="background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.35); margin-bottom: 12px;">
-              <div class="quality-title" style="color: #38bdf8;">✈️ Telegram Cloud 720p HD Post (Instant In-App Streaming)</div>
-              <div class="btn-group">
-                <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-dl" style="background: linear-gradient(135deg, #0284c7, #2563eb);">
-                  <span>✈️</span> Watch & Download on Telegram
+          <h3 style="margin-bottom: 16px;">📥 Download Full Movie in HD</h3>
+          <div class="quality-box" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); margin-bottom: 12px;">
+            <div class="quality-title" style="color: #34d399;">⚡ {cleanTitle} - 720p Full HD</div>
+            <div class="btn-group">
+              {movie.telegram?.post_link ? (
+                <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-dl" style="background: linear-gradient(135deg, #10b981, #059669);">
+                  <span>📥</span> Download Full Movie
                 </a>
-              </div>
+              ) : (
+                <a href={`/watch/${slug}/`} class="btn-dl" style="background: linear-gradient(135deg, #10b981, #059669);">
+                  <span>📥</span> Download Full Movie
+                </a>
+              )}
             </div>
-          )}
-          {movie.fastdl_url && (
-            <div class="quality-box" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); margin-bottom: 12px;">
-              <div class="quality-title" style="color: #34d399;">⚡ High-Speed Direct CDN Download (No Waiting)</div>
-              <div class="btn-group">
-                <a href={movie.fastdl_url} target="_blank" rel="noopener noreferrer" class="btn-dl" style="background: linear-gradient(135deg, #10b981, #059669);">
-                  <span>📥</span> Direct 1-Click FastDL
-                </a>
-              </div>
-            </div>
-          )}
-          {movie.qualities && movie.qualities.length > 0 ? (
-            movie.qualities.map((q: any) => {
-              const cleanQName = cleanText(q.quality_name || 'HD WEB-DL');
-              const qCode = q.filecode || q.file_id || fileCode;
-              return (
-                <div class="quality-box">
-                  <div class="quality-title">{cleanQName}</div>
-                  <div class="btn-group">
-                    <a href={`https://morencius.com/d/${qCode}`} target="_blank" class="btn-dl">
-                      🚀 Direct 1-Click FastDL
-                    </a>
-                    <a href={`/download/${slug}/`} class="btn-dl secondary">
-                      📁 Download Hub
-                    </a>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div class="quality-box">
-              <div class="quality-title">{cleanTitle} - Full HD</div>
-              <div class="btn-group">
-                <a href={`https://morencius.com/d/${fileCode}`} target="_blank" class="btn-dl">
-                  🚀 Direct 1-Click FastDL
-                </a>
-                <a href={`/download/${slug}/`} class="btn-dl secondary">
-                  📁 Download Hub
-                </a>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
         <!-- Screenshots -->

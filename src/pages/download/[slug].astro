@@ -49,8 +49,8 @@ const qualities = movie.qualities && movie.qualities.length > 0 ? movie.qualitie
   }
 ];
 
-const pageTitle = `Download ${cleanTitle} FastDL - BollyHub 1-Click Engine`;
-const pageDescription = `Direct 1-click fast download for ${cleanTitle}. Verified high-speed mirrors and cloud storage on BollyHub.`;
+const pageTitle = `Download ${cleanTitle} HD - BollyHub Fast Storage`;
+const pageDescription = `Direct high-speed download for ${cleanTitle}. Verified cloud storage and stream on BollyHub.`;
 ---
 
 <Layout
@@ -88,20 +88,23 @@ const pageDescription = `Direct 1-click fast download for ${cleanTitle}. Verifie
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; color: #cbd5e1;">
           <span style="color: var(--text-muted);">Server Mirror:</span>
-          <strong style="color: #10b981;">⚡ EarnVids High-Speed CDN</strong>
+          <strong style="color: #10b981;">⚡ BollyHub Direct High-Speed Cloud</strong>
         </div>
       </div>
 
       <!-- Action Buttons -->
       <div class="hub-actions" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-        <a href={instantDlUrl} target="_blank" class="btn-instant" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; font-size: 15px; padding: 14px 20px; border-radius: 10px; text-align: center; text-decoration: none; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px;">
-          ⚡ INSTANT DIRECT DL [1-CLICK NO ADS]
-        </a>
-        <a href={cloudUrl} target="_blank" class="btn-cloud" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 10px; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          ☁️ BOLLYHUB FAST CLOUD SERVER
-        </a>
+        {movie.telegram?.post_link ? (
+          <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-instant" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; font-size: 15px; padding: 14px 20px; border-radius: 10px; text-align: center; text-decoration: none; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px;">
+            📥 DOWNLOAD FULL MOVIE IN HD
+          </a>
+        ) : (
+          <a href={instantDlUrl} target="_blank" class="btn-instant" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; font-size: 15px; padding: 14px 20px; border-radius: 10px; text-align: center; text-decoration: none; box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px;">
+            📥 DOWNLOAD FULL MOVIE IN HD
+          </a>
+        )}
         <a href={`/watch/${slug}/`} class="btn-watch" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 10px; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          ▶️ STREAM ONLINE (NO DOWNLOAD NEEDED)
+          ▶️ STREAM ONLINE (WATCH NOW)
         </a>
       </div>
 
@@ -118,14 +121,20 @@ const pageDescription = `Direct 1-click fast download for ${cleanTitle}. Verifie
               <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                 <div>
                   <div style="font-size: 13px; font-weight: 700; color: #fff;">{qTitle}</div>
-                  <div style="font-size: 11px; color: #10b981; margin-top: 2px;">⚡ Verified Direct 1-Click FastDL</div>
+                  <div style="font-size: 11px; color: #10b981; margin-top: 2px;">⚡ Verified Direct BollyHub Storage</div>
                 </div>
                 <div style="display: flex; gap: 8px;">
-                  <a href={`https://morencius.com/d/${qCode}`} target="_blank" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-                    📥 Download
-                  </a>
-                  <a href={`https://morencius.com/file/${qCode}`} target="_blank" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-                    🚀 Stream
+                  {movie.telegram?.post_link ? (
+                    <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+                      📥 Download
+                    </a>
+                  ) : (
+                    <a href={`https://morencius.com/d/${qCode}`} target="_blank" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+                      📥 Download
+                    </a>
+                  )}
+                  <a href={`/watch/${slug}/`} style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
+                    🚀 Watch Now
                   </a>
                 </div>
               </div>
@@ -135,7 +144,7 @@ const pageDescription = `Direct 1-click fast download for ${cleanTitle}. Verifie
       </div>
 
       <p style="font-size: 12px; color: #64748b; margin-top: 22px; text-align: center;">
-        Note: Click "INSTANT DIRECT DL" or any verified storage mirror above for 1-Click Fast Downloads (~ BollyHub Engine).
+        Note: Click "DOWNLOAD FULL MOVIE IN HD" above for high-speed download directly on BollyHub.
       </p>
     </div>
   </main>
