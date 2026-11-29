@@ -138,6 +138,8 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
 
     fastdl = movie.get("fastdlUrl") or movie.get("fastdlPagesUrl")
 
+    tg_stream_url = f"https://bollyhub-streamer.onrender.com/stream/{msg_id}.mp4"
+
     # Format movie entry for website
     movie_entry = {
         "id": slug,
@@ -160,27 +162,28 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
             "chat_id": str(target_chat),
             "message_id": msg_id,
             "post_link": tg_post_link,
+            "stream_url": tg_stream_url,
             "channel_link": CHANNEL_LINK
         },
         "canplay": 1,
-        "direct_url": direct_url or fastdl,
-        "stream_url": direct_url or fastdl,
+        "direct_url": tg_stream_url,
+        "stream_url": tg_stream_url,
         "fastdl_url": fastdl,
         "qualities": [
             {
                 "quality_name": movie.get("qualityName") or "720p HD",
                 "file_id": slug,
                 "filecode": slug,
-                "direct_url": direct_url or fastdl,
-                "stream_url": direct_url or fastdl,
+                "direct_url": tg_stream_url,
+                "stream_url": tg_stream_url,
                 "embed_url": "",
                 "mirrors": [
                     {
-                        "provider": "BollyHub Direct HD Stream (In-Page Player)",
-                        "url": direct_url or fastdl
+                        "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+                        "url": tg_stream_url
                     },
                     {
-                        "provider": "Telegram Cloud HD Stream (In-App Instant Play)",
+                        "provider": "Telegram Cloud HD Stream (Optional App Link)",
                         "url": tg_post_link
                     }
                 ]
