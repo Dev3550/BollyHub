@@ -98,6 +98,110 @@ def save_skipped(slug):
     with open(SKIPPED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(skipped), f, indent=2)
 
+def sync_movie_to_website_catalog(movie, msg_id, target_chat):
+    """
+    Automatically syncs newly posted Telegram movie/series to BollyHub website catalog (data/movies.json).
+    Ensures that as soon as a movie is uploaded to Telegram, it instantly appears on the website homepage
+    and watch pages with its HD poster, IMDb rating, cast, and direct Telegram & FastDL download buttons!
+    """
+    if not MOVIES_FILE.exists():
+        website_movies = []
+    else:
+        try:
+            with open(MOVIES_FILE, "r", encoding="utf-8") as f:
+                website_movies = json.load(f)
+        except Exception:
+            website_movies = []
+
+    slug = movie.get("slug")
+    if not slug:
+        return
+
+    # Build direct Telegram post URL
+    clean_chat = str(target_chat).replace("-100", "")
+    tg_post_link = f"https://t.me/c/{clean_chat}/{msg_id}"
+    if CHANNEL_LINK and not CHANNEL_LINK.endswith("+") and "+" not in CHANNEL_LINK:
+        channel_user = CHANNEL_LINK.rstrip("/").split("/")[-1]
+        tg_post_link = f"https://t.me/{channel_user}/{msg_id}"
+
+    title = movie.get("title", "Movie")
+    year = str(movie.get("year") or movie.get("year_num") or "2024")
+    category = movie.get("category", "Bollywood")
+    poster = movie.get("poster_url")
+    imdb_data = movie.get("imdb", {})
+    rating = imdb_data.get("rating") or "7.5"
+    director = imdb_data.get("director") or "N/A"
+    cast = imdb_data.get("cast") or []
+    genres = imdb_data.get("genres") or f"{category}, Action, Drama"
+    summary = imdb_data.get("summary") or f"Watch {title} in Full HD online with zero buffering on BollyHub."
+    bg_url = imdb_data.get("background_url") or poster
+
+    fastdl = movie.get("fastdlUrl") or movie.get("fastdlPagesUrl")
+
+    # Format movie entry for website
+    movie_entry = {
+        "id": slug,
+        "title": title,
+        "slug": slug,
+        "categories": [category.upper(), "HD MOVIES"],
+        "release_year": year,
+        "poster_url": poster,
+        "backdrop_url": bg_url,
+        "imdb": {
+            "id": imdb_data.get("id") or imdb_data.get("imdb_id") or f"tt{int(time.time())}",
+            "rating": str(rating),
+            "title": title,
+            "director": director,
+            "cast": cast,
+            "genres": genres,
+            "summary": summary
+        },
+        "telegram": {
+            "chat_id": str(target_chat),
+            "message_id": msg_id,
+            "post_link": tg_post_link,
+            "channel_link": CHANNEL_LINK
+        },
+        "canplay": 1,
+        "fastdl_url": fastdl,
+        "qualities": [
+            {
+                "quality_name": movie.get("qualityName") or "720p HD",
+                "file_id": slug,
+                "filecode": slug,
+                "embed_url": "",
+                "mirrors": [
+                    {
+                        "provider": "Telegram Cloud HD Stream (In-App Instant Play)",
+                        "url": tg_post_link
+                    }
+                ]
+            }
+        ]
+    }
+
+    if fastdl:
+        movie_entry["qualities"][0]["mirrors"].append({
+            "provider": "BollyHub FastDL Direct Download",
+            "url": fastdl
+        })
+
+    # If already in catalog, update it; otherwise prepend to the beginning (top of homepage)
+    existing_idx = next((i for i, m in enumerate(website_movies) if m.get("slug") == slug or m.get("id") == slug), None)
+    if existing_idx is not None:
+        website_movies[existing_idx] = movie_entry
+        print(f"  🌐 Updated existing website catalog entry: {title}")
+    else:
+        website_movies.insert(0, movie_entry)
+        print(f"  🌐 Synced new movie to website catalog (data/movies.json): {title}")
+
+    try:
+        with open(MOVIES_FILE, "w", encoding="utf-8") as f:
+            json.dump(website_movies, f, indent=2, ensure_ascii=False)
+        print(f"  ✅ Website catalog successfully updated! Total movies on website: {len(website_movies)}")
+    except Exception as e:
+        print(f"  ⚠️ Failed to save website catalog: {e}")
+
 def parse_year_num(raw_title, year_val=""):
     y_str = str(year_val or "").strip()
     if y_str.isdigit() and len(y_str) == 4:
@@ -1780,6 +1884,7 @@ async def main():
             msg_id = await upload_movie_to_telegram(client, target_chat, movie, temp_video, thumb_path)
             if msg_id:
                 save_posted(slug)
+                sync_movie_to_website_catalog(movie, msg_id, target_chat)
                 successful_uploads += 1
                 print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} to Telegram Channel!")
 

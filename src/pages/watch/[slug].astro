@@ -476,16 +476,36 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Video Player Shell -->
     <div class="cinema-player-shell">
       <div class="video-aspect-ratio">
-        <iframe
-          id="cinema-iframe"
-          src={embedUrl}
-          frameborder="0"
-          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-          allowfullscreen="true"
-          webkitallowfullscreen="true"
-          mozallowfullscreen="true"
-          scrolling="no"
-        ></iframe>
+        {movie.telegram && !movie.earnvid_filecode ? (
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); padding: 24px; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 12px;">✈️</div>
+            <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 8px;">{cleanTitle}</h2>
+            <p style="color: #94a3b8; font-size: 13px; max-width: 480px; margin-bottom: 20px;">
+              This title is uploaded to BollyHub Official Telegram Cloud in 720p HD. Watch or download directly inside Telegram with zero buffering and zero ads!
+            </p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+              <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 18px rgba(2, 132, 199, 0.45);">
+                ▶️ Watch Now on Telegram
+              </a>
+              {movie.fastdl_url && (
+                <a href={movie.fastdl_url} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                  📥 Direct 1-Click FastDL
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <iframe
+            id="cinema-iframe"
+            src={embedUrl}
+            frameborder="0"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowfullscreen="true"
+            webkitallowfullscreen="true"
+            mozallowfullscreen="true"
+            scrolling="no"
+          ></iframe>
+        )}
       </div>
     </div>
 
@@ -503,11 +523,21 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         </button>
       </div>
       <div class="toolbar-right">
-        <a href={directStreamUrl} target="_blank" class="tool-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; border: none;">
-          <span>🚀</span> Open Fullscreen EarnVids Player
+        {movie.telegram && movie.telegram.post_link && (
+          <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; border: none; box-shadow: 0 0 12px rgba(2, 132, 199, 0.45);">
+            <span>✈️</span> Play in Telegram (Zero Ads)
+          </a>
+        )}
+        {movie.fastdl_url && (
+          <a href={movie.fastdl_url} target="_blank" rel="noopener noreferrer" class="tool-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 700; border: none;">
+            <span>⚡</span> Direct FastDL Link
+          </a>
+        )}
+        <a href={directStreamUrl} target="_blank" class="tool-btn" style="background: rgba(255,255,255,0.08); color: #fff; font-weight: 600;">
+          <span>🚀</span> Open Fullscreen Player
         </a>
         <a href={directDlUrl} target="_blank" class="btn-cinema-dl">
-          📥 Download Full Movie (FastDL)
+          📥 Download Full Movie
         </a>
       </div>
     </div>

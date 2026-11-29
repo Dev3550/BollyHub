@@ -785,6 +785,12 @@ async function syncMultiAccountCatalog() {
     console.log(`  ⭐ Verified: "${movieEntry.title}" | ★ ${movieEntry.imdb.rating} | Poster: ${meta.poster.slice(0, 45)}...`);
   }
 
+  // Safety Guard: Never overwrite catalog with empty array if scan fails
+  if (catalog.length === 0) {
+    console.log('⚠️ No active files fetched from cloud accounts. Preserving existing movies catalog to prevent data loss.');
+    return;
+  }
+
   // Write unified movies catalog
   const catalogPath = path.resolve(__dirname, 'data/movies.json');
   fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2), 'utf-8');

@@ -74,14 +74,14 @@ jobs:
           BOLLYHUB_TRAILER_CHAT_ID: ${{ secrets.BOLLYHUB_TRAILER_CHAT_ID || '-1005650458513' }}
           BOLLYHUB_TRAILER_CHANNEL: ${{ secrets.BOLLYHUB_TRAILER_CHANNEL || 'https://t.me/c/5650458513' }}
 
-      - name: Save Uploaded & Skipped State & Push to Repository
+      - name: Save Uploaded & Skipped State & Sync to Website
         run: |
           git config --global user.name "BollyHub Cloud Bot"
           git config --global user.email "cloudbot@bollyhub.app"
           git pull --rebase origin main || true
-          git add data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json
+          git add data/movies.json data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: Update Telegram cloud uploaded & skipped state [skip ci]"
+            git commit -m "feat(website): Auto-sync uploaded Telegram movie to website catalog"
             git push origin main || (git pull --rebase origin main && git push origin main) || echo "Push skipped (concurrent commit)"
           else
             echo "No changes to commit."
