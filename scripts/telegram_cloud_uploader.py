@@ -346,6 +346,88 @@ def extract_from_bollyflix_html(html, page_url):
         "imdb": {}
     }
 
+def expand_series_episodes(base_movie, referer=""):
+    """
+    Intelligently detects whether a resolved movie item is a Web Series / TV Show.
+    If it is a Web Series:
+    - If landing page has multiple episodes (FastDL links), expands into individual episode items (Ep 01, Ep 02...).
+    - If landing page has a single Batch / Complete Zip pack, returns a single batch item.
+    - Otherwise returns [base_movie].
+    """
+    if not base_movie or not base_movie.get("fastdlUrl"):
+        return [base_movie] if base_movie else []
+
+    landing_url = base_movie["fastdlUrl"]
+    raw_title = base_movie.get("raw_title", "").lower()
+    cat = base_movie.get("category", "").lower()
+
+    # Check if this could be a series / season
+    is_series_title = any(k in raw_title for k in ["season", "episode", "ep-", "ep ", "series", "s0", "s1", "s2", "s3", "s4", "s5", "tv shows"]) or "series" in cat
+
+    # Only inspect landing pages (like nexdrive, linksmod, fast-dl aggregators)
+    is_landing_page = any(k in landing_url.lower() for k in ["nexdrive", "linksmod", "fast-dl.one/dl", "fastdl"])
+    if not (is_series_title or is_landing_page):
+        return [base_movie]
+
+    try:
+        from bs4 import BeautifulSoup
+        res = requests.get(landing_url, headers={**BROWSER_HEADERS, "Referer": referer or "https://bollyflixnew.in/"}, timeout=12)
+        if res.status_code != 200:
+            return [base_movie]
+
+        soup = BeautifulSoup(res.text, "html.parser")
+        page_title = soup.title.string if soup.title else ""
+        if any(k in page_title.lower() for k in ["season", "episode", "ep-", "series"]):
+            is_series_title = True
+
+        fastdl_links = []
+        mirror_links = []
+        for a in soup.find_all("a", href=True):
+            href = a["href"].strip()
+            if any(d in href for d in ["fast-dl", "fastdl", "instadl", "g-direct"]):
+                if href not in fastdl_links:
+                    fastdl_links.append(href)
+            elif any(d in href for d in ["vgmlinks", "gdflix", "gdrive"]):
+                if href not in mirror_links:
+                    mirror_links.append(href)
+
+        # Case A: Multiple episode links found (Episode-wise release)
+        if len(fastdl_links) > 1:
+            print(f"  🎬 Web Series detected: Found {len(fastdl_links)} episodes on landing page!")
+            episodes = []
+            for i, ep_url in enumerate(fastdl_links, 1):
+                m_copy = dict(base_movie)
+                m_copy["is_series"] = True
+                m_copy["episode_num"] = i
+                m_copy["total_episodes"] = len(fastdl_links)
+                m_copy["episode_label"] = f"Episode {i:02d}"
+                m_copy["title"] = f"{base_movie['title']} - Episode {i:02d}"
+                m_copy["slug"] = f"{base_movie['slug']}-ep{i:02d}"
+                m_copy["fastdlUrl"] = ep_url
+                m_copy["fastdlPagesUrl"] = ep_url
+                m_copy["fallbackUrls"] = [mirror_links[i-1]] if i-1 < len(mirror_links) else []
+                episodes.append(m_copy)
+            return episodes
+
+        # Case B: Single link on series landing page (Complete Season / Batch Pack)
+        elif len(fastdl_links) == 1 and is_series_title:
+            print(f"  📦 Complete Web Series Batch / Single Pack detected!")
+            m_copy = dict(base_movie)
+            m_copy["is_series"] = True
+            m_copy["is_batch"] = True
+            m_copy["episode_num"] = 1
+            m_copy["episode_label"] = "Complete Season Batch"
+            m_copy["title"] = f"{base_movie['title']} (Complete Season Batch)"
+            m_copy["fastdlUrl"] = fastdl_links[0]
+            m_copy["fastdlPagesUrl"] = fastdl_links[0]
+            m_copy["fallbackUrls"] = mirror_links[:1]
+            return [m_copy]
+
+    except Exception as e:
+        print(f"  ⚠️ Landing page series expansion notice: {e}")
+
+    return [base_movie]
+
 def extract_from_bollyspice_html(html, page_url):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "html.parser")
@@ -563,7 +645,7 @@ def smart_search_and_resolve_movie(raw_input, all_movies):
                     movie = extract_from_bollyflix_html(r.text, raw_input)
                 if movie and movie.get("fastdlUrl"):
                     print(f"  ✅ Extracted movie: {movie['title']} ({movie['year']}) with {movie['qualityName']}")
-                    return [movie]
+                    return expand_series_episodes(movie, referer=raw_input)
         except Exception as e:
             print(f"  ⚠️ Error scraping direct webpage URL: {e}")
             
@@ -594,19 +676,19 @@ def smart_search_and_resolve_movie(raw_input, all_movies):
     movie = search_bollyflix_tours(search_term)
     if movie:
         print(f"  🎯 Successfully resolved from [Site 1: BollyFlix Tours]: {movie['title']} ({movie['year']})")
-        return [movie]
+        return expand_series_episodes(movie, referer="")
         
     # Try Site 2: BollySpice (https://bollyspice.in)
     movie = search_bollyspice(search_term)
     if movie:
         print(f"  🎯 Successfully resolved from [Site 2: BollySpice]: {movie['title']} ({movie['year']})")
-        return [movie]
+        return expand_series_episodes(movie, referer="")
         
     # Try Site 3: BollyFlixi (https://bollyflixi.com)
     movie = search_bollyflixi(search_term)
     if movie:
         print(f"  🎯 Successfully resolved from [Site 3: BollyFlixi]: {movie['title']} ({movie['year']})")
-        return [movie]
+        return expand_series_episodes(movie, referer="")
         
     print(f"❌ '{search_term}' could not be found across any of the 3 websites.")
     return []
@@ -898,24 +980,29 @@ def format_caption(movie):
     summary = movie.get("imdb", {}).get("summary") or f"Watch {title} in Full HD online with zero buffering on BollyHub."
     cast = ", ".join(movie.get("imdb", {}).get("cast", [])[:4]) if movie.get("imdb", {}).get("cast") else ""
     director = movie.get("imdb", {}).get("director")
+    is_series = movie.get("is_series", False)
+    ep_label = movie.get("episode_label", "")
 
     tip_line = ""
     if "South" in category:
         audio_lang = "Hindi Dubbed [Dual Audio HQ]"
         tip_line = "💡 <i>Audio Note: Tap ⋮ (3-dots) on player to switch Audio Track to Hindi</i>\n"
-    elif "Hollywood" in category:
+    elif "Hollywood" in category or "dual" in movie.get("raw_title", "").lower():
         audio_lang = "Hindi + English [Dual Audio 5.1]"
         tip_line = "💡 <i>Audio Note: Tap ⋮ (3-dots) on player to switch Audio Track to Hindi</i>\n"
     else:
         audio_lang = "Hindi Original [Clean 5.1 DD]"
 
     details = []
+    if is_series and ep_label:
+        details.append(f"📺 <b>Episode:</b> <code>{ep_label}</code>")
     if cast:
         details.append(f"👥 <b>Starring:</b> <i>{cast}</i>")
     if director:
         details.append(f"🎬 <b>Director:</b> <i>{director}</i>")
 
     details_str = ("\n" + "\n".join(details)) if details else ""
+    quality_str = f"720p HD • {ep_label} Stream" if (is_series and ep_label) else "720p HD • Native In-Telegram Stream"
 
     caption = (
         f"👑 <b>BOLLYHUB™ OFFICIAL RELEASE</b> 👑\n"
@@ -923,7 +1010,7 @@ def format_caption(movie):
         f"🎬 <b>{title.upper()}</b> ({year})\n"
         f"⭐️ <b>IMDb:</b> ★ <b>{rating} / 10</b>\n\n"
         f"🔊 <b>Audio:</b> <code>{audio_lang}</code>\n"
-        f"💿 <b>Quality:</b> <code>720p HD • Native In-Telegram Stream</code>\n"
+        f"💿 <b>Quality:</b> <code>{quality_str}</code>\n"
         f"🎭 <b>Category:</b> <i>{category} • {genres}</i>"
         f"{details_str}\n"
         f"━━━━━━━━━━━━━━━━━━━━━\n"
@@ -984,23 +1071,6 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
 
     await asyncio.gather(*tasks)
     return InputFileBig(id=file_id, parts=total_parts, name=file_name)
-
-async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path):
-    """Uploads large video file up to 2GB via FastTelethon 4-worker parallel MTProto."""
-    print(f"\n🚀 Initiating FastTelethon 4-Worker High-Speed Upload to Telegram ({chat_target})...")
-    caption = format_caption(movie)
-
-    last_pct = 0
-    start_time = time.time()
-
-    def progress_callback(current, total):
-        nonlocal last_pct
-        pct = int((current / total) * 100)
-        if pct >= last_pct + 10:
-            elapsed = time.time() - start_time
-            speed = (current / (1024 * 1024)) / elapsed if elapsed > 0 else 0
-            print(f"  ⬆️ Uploading to Telegram (4-Worker Stream): {pct}% ({current / (1024*1024):.1f} MB / {total / (1024*1024):.1f} MB) @ {speed:.2f} MB/s")
-            last_pct = pct
 
 def get_video_metadata(file_path):
     """
@@ -1466,12 +1536,17 @@ async def main():
     work_dir = Path(__file__).resolve().parent / "temp_cloud_movies"
     work_dir.mkdir(parents=True, exist_ok=True)
 
+    target_limit = args.limit
+    if args.slug and len(candidate_pool) > args.limit:
+        print(f"  🎬 Web Series / Multi-Episode query detected: Expanding upload target from {args.limit} to all {len(candidate_pool)} episodes!")
+        target_limit = len(candidate_pool)
+
     successful_uploads = 0
-    max_attempts = max(args.limit * 8, 15)
+    max_attempts = max(target_limit * 8, 25)
     attempt_count = 0
 
     for movie in candidate_pool:
-        if successful_uploads >= args.limit:
+        if successful_uploads >= target_limit:
             break
         if attempt_count >= max_attempts:
             print(f"⚠️ Reached max attempt limit ({max_attempts}). Stopping.")
@@ -1484,7 +1559,7 @@ async def main():
         category = movie.get("category")
         fastdl_url = movie.get("fastdlUrl") or movie.get("fastdlPagesUrl")
 
-        print(f"\n[Attempt {attempt_count} | Goal: {successful_uploads}/{args.limit}] [{category} - {year}] {title} ({slug})")
+        print(f"\n[Attempt {attempt_count} | Goal: {successful_uploads}/{target_limit}] [{category} - {year}] {title} ({slug})")
 
         if not fastdl_url:
             print(f"  ⚠️ No FastDL URL found, marking skipped.")
@@ -1592,10 +1667,10 @@ async def main():
             if msg_id:
                 save_posted(slug)
                 successful_uploads += 1
-                print(f"  ⭐ Successfully posted [{successful_uploads}/{args.limit}] {title} to Telegram Channel!")
+                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} to Telegram Channel!")
 
-                # 5. Post Official HD Trailer to Promo / Trailer Channel!
-                if trailer_chat:
+                # 5. Post Official HD Trailer to Promo / Trailer Channel! (Only for Episode 1 or standalone movies)
+                if trailer_chat and (not movie.get("is_series") or movie.get("episode_num") == 1):
                     await post_official_trailer_to_promo(client, trailer_chat, target_chat, msg_id, movie, thumb_path, work_dir)
         except Exception as e:
             print(f"  ❌ Error processing {title}: {e}")
@@ -1607,13 +1682,13 @@ async def main():
                 temp_thumb.unlink()
             print("  🧹 Local temporary video cleaned up.")
 
-        if successful_uploads < args.limit:
+        if successful_uploads < target_limit:
             print("Waiting 5 seconds before next attempt...")
             await asyncio.sleep(5)
 
     await client.disconnect()
     print("\n===============================================================")
-    print(f"🎉 BATCH COMPLETE: Successfully uploaded {successful_uploads}/{args.limit} movie(s) to Telegram!")
+    print(f"🎉 BATCH COMPLETE: Successfully uploaded {successful_uploads}/{target_limit} movie(s)/episode(s) to Telegram!")
     print("===============================================================")
 
 if __name__ == "__main__":
