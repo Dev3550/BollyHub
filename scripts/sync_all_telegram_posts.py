@@ -133,11 +133,28 @@ def parse_channel_caption(caption, msg_id):
     slug = slugify(f"{title}-{year}")
     # Handle Series / episodes
     ep_match = re.search(r'EPISODE\s*(\d+)', caption, re.IGNORECASE)
-    if ep_match:
-        slug = f"{slug}-ep{int(ep_match.group(1)):02d}"
+    is_series = bool(ep_match)
+    ep_num = int(ep_match.group(1)) if ep_match else None
+    series_title = title
+    series_slug = slug
+    if is_series:
+        series_title = re.sub(r'\s*-\s*EPISODE\s*\d+.*', '', title, flags=re.IGNORECASE).strip()
+        series_title = re.sub(r'\s*EPISODE\s*\d+.*', '', series_title, flags=re.IGNORECASE).strip()
+        series_slug = slugify(series_title)
+        if "season" in series_slug:
+            pass
+        else:
+            season_m = re.search(r'SEASON\s*(\d+)', caption, re.IGNORECASE)
+            if season_m:
+                series_slug = f"{series_slug}-season-{season_m.group(1)}"
+        slug = f"{series_slug}-ep{ep_num:02d}"
 
     return {
         "title": title,
+        "series_title": series_title,
+        "is_series": is_series,
+        "ep_num": ep_num,
+        "series_slug": series_slug,
         "year": year,
         "rating": rating,
         "category": category,
@@ -159,7 +176,14 @@ def main():
     print(f"Loaded {len(channel_msgs)} channel messages and {len(catalog)} existing movies.")
 
     by_slug = {m.get("slug"): m for m in catalog if m.get("slug")}
-    by_msg_id = {m.get("telegram", {}).get("message_id"): m for m in catalog if m.get("telegram", {}).get("message_id")}
+    by_msg_id = {}
+    for m in catalog:
+        if m.get("telegram", {}).get("message_id"):
+            by_msg_id[m["telegram"]["message_id"]] = m
+        if m.get("episodes"):
+            for ep in m["episodes"]:
+                if ep.get("message_id"):
+                    by_msg_id[ep["message_id"]] = m
     by_norm = {normalize_title(m.get("title", "")): m for m in catalog if m.get("title")}
 
     # Prepare parsed data for all messages
@@ -195,18 +219,42 @@ def main():
         norm = normalize_title(p["title"])
 
         matched = by_msg_id.get(msg_id) or by_slug.get(p["slug"]) or by_norm.get(norm)
+        if not matched and p.get("is_series"):
+            matched = by_slug.get(p.get("series_slug")) or by_norm.get(normalize_title(p.get("series_title", "")))
 
         if matched:
-            matched["telegram"] = {
-                "chat_id": CHAT_ID,
-                "message_id": msg_id,
-                "post_link": tg_post_link,
-                "channel_link": CHANNEL_LINK,
-                "stream_url": tg_stream_url
-            }
-            matched["direct_url"] = tg_stream_url
-            matched["stream_url"] = tg_stream_url
-            matched["canplay"] = 1
+            if p.get("is_series"):
+                matched["is_series"] = True
+                if "episodes" not in matched or not isinstance(matched["episodes"], list):
+                    matched["episodes"] = []
+                ep_num = p.get("ep_num") or len(matched["episodes"]) + 1
+                ep_entry = next((e for e in matched["episodes"] if e.get("episode_num") == ep_num or e.get("message_id") == msg_id), None)
+                if ep_entry:
+                    ep_entry["stream_url"] = tg_stream_url
+                    ep_entry["post_link"] = tg_post_link
+                    ep_entry["message_id"] = msg_id
+                else:
+                    matched["episodes"].append({
+                        "episode_num": ep_num,
+                        "title": f"Episode {ep_num:02d}",
+                        "message_id": msg_id,
+                        "stream_url": tg_stream_url,
+                        "post_link": tg_post_link
+                    })
+                matched["episodes"].sort(key=lambda x: x.get("episode_num", 0))
+
+            if not p.get("is_series") or p.get("ep_num") == 1 or not matched.get("stream_url"):
+                matched["telegram"] = {
+                    "chat_id": CHAT_ID,
+                    "message_id": msg_id,
+                    "post_link": tg_post_link,
+                    "channel_link": CHANNEL_LINK,
+                    "stream_url": tg_stream_url
+                }
+                matched["direct_url"] = tg_stream_url
+                matched["stream_url"] = tg_stream_url
+                matched["canplay"] = 1
+
             if not matched.get("poster_url") or "unsplash" in matched.get("poster_url", ""):
                 if p["meta_poster"]:
                     matched["poster_url"] = p["meta_poster"]

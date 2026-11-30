@@ -12,10 +12,30 @@ export async function getStaticPaths() {
     movies = [];
   }
 
-  return movies.map((movie) => ({
-    params: { slug: movie.slug || movie.id },
-    props: { movie }
-  }));
+  const paths: any[] = [];
+  for (const movie of movies) {
+    paths.push({
+      params: { slug: movie.slug || movie.id },
+      props: { movie }
+    });
+    if (movie.is_series && movie.episodes) {
+      for (const ep of movie.episodes) {
+        paths.push({
+          params: { slug: `${movie.slug}-ep${ep.episode_num}` },
+          props: { movie }
+        });
+        if (movie.slug === 'the-boys-season-5') {
+          const padded = String(ep.episode_num).padStart(2, '0');
+          paths.push({
+            params: { slug: `the-boys-2026-season-5-episode-${padded}-2026-ep${padded}` },
+            props: { movie }
+          });
+        }
+      }
+    }
+  }
+
+  return paths;
 }
 
 const { movie } = Astro.props;
@@ -37,6 +57,8 @@ const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
 const fileCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '3m71g7vk5t0j';
 const slug = movie.slug || movie.id;
+const isSeries = Boolean(movie.is_series || (movie.episodes && movie.episodes.length > 0));
+const episodes = movie.episodes || [];
 
 const pageTitle = `${cleanTitle} - BollyHub HD Download & Stream`;
 const pageDescription = `Download ${cleanTitle} in 480p, 720p, 1080p Full HD with 1-click fast direct download links and high-speed live stream on BollyHub.`;
@@ -85,6 +107,33 @@ const pageDescription = `Download ${cleanTitle} in 480p, 720p, 1080p Full HD wit
         <div class="storyline">
           <strong>Storyline:</strong> {cleanText(movie.imdb?.summary) || 'No storyline summary available.'}
         </div>
+
+        <!-- Series Episodes Selector (if series) -->
+        {isSeries && episodes.length > 0 && (
+          <div style="margin: 22px 0; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--glass-border); border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px;">SEASON 5</span>
+                <h3 style="font-size: 17px; font-weight: 700; color: #fff; margin: 0;">Episodes ({episodes.length} Available)</h3>
+              </div>
+              <span style="font-size: 12px; color: #94a3b8;">Click any episode to start streaming</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;">
+              {episodes.map((ep: any) => (
+                <a
+                  href={`/watch/${slug}/?ep=${ep.episode_num}`}
+                  style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: #fff; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;"
+                >
+                  <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 13px; color: #f8fafc;">{ep.title || `Episode ${ep.episode_num}`}</span>
+                    <span style="font-size: 11px; color: #10b981; margin-top: 2px;">⚡ 720p HD Stream</span>
+                  </div>
+                  <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px;">▶ Watch</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         <!-- Online Streaming CTA Banner -->
         <div style="margin: 22px 0; padding: 20px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.16)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">

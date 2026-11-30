@@ -12,13 +12,33 @@ export async function getStaticPaths() {
     movies = [];
   }
 
-  return movies.map((movie) => ({
-    params: { slug: movie.slug || movie.id },
-    props: { movie }
-  }));
+  const paths: any[] = [];
+  for (const movie of movies) {
+    paths.push({
+      params: { slug: movie.slug || movie.id },
+      props: { movie, currentEpisodeNum: 1 }
+    });
+    if (movie.is_series && movie.episodes) {
+      for (const ep of movie.episodes) {
+        paths.push({
+          params: { slug: `${movie.slug}-ep${ep.episode_num}` },
+          props: { movie, currentEpisodeNum: ep.episode_num }
+        });
+        if (movie.slug === 'the-boys-season-5') {
+          const padded = String(ep.episode_num).padStart(2, '0');
+          paths.push({
+            params: { slug: `the-boys-2026-season-5-episode-${padded}-2026-ep${padded}` },
+            props: { movie, currentEpisodeNum: ep.episode_num }
+          });
+        }
+      }
+    }
+  }
+
+  return paths;
 }
 
-const { movie } = Astro.props;
+const { movie, currentEpisodeNum = 1 } = Astro.props;
 
 function cleanText(text: string) {
   if (!text) return '';
@@ -37,8 +57,15 @@ const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
 const slug = movie.slug || movie.id;
 
+// Series and Episodes Support
+const isSeries = Boolean(movie.is_series || (movie.episodes && movie.episodes.length > 0));
+const episodes = movie.episodes || [];
+const activeEp = (episodes.length > 0)
+  ? (episodes.find((e: any) => e.episode_num === currentEpisodeNum) || episodes[0])
+  : null;
+
 // Direct video stream URL (Priority 1: BollyHub MTProto Streamer via Telegram Cloud)
-const tgStreamUrl = movie.telegram?.message_id ? `https://bollyhub-streamer.onrender.com/stream/${movie.telegram.message_id}.mp4` : '';
+const tgStreamUrl = activeEp?.stream_url || (movie.telegram?.message_id ? `https://bollyhub-streamer.onrender.com/stream/${movie.telegram.message_id}.mp4` : '');
 const directVideoUrl = tgStreamUrl || movie.stream_url || movie.direct_url || (movie.qualities && movie.qualities[0] && (movie.qualities[0].stream_url || movie.qualities[0].direct_url)) || '';
 
 // EarnVids Filecode & Embed
@@ -50,14 +77,11 @@ const earnvidStreamUrl = fileCode ? `https://morencius.com/file/${fileCode}` : '
 const earnvidDlUrl = fileCode ? `https://morencius.com/d/${fileCode}` : '';
 
 // Download & Telegram URLs
-const directDlUrl = earnvidDlUrl || directVideoUrl || movie.fastdl_url || '#';
-const tgPostUrl = movie.telegram?.post_link || '';
+const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
+const directDlUrl = tgPostUrl || earnvidDlUrl || directVideoUrl || movie.fastdl_url || '#';
 const fastDlUrl = movie.fastdl_url || '';
 
 // Primary playback mode:
-// Priority 1: Native HTML5 Direct HD Stream (fastest, in-page)
-// Priority 2: EarnVids Cloud Embed (if valid filecode)
-// Priority 3: Interactive In-Page Cinema Player
 const hasDirectStream = Boolean(directVideoUrl);
 const hasEarnvids = Boolean(earnvidEmbedUrl);
 const defaultServer = hasDirectStream ? 'direct' : (hasEarnvids ? 'earnvid' : 'cinema');
@@ -443,6 +467,283 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       transform: translateY(-2px);
     }
 
+    /* Floating Quick Audio / Subtitle Pills on Player */
+    .player-overlay-pills {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+      pointer-events: auto;
+      transition: opacity 0.3s ease;
+    }
+    .player-pill-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .player-pill-btn:hover {
+      background: rgba(245, 158, 11, 0.3);
+      border-color: #fbbf24;
+      color: #fbbf24;
+      transform: translateY(-1px);
+    }
+    .player-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #fbbf24;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.35);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .player-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Series Episodes Panel */
+    .episodes-container {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      backdrop-filter: blur(12px);
+      z-index: 95;
+      position: relative;
+    }
+    .episodes-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .episodes-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ep-badge-glow {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+    .ep-bar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .ep-now-playing {
+      font-size: 13px;
+      font-weight: 600;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+    .ep-status-pill {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .episodes-chips-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 158, 11, 0.5) transparent;
+    }
+    .episodes-chips-wrap::-webkit-scrollbar {
+      height: 6px;
+    }
+    .episodes-chips-wrap::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.4);
+      border-radius: 4px;
+    }
+    .ep-chip-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .ep-chip-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .ep-chip-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(239, 68, 68, 0.2));
+      border: 1px solid #fbbf24;
+      color: #fbbf24;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+    .ep-chip-num {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .ep-chip-btn.active .ep-chip-num {
+      background: #fbbf24;
+      color: #000;
+    }
+    .ep-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .ep-chip-btn.active .ep-chip-dot {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    /* Dropdown Menus in Toolbar */
+    .tool-dropdown-box {
+      position: relative;
+      display: inline-block;
+    }
+    .tool-dropdown-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      min-width: 230px;
+      padding: 8px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(16px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: dropFade 0.2s ease forwards;
+    }
+    .tool-dropdown-menu.show {
+      display: flex;
+    }
+    @keyframes dropFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .menu-head {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 10px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+    }
+    .menu-opt {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+    .menu-opt:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .menu-opt.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+    .opt-flag {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .opt-desc {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .opt-desc strong {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .opt-desc small {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+    .menu-opt.active .opt-desc small {
+      color: #fde68a;
+    }
+    .opt-check {
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0;
+      color: #fbbf24;
+    }
+    .menu-opt.active .opt-check {
+      opacity: 1;
+    }
+
     .movie-detail-card {
       margin-top: 28px;
       background: rgba(15, 23, 42, 0.72);
@@ -599,6 +900,19 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
       <div class="video-aspect-ratio" id="player-container">
+        <!-- Floating Quick Audio & Subtitle Switchers -->
+        <div class="player-overlay-pills">
+          <button type="button" class="player-pill-btn" id="overlay-audio-toggle" title="Change Audio Track / Language">
+            <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">Hindi</span>
+          </button>
+          <button type="button" class="player-pill-btn" id="overlay-sub-toggle" title="Turn Subtitles On / Off">
+            <span class="pill-icon">💬</span> <span id="overlay-sub-txt">Subtitles</span>
+          </button>
+        </div>
+
+        <!-- Floating Player Toast Notification -->
+        <div id="player-toast" class="player-toast"></div>
+
         <!-- MODE 1: Direct HTML5 Video Player -->
         <video
           id="cinema-video"
@@ -646,9 +960,99 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
+    <!-- Web Series Episodes Bar (If Series) -->
+    {isSeries && episodes.length > 0 && (
+      <div class="episodes-container">
+        <div class="episodes-top-bar">
+          <div class="episodes-title-left">
+            <span class="ep-badge-glow">SEASON 5</span>
+            <span class="ep-bar-title">Episodes (1 - {episodes.length}):</span>
+            <span class="ep-now-playing" id="ep-now-playing">Playing: {activeEp ? activeEp.title : 'Episode 01'}</span>
+          </div>
+          <span class="ep-status-pill">⚡ Instant In-Player Switching</span>
+        </div>
+        <div class="episodes-chips-wrap">
+          {episodes.map((ep: any) => (
+            <button
+              type="button"
+              class={`ep-chip-btn ${ep.episode_num === (activeEp ? activeEp.episode_num : 1) ? 'active' : ''}`}
+              data-ep-num={ep.episode_num}
+              data-stream-url={ep.stream_url}
+              data-tg-post={ep.post_link}
+              data-ep-title={ep.title || `Episode ${ep.episode_num}`}
+            >
+              <span class="ep-chip-num">EP {ep.episode_num}</span>
+              <span class="ep-chip-title">{ep.title || `Episode ${ep.episode_num}`}</span>
+              <span class="ep-chip-dot"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
     <!-- Cinema Toolbar -->
     <div class="cinema-toolbar">
       <div class="toolbar-left">
+        <!-- Audio Track Dropdown -->
+        <div class="tool-dropdown-box" id="audio-dropdown-box">
+          <button type="button" class="tool-btn dropdown-btn" id="btn-audio-menu">
+            <span>🔊</span> <span id="toolbar-audio-txt">Audio: Hindi</span> <span class="caret">▾</span>
+          </button>
+          <div class="tool-dropdown-menu" id="audio-menu">
+            <div class="menu-head">Audio Language</div>
+            <button type="button" class="menu-opt active" data-lang="Hindi" data-track-idx="0">
+              <span class="opt-flag">🇮🇳</span>
+              <div class="opt-desc">
+                <strong>Hindi (Dubbed)</strong>
+                <small>Clean 5.1 DD Surround</small>
+              </div>
+              <span class="opt-check">✓</span>
+            </button>
+            <button type="button" class="menu-opt" data-lang="English" data-track-idx="1">
+              <span class="opt-flag">🇬🇧</span>
+              <div class="opt-desc">
+                <strong>English (Original)</strong>
+                <small>Original Hollywood Track</small>
+              </div>
+              <span class="opt-check">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtitles Dropdown -->
+        <div class="tool-dropdown-box" id="sub-dropdown-box">
+          <button type="button" class="tool-btn dropdown-btn" id="btn-sub-menu">
+            <span>💬</span> <span id="toolbar-sub-txt">Subtitles: Off</span> <span class="caret">▾</span>
+          </button>
+          <div class="tool-dropdown-menu" id="sub-menu">
+            <div class="menu-head">Subtitles & Captions</div>
+            <button type="button" class="menu-opt active" data-sub="off">
+              <span class="opt-flag">🚫</span>
+              <div class="opt-desc">
+                <strong>Off</strong>
+                <small>No Subtitles</small>
+              </div>
+              <span class="opt-check">✓</span>
+            </button>
+            <button type="button" class="menu-opt" data-sub="en">
+              <span class="opt-flag">🇬🇧</span>
+              <div class="opt-desc">
+                <strong>English CC</strong>
+                <small>Full Subtitles</small>
+              </div>
+              <span class="opt-check">✓</span>
+            </button>
+            <button type="button" class="menu-opt" data-sub="hi">
+              <span class="opt-flag">🇮🇳</span>
+              <div class="opt-desc">
+                <strong>Hindi Subtitles</strong>
+                <small>हिंदी सबटाइटल्स</small>
+              </div>
+              <span class="opt-check">✓</span>
+            </button>
+          </div>
+        </div>
+
         <button class="tool-btn" id="btn-theater">
           <span>⛶</span> Theater Mode
         </button>
@@ -659,16 +1063,11 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           <span>🔄</span> Reload Stream
         </button>
       </div>
+
       <div class="toolbar-right">
-        {movie.telegram?.post_link ? (
-          <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" class="btn-cinema-dl">
-            <span>📥</span> Download Full Movie
-          </a>
-        ) : directDlUrl && directDlUrl !== '#' ? (
-          <a href={directDlUrl} target="_blank" class="btn-cinema-dl">
-            <span>📥</span> Download Full Movie
-          </a>
-        ) : null}
+        <a id="btn-watch-download" href={tgPostUrl || directDlUrl} target="_blank" rel="noopener noreferrer" class="btn-cinema-dl">
+          <span>📥</span> <span id="txt-watch-download">{isSeries ? `Download ${activeEp ? activeEp.title : 'Episode'}` : 'Download Full Movie'}</span>
+        </a>
       </div>
     </div>
 
@@ -807,6 +1206,185 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         }
       });
     }
+
+    // Floating Player Toast Notification Helper
+    const toastEl = document.getElementById('player-toast');
+    let toastTimer = null;
+    function showToast(icon, text) {
+      if (!toastEl) return;
+      toastEl.innerHTML = `<span style="font-size:16px;">${icon}</span> <span>${text}</span>`;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    // Audio Language Selector Logic
+    const btnAudioMenu = document.getElementById('btn-audio-menu');
+    const audioMenu = document.getElementById('audio-menu');
+    const toolbarAudioTxt = document.getElementById('toolbar-audio-txt');
+    const overlayAudioBtn = document.getElementById('overlay-audio-toggle');
+    const overlayAudioTxt = document.getElementById('overlay-audio-txt');
+    let currentAudioLang = 'Hindi';
+
+    function applyAudioTrack(lang, trackIdx) {
+      currentAudioLang = lang;
+      if (toolbarAudioTxt) toolbarAudioTxt.textContent = `Audio: ${lang}`;
+      if (overlayAudioTxt) overlayAudioTxt.textContent = lang;
+
+      document.querySelectorAll('#audio-menu .menu-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+      });
+
+      if (videoEl && videoEl.audioTracks && videoEl.audioTracks.length > 0) {
+        for (let i = 0; i < videoEl.audioTracks.length; i++) {
+          videoEl.audioTracks[i].enabled = (i === trackIdx);
+        }
+      }
+
+      showToast('🔊', `Audio Language: ${lang}`);
+      if (audioMenu) audioMenu.classList.remove('show');
+    }
+
+    if (btnAudioMenu && audioMenu) {
+      btnAudioMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isShowing = audioMenu.classList.contains('show');
+        document.querySelectorAll('.tool-dropdown-menu').forEach(m => m.classList.remove('show'));
+        if (!isShowing) audioMenu.classList.add('show');
+      });
+    }
+
+    document.querySelectorAll('#audio-menu .menu-opt').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const lang = btn.getAttribute('data-lang') || 'Hindi';
+        const idx = Number(btn.getAttribute('data-track-idx') || 0);
+        applyAudioTrack(lang, idx);
+      });
+    });
+
+    if (overlayAudioBtn) {
+      overlayAudioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextLang = (currentAudioLang === 'Hindi') ? 'English' : 'Hindi';
+        const nextIdx = (nextLang === 'Hindi') ? 0 : 1;
+        applyAudioTrack(nextLang, nextIdx);
+      });
+    }
+
+    // Subtitles Selector Logic
+    const btnSubMenu = document.getElementById('btn-sub-menu');
+    const subMenu = document.getElementById('sub-menu');
+    const toolbarSubTxt = document.getElementById('toolbar-sub-txt');
+    const overlaySubBtn = document.getElementById('overlay-sub-toggle');
+    const overlaySubTxt = document.getElementById('overlay-sub-txt');
+    let currentSub = 'off';
+
+    function applySubtitle(subKey) {
+      currentSub = subKey;
+      const label = (subKey === 'off') ? 'Off' : (subKey === 'en' ? 'English CC' : 'Hindi');
+      if (toolbarSubTxt) toolbarSubTxt.textContent = `Subtitles: ${label}`;
+      if (overlaySubTxt) overlaySubTxt.textContent = (subKey === 'off') ? 'Subtitles' : label;
+
+      document.querySelectorAll('#sub-menu .menu-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-sub') === subKey);
+      });
+
+      if (videoEl && videoEl.textTracks) {
+        for (let i = 0; i < videoEl.textTracks.length; i++) {
+          const track = videoEl.textTracks[i];
+          if (subKey === 'off') {
+            track.mode = 'hidden';
+          } else if (track.language === subKey || (track.label && track.label.toLowerCase().includes(subKey))) {
+            track.mode = 'showing';
+          } else {
+            track.mode = 'hidden';
+          }
+        }
+      }
+
+      showToast('💬', (subKey === 'off') ? 'Subtitles: Off' : `Subtitles: ${label}`);
+      if (subMenu) subMenu.classList.remove('show');
+    }
+
+    if (btnSubMenu && subMenu) {
+      btnSubMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isShowing = subMenu.classList.contains('show');
+        document.querySelectorAll('.tool-dropdown-menu').forEach(m => m.classList.remove('show'));
+        if (!isShowing) subMenu.classList.add('show');
+      });
+    }
+
+    document.querySelectorAll('#sub-menu .menu-opt').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sub = btn.getAttribute('data-sub') || 'off';
+        applySubtitle(sub);
+      });
+    });
+
+    if (overlaySubBtn) {
+      overlaySubBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextSub = (currentSub === 'off') ? 'en' : 'off';
+        applySubtitle(nextSub);
+      });
+    }
+
+    // Close open dropdowns when clicking anywhere outside
+    window.addEventListener('click', () => {
+      document.querySelectorAll('.tool-dropdown-menu').forEach(m => m.classList.remove('show'));
+    });
+
+    // Web Series Episode Switcher
+    const epChips = document.querySelectorAll('.ep-chip-btn');
+    const epNowPlaying = document.getElementById('ep-now-playing');
+    const mainDlBtn = document.getElementById('btn-watch-download');
+    const txtWatchDl = document.getElementById('txt-watch-download');
+
+    epChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const epNum = chip.getAttribute('data-ep-num');
+        const streamUrl = chip.getAttribute('data-stream-url');
+        const tgPost = chip.getAttribute('data-tg-post');
+        const epTitle = chip.getAttribute('data-ep-title') || `Episode ${epNum}`;
+
+        epChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+
+        if (epNowPlaying) epNowPlaying.textContent = `Playing: ${epTitle}`;
+        if (mainDlBtn && tgPost) mainDlBtn.href = tgPost;
+        if (txtWatchDl) txtWatchDl.textContent = `Download ${epTitle}`;
+
+        if (videoEl && streamUrl) {
+          videoEl.src = streamUrl;
+          videoEl.load();
+          videoEl.play().catch(() => {});
+          showToast('⚡', `Loaded ${epTitle}`);
+        }
+
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('ep', epNum);
+          window.history.replaceState({}, '', url.toString());
+        } catch (err) {}
+      });
+    });
+
+    // Auto-select episode from URL (?ep=N)
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlEp = urlParams.get('ep');
+      if (urlEp && epChips.length > 0) {
+        const matchingChip = Array.from(epChips).find(c => c.getAttribute('data-ep-num') === urlEp);
+        if (matchingChip && !matchingChip.classList.contains('active')) {
+          matchingChip.click();
+        }
+      }
+    } catch (e) {}
 
     // Theater Mode Toggle
     if (btnTheater && container) {

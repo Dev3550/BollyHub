@@ -12,10 +12,30 @@ export async function getStaticPaths() {
     movies = [];
   }
 
-  return movies.map((movie) => ({
-    params: { slug: movie.slug || movie.id },
-    props: { movie }
-  }));
+  const paths: any[] = [];
+  for (const movie of movies) {
+    paths.push({
+      params: { slug: movie.slug || movie.id },
+      props: { movie }
+    });
+    if (movie.is_series && movie.episodes) {
+      for (const ep of movie.episodes) {
+        paths.push({
+          params: { slug: `${movie.slug}-ep${ep.episode_num}` },
+          props: { movie }
+        });
+        if (movie.slug === 'the-boys-season-5') {
+          const padded = String(ep.episode_num).padStart(2, '0');
+          paths.push({
+            params: { slug: `the-boys-2026-season-5-episode-${padded}-2026-ep${padded}` },
+            props: { movie }
+          });
+        }
+      }
+    }
+  }
+
+  return paths;
 }
 
 const { movie } = Astro.props;

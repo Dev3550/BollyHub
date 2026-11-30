@@ -197,14 +197,65 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
             "url": fastdl
         })
 
-    # If already in catalog, update it; otherwise prepend to the beginning (top of homepage)
-    existing_idx = next((i for i, m in enumerate(website_movies) if m.get("slug") == slug or m.get("id") == slug), None)
-    if existing_idx is not None:
-        website_movies[existing_idx] = movie_entry
-        print(f"  🌐 Updated existing website catalog entry: {title}")
+    # Intelligent Web Series Grouping: Keep series grouped under 1 single card on homepage
+    if movie.get("is_series"):
+        series_slug = movie.get("series_slug") or re.sub(r'-ep\d+$', '', slug)
+        series_title = movie.get("series_title") or re.sub(r'\s*-\s*Episode\s*\d+.*', '', title, flags=re.IGNORECASE).strip()
+        ep_num = movie.get("episode_num") or 1
+        ep_label = movie.get("episode_label") or f"Episode {ep_num:02d}"
+
+        existing_series = next((m for m in website_movies if m.get("slug") == series_slug or m.get("id") == series_slug), None)
+        if existing_series:
+            existing_series["is_series"] = True
+            if "episodes" not in existing_series or not isinstance(existing_series["episodes"], list):
+                existing_series["episodes"] = []
+            ep_idx = next((i for i, ep in enumerate(existing_series["episodes"]) if ep.get("episode_num") == ep_num or ep.get("message_id") == msg_id), None)
+            ep_obj = {
+                "episode_num": ep_num,
+                "title": ep_label,
+                "message_id": msg_id,
+                "stream_url": tg_stream_url,
+                "post_link": tg_post_link
+            }
+            if ep_idx is not None:
+                existing_series["episodes"][ep_idx] = ep_obj
+            else:
+                existing_series["episodes"].append(ep_obj)
+            existing_series["episodes"].sort(key=lambda x: x.get("episode_num", 0))
+            if ep_num == 1 or not existing_series.get("stream_url"):
+                existing_series["stream_url"] = tg_stream_url
+                existing_series["direct_url"] = tg_stream_url
+                existing_series["telegram"] = {
+                    "chat_id": str(target_chat),
+                    "message_id": msg_id,
+                    "post_link": tg_post_link,
+                    "stream_url": tg_stream_url,
+                    "channel_link": CHANNEL_LINK
+                }
+            print(f"  🌐 Updated episode {ep_label} in existing series: {series_title}")
+        else:
+            movie_entry["id"] = series_slug
+            movie_entry["slug"] = series_slug
+            movie_entry["title"] = series_title
+            movie_entry["is_series"] = True
+            movie_entry["episodes"] = [{
+                "episode_num": ep_num,
+                "title": ep_label,
+                "message_id": msg_id,
+                "stream_url": tg_stream_url,
+                "post_link": tg_post_link
+            }]
+            website_movies.insert(0, movie_entry)
+            print(f"  🌐 Synced new series to website catalog: {series_title} ({ep_label})")
     else:
-        website_movies.insert(0, movie_entry)
-        print(f"  🌐 Synced new movie to website catalog (data/movies.json): {title}")
+        # Standalone Movie: If already in catalog, update it; otherwise prepend to the beginning (top of homepage)
+        existing_idx = next((i for i, m in enumerate(website_movies) if m.get("slug") == slug or m.get("id") == slug), None)
+        if existing_idx is not None:
+            website_movies[existing_idx] = movie_entry
+            print(f"  🌐 Updated existing website catalog entry: {title}")
+        else:
+            website_movies.insert(0, movie_entry)
+            print(f"  🌐 Synced new movie to website catalog (data/movies.json): {title}")
 
     try:
         with open(MOVIES_FILE, "w", encoding="utf-8") as f:
