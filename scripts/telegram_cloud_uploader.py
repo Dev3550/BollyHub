@@ -220,7 +220,8 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
                 "title": ep_label,
                 "message_id": msg_id,
                 "stream_url": tg_stream_url,
-                "post_link": tg_post_link
+                "post_link": tg_post_link,
+                "audio_streams": audio_streams or {}
             }
             if ep_idx is not None:
                 existing_series["episodes"][ep_idx] = ep_obj
@@ -230,12 +231,17 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
             if ep_num == 1 or not existing_series.get("stream_url"):
                 existing_series["stream_url"] = tg_stream_url
                 existing_series["direct_url"] = tg_stream_url
+                existing_series["audio_streams"] = audio_streams or {}
+                if audio_streams:
+                    existing_series["has_dual_audio"] = True
+                    existing_series["has_subtitles"] = True
                 existing_series["telegram"] = {
                     "chat_id": str(target_chat),
                     "message_id": msg_id,
                     "post_link": tg_post_link,
                     "stream_url": tg_stream_url,
-                    "channel_link": CHANNEL_LINK
+                    "channel_link": CHANNEL_LINK,
+                    "audio_streams": audio_streams or {}
                 }
             print(f"  🌐 Updated episode {ep_label} in existing series: {series_title}")
         else:
@@ -243,12 +249,17 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
             movie_entry["slug"] = series_slug
             movie_entry["title"] = series_title
             movie_entry["is_series"] = True
+            movie_entry["audio_streams"] = audio_streams or {}
+            if audio_streams:
+                movie_entry["has_dual_audio"] = True
+                movie_entry["has_subtitles"] = True
             movie_entry["episodes"] = [{
                 "episode_num": ep_num,
                 "title": ep_label,
                 "message_id": msg_id,
                 "stream_url": tg_stream_url,
-                "post_link": tg_post_link
+                "post_link": tg_post_link,
+                "audio_streams": audio_streams or {}
             }]
             website_movies.insert(0, movie_entry)
             print(f"  🌐 Synced new series to website catalog: {series_title} ({ep_label})")
@@ -1400,10 +1411,35 @@ def get_video_metadata(file_path):
 
     return duration, w, h
 
-async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path):
+def probe_audio_streams(file_path):
+    """
+    Returns list of audio stream dicts with index, language, title, codec via ffprobe.
+    """
+    ffprobe_exe = shutil.which("ffprobe") or (r"d:\BollyHub\bin\ffprobe.exe" if os.path.exists(r"d:\BollyHub\bin\ffprobe.exe") else None)
+    if not ffprobe_exe:
+        return []
+    try:
+        import subprocess
+        cmd = [
+            ffprobe_exe, "-v", "error",
+            "-select_streams", "a",
+            "-show_entries", "stream=index,codec_name:stream_tags=language,title",
+            "-of", "json",
+            str(file_path)
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=12)
+        if res.returncode == 0:
+            data = json.loads(res.stdout)
+            return data.get("streams", [])
+    except Exception as e:
+        print(f"  ⚠️ Audio probe notice: {e}")
+    return []
+
+async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path, caption=None):
     """Uploads large video file up to 2GB via FastTelethon 4-worker parallel MTProto."""
     print(f"\n🚀 Initiating FastTelethon 4-Worker High-Speed Upload to Telegram ({chat_target})...")
-    caption = format_caption(movie)
+    if caption is None:
+        caption = format_caption(movie)
 
     last_pct = 0
     start_time = time.time()
@@ -1947,45 +1983,131 @@ async def main():
                 save_skipped(slug)
                 continue
 
-            # 4. WEB AUDIO OPTIMIZATION: Ensure audio is web-compatible (AAC), preserve ALL audio tracks, and add faststart
-            upload_video_path = temp_video
-            web_optimized_video = temp_video.with_suffix('.web.mp4')
+            # 4. WEB AUDIO OPTIMIZATION & DUAL-AUDIO ROUTING
+            # If video has Dual Audio (Hindi + English):
+            # - Primary Hindi stream is uploaded to Main Channel (target_chat)
+            # - Secondary English stream is uploaded to Trailer Channel (trailer_chat)
+            # - Website player receives both streams for seamless language switching!
             ffmpeg_exe = shutil.which("ffmpeg") or (r"d:\BollyHub\bin\ffmpeg.exe" if os.path.exists(r"d:\BollyHub\bin\ffmpeg.exe") else None)
+            audio_streams = probe_audio_streams(temp_video)
+            num_audio = len(audio_streams)
+            is_dual_audio = num_audio >= 2 or "dual" in title.lower() or "dual" in category.lower()
+
+            print(f"  🔊 Detected Audio Streams: {num_audio} | Dual Audio Eligible: {is_dual_audio}")
+
+            upload_video_path = temp_video
+            web_hindi_video = temp_video.with_suffix('.web_hin.mp4')
+            web_eng_video = temp_video.with_suffix('.web_eng.mp4')
+
+            hindi_idx = 0
+            english_idx = 1
+            if num_audio >= 2:
+                for i, st in enumerate(audio_streams):
+                    lang = (st.get("tags", {}).get("language") or "").lower()
+                    st_title = (st.get("tags", {}).get("title") or "").lower()
+                    if lang in ["hin", "hi"] or "hindi" in st_title:
+                        hindi_idx = i
+                    elif lang in ["eng", "en"] or "english" in st_title:
+                        english_idx = i
+                if hindi_idx == english_idx:
+                    english_idx = 1 if hindi_idx == 0 else 0
+
+            # 4A. Optimize Hindi-Primary Video (Audio Track 0 = Hindi, Audio Track 1 = English)
             if ffmpeg_exe and (shutil.which("ffmpeg") or os.path.exists(ffmpeg_exe)):
                 try:
-                    print("  ⚡ Running Fast Web Audio Optimization (Preserve ALL Audio Tracks -> AAC stereo + FastStart)...")
-                    cmd = [
-                        ffmpeg_exe, "-y", "-i", str(temp_video),
-                        "-map", "0:v:0", "-map", "0:a?",
-                        "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-                        "-movflags", "+faststart",
-                        str(web_optimized_video)
-                    ]
-                    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    if web_optimized_video.exists() and web_optimized_video.stat().st_size > 1024*1024:
-                        upload_video_path = web_optimized_video
-                        print(f"  ✅ Web Audio Optimization complete! Size: {web_optimized_video.stat().st_size / (1024*1024):.1f} MB")
+                    print(f"  ⚡ Optimizing Hindi-Primary Stream (Track {hindi_idx} -> Web AAC + FastStart)...")
+                    if num_audio >= 2:
+                        cmd_hin = [
+                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            "-map", "0:v:0",
+                            "-map", f"0:a:{hindi_idx}",
+                            "-map", f"0:a:{english_idx}",
+                            "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-movflags", "+faststart",
+                            str(web_hindi_video)
+                        ]
+                    else:
+                        cmd_hin = [
+                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            "-map", "0:v:0", "-map", "0:a?",
+                            "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-movflags", "+faststart",
+                            str(web_hindi_video)
+                        ]
+                    subprocess.run(cmd_hin, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
+                        upload_video_path = web_hindi_video
+                        print(f"  ✅ Hindi Stream Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
                 except Exception as fe:
-                    print(f"  ⚠️ Audio optimization notice: {fe}")
+                    print(f"  ⚠️ Hindi audio optimization notice: {fe}")
 
-            # 5. Upload to Telegram via FastTelethon 4-Worker MTProto
+                # 4B. If Dual Audio, Optimize English-Primary Video (Audio Track 0 = English, Audio Track 1 = Hindi)
+                if is_dual_audio and num_audio >= 2 and trailer_chat:
+                    try:
+                        print(f"  ⚡ Optimizing English-Primary Stream (Track {english_idx} -> Web AAC + FastStart)...")
+                        cmd_eng = [
+                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            "-map", "0:v:0",
+                            "-map", f"0:a:{english_idx}",
+                            "-map", f"0:a:{hindi_idx}",
+                            "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-movflags", "+faststart",
+                            str(web_eng_video)
+                        ]
+                        subprocess.run(cmd_eng, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        if web_eng_video.exists() and web_eng_video.stat().st_size > 1024*1024:
+                            print(f"  ✅ English Stream Optimization complete! Size: {web_eng_video.stat().st_size / (1024*1024):.1f} MB")
+                    except Exception as fe:
+                        print(f"  ⚠️ English audio optimization notice: {fe}")
+
+            # 5. Upload Primary (Hindi) Video to Main Channel (target_chat)
             msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
             if msg_id:
                 save_posted(slug)
-                sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url)
-                successful_uploads += 1
-                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} to Telegram Channel!")
 
-                # 5. Post Official HD Trailer to Promo / Trailer Channel! (Only for Episode 1 or standalone movies)
+                # 5B. If Dual Audio, Upload English-Primary Video to Trailer/Promo Channel (trailer_chat)
+                eng_msg_id = None
+                if is_dual_audio and trailer_chat and web_eng_video.exists():
+                    try:
+                        print(f"\n📢 Uploading English Dual-Audio Stream to Trailer Channel ({trailer_chat})...")
+                        main_post_link = f"https://t.me/c/{str(target_chat)[4:]}/{msg_id}" if str(target_chat).startswith("-100") else CHANNEL_LINK
+                        eng_caption = (
+                            f"🎬 <b>{title}</b>\n"
+                            f"🎧 <b>Audio:</b> English Dual-Audio Stream (Web Player Feed)\n"
+                            f"⚡ <b>Format:</b> 720p HD • Web-FastStart AAC Stereo\n\n"
+                            f"📥 <b>Main Channel Hindi Post & Download:</b> {main_post_link}"
+                        )
+                        eng_msg_id = await upload_movie_to_telegram(client, trailer_chat, movie, web_eng_video, thumb_path, caption=eng_caption)
+                        if eng_msg_id:
+                            print(f"  ✅ English Stream successfully uploaded to Trailer Channel! Msg ID: {eng_msg_id}")
+                    except Exception as ue:
+                        print(f"  ⚠️ English stream upload to trailer chat notice: {ue}")
+
+                # Construct Multi-Audio Streams Map for Website Web Player
+                audio_streams_map = {
+                    "hindi": f"https://bollyhub-streamer.onrender.com/stream/{msg_id}.mp4"
+                }
+                if eng_msg_id:
+                    audio_streams_map["english"] = f"https://bollyhub-streamer.onrender.com/stream/t{eng_msg_id}.mp4"
+
+                sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url, audio_streams=audio_streams_map)
+                successful_uploads += 1
+                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} (Main: Msg {msg_id}" + (f", Trailer/English: Msg {eng_msg_id}" if eng_msg_id else "") + ")!")
+
+                # 5C. Post Official HD Trailer to Promo / Trailer Channel! (Only for Episode 1 or standalone movies)
                 if trailer_chat and (not movie.get("is_series") or movie.get("episode_num") == 1):
                     await post_official_trailer_to_promo(client, trailer_chat, target_chat, msg_id, movie, thumb_path, work_dir)
         except Exception as e:
             print(f"  ❌ Error processing {title}: {e}")
             save_skipped(slug)
         finally:
-            if 'web_optimized_video' in locals() and web_optimized_video.exists():
-                web_optimized_video.unlink()
+            if 'web_hindi_video' in locals() and web_hindi_video.exists():
+                web_hindi_video.unlink()
+            if 'web_eng_video' in locals() and web_eng_video.exists():
+                web_eng_video.unlink()
             if temp_video.exists():
                 temp_video.unlink()
             if temp_thumb.exists():

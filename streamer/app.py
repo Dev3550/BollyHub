@@ -8,6 +8,7 @@ API_ID = int(os.environ.get("TELEGRAM_API_ID", "37457570"))
 API_HASH = os.environ.get("TELEGRAM_API_HASH", "fcd9e2be074ba2e591fbf663f4cec898")
 BOT_TOKEN = os.environ.get("BOLLYHUB_TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "9096712179:AAF2t72UJJQUnW5P12MxDphEHFfWFJd1SV4"
 CHAT_ID = int(os.environ.get("BOLLYHUB_TELEGRAM_CHAT_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "-1004487173033")
+TRAILER_CHAT_ID = int(os.environ.get("BOLLYHUB_TRAILER_CHAT_ID") or "-1005650458513")
 PORT = int(os.environ.get("PORT", "10000"))
 
 # Initialize Telethon Client
@@ -18,29 +19,54 @@ async def health_check(request):
         "status": "online",
         "service": "BollyHub Telegram Cloud MTProto Streamer",
         "chat_id": CHAT_ID,
+        "trailer_chat_id": TRAILER_CHAT_ID,
         "streaming_active": True
     }, headers={"Access-Control-Allow-Origin": "*"})
 
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
 MSG_CACHE = {}
 
-async def get_cached_message(msg_id: int):
-    if msg_id in MSG_CACHE:
-        return MSG_CACHE[msg_id]
-    msg = await client.get_messages(CHAT_ID, ids=msg_id)
+async def get_cached_message(msg_id: int, is_trailer: bool = False):
+    cache_key = f"{'t:' if is_trailer else 'm:'}{msg_id}"
+    if cache_key in MSG_CACHE:
+        return MSG_CACHE[cache_key]
+
+    target_chat = TRAILER_CHAT_ID if is_trailer else CHAT_ID
+    msg = None
+    try:
+        msg = await client.get_messages(target_chat, ids=msg_id)
+    except Exception as e:
+        print(f"Notice fetching msg {msg_id} from {target_chat}: {e}")
+
+    # Fallback to the other channel if not found in primary
+    if (not msg or not msg.media) and not is_trailer and TRAILER_CHAT_ID:
+        try:
+            msg = await client.get_messages(TRAILER_CHAT_ID, ids=msg_id)
+            if msg and msg.media:
+                target_chat = TRAILER_CHAT_ID
+        except Exception:
+            pass
+
     if msg and msg.media:
-        MSG_CACHE[msg_id] = msg
+        MSG_CACHE[cache_key] = msg
     return msg
 
 async def stream_video(request):
     raw_id = request.match_info.get("msg_id", "").replace(".mp4", "").replace(".mkv", "")
+    is_trailer = False
+    if raw_id.startswith("trailer_") or raw_id.startswith("t"):
+        is_trailer = True
+        raw_id = re.sub(r'^(trailer_|t)', '', raw_id)
+    if request.query.get("chat") == "trailer":
+        is_trailer = True
+
     try:
         msg_id = int(raw_id)
     except ValueError:
         return web.Response(text="Invalid message ID", status=400)
 
     try:
-        msg = await get_cached_message(msg_id)
+        msg = await get_cached_message(msg_id, is_trailer=is_trailer)
         if not msg or not msg.media:
             return web.Response(text="Movie video media not found in Telegram channel", status=404)
 
