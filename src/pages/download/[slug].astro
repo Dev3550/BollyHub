@@ -55,17 +55,15 @@ function getFastPosterUrl(posterUrl: string) {
 const cleanTitle = cleanText(movie.title);
 const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
-const fileCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '3m71g7vk5t0j';
 const slug = movie.slug || movie.id;
-
-const instantDlUrl = `https://morencius.com/d/${fileCode}`;
-const cloudUrl = `https://morencius.com/file/${fileCode}`;
+const tgPostUrl = movie.telegram?.post_link || '';
+const instantDlUrl = tgPostUrl || '#';
+const cloudUrl = tgPostUrl || '#';
 
 const qualities = movie.qualities && movie.qualities.length > 0 ? movie.qualities : [
   {
     quality_name: 'Full HD 1080p WEB-DL',
-    filecode: fileCode,
-    file_id: fileCode
+    direct_url: tgPostUrl
   }
 ];
 
@@ -144,15 +142,9 @@ const pageDescription = `Direct high-speed download for ${cleanTitle}. Verified 
                   <div style="font-size: 11px; color: #10b981; margin-top: 2px;">⚡ Verified Direct BollyHub Storage</div>
                 </div>
                 <div style="display: flex; gap: 8px;">
-                  {movie.telegram?.post_link ? (
-                    <a href={movie.telegram.post_link} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-                      📥 Download
-                    </a>
-                  ) : (
-                    <a href={`https://morencius.com/d/${qCode}`} target="_blank" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
-                      📥 Download
-                    </a>
-                  )}
+                  <a href={movie.telegram?.post_link || '#'} target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none;">
+                    📥 Download
+                  </a>
                   <a href={`/watch/${slug}/`} style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
                     🚀 Watch Now
                   </a>

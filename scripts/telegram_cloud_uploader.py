@@ -1942,8 +1942,29 @@ async def main():
                 save_skipped(slug)
                 continue
 
-            # 4. Upload to Telegram via FastTelethon 4-Worker MTProto
-            msg_id = await upload_movie_to_telegram(client, target_chat, movie, temp_video, thumb_path)
+            # 4. WEB AUDIO OPTIMIZATION: Ensure audio is web-compatible (AAC) and container has faststart
+            upload_video_path = temp_video
+            web_optimized_video = temp_video.with_suffix('.web.mp4')
+            ffmpeg_exe = shutil.which("ffmpeg") or r"d:\BollyHub\bin\ffmpeg.exe"
+            if os.path.exists(ffmpeg_exe):
+                try:
+                    print("  ⚡ Running Fast Web Audio Optimization (AAC stereo + FastStart)...")
+                    cmd = [
+                        ffmpeg_exe, "-y", "-i", str(temp_video),
+                        "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart",
+                        str(web_optimized_video)
+                    ]
+                    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if web_optimized_video.exists() and web_optimized_video.stat().st_size > 1024*1024:
+                        upload_video_path = web_optimized_video
+                        print(f"  ✅ Web Audio Optimization complete! Size: {web_optimized_video.stat().st_size / (1024*1024):.1f} MB")
+                except Exception as fe:
+                    print(f"  ⚠️ Audio optimization notice: {fe}")
+
+            # 5. Upload to Telegram via FastTelethon 4-Worker MTProto
+            msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
             if msg_id:
                 save_posted(slug)
                 sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url)
@@ -1957,6 +1978,8 @@ async def main():
             print(f"  ❌ Error processing {title}: {e}")
             save_skipped(slug)
         finally:
+            if 'web_optimized_video' in locals() and web_optimized_video.exists():
+                web_optimized_video.unlink()
             if temp_video.exists():
                 temp_video.unlink()
             if temp_thumb.exists():

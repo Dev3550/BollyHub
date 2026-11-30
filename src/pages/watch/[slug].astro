@@ -68,23 +68,27 @@ const activeEp = (episodes.length > 0)
 const tgStreamUrl = activeEp?.stream_url || (movie.telegram?.message_id ? `https://bollyhub-streamer.onrender.com/stream/${movie.telegram.message_id}.mp4` : '');
 const directVideoUrl = tgStreamUrl || movie.stream_url || movie.direct_url || (movie.qualities && movie.qualities[0] && (movie.qualities[0].stream_url || movie.qualities[0].direct_url)) || '';
 
-// EarnVids Filecode & Embed
-const rawCode = movie.earnvid_filecode || (movie.qualities && movie.qualities[0] && movie.qualities[0].filecode) || '';
-const hasValidEarnCode = rawCode && rawCode.length >= 8 && !rawCode.includes('-') && !rawCode.includes(' ') && rawCode !== slug;
-const fileCode = hasValidEarnCode ? rawCode : '';
-const earnvidEmbedUrl = fileCode ? `https://morencius.com/embed/${fileCode}` : '';
-const earnvidStreamUrl = fileCode ? `https://morencius.com/file/${fileCode}` : '';
-const earnvidDlUrl = fileCode ? `https://morencius.com/d/${fileCode}` : '';
+// Dual Audio & Subtitles Detection
+const titleLower = cleanTitle.toLowerCase();
+const catList = (movie.categories || []).map((c: string) => c.toLowerCase());
+const genresLower = (movie.imdb?.genres || '').toLowerCase();
+const hasDualAudio = isSeries || 
+  titleLower.includes('dual') || 
+  titleLower.includes('multi') || 
+  catList.some((c: string) => c.includes('dual') || c.includes('hollywood')) || 
+  genresLower.includes('dual') ||
+  Boolean(movie.has_dual_audio);
+
+const hasSubtitles = isSeries || 
+  hasDualAudio || 
+  titleLower.includes('sub') || 
+  titleLower.includes('english') || 
+  Boolean(movie.has_subtitles);
 
 // Download & Telegram URLs
 const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
-const directDlUrl = tgPostUrl || earnvidDlUrl || directVideoUrl || movie.fastdl_url || '#';
-const fastDlUrl = movie.fastdl_url || '';
-
-// Primary playback mode:
+const directDlUrl = tgPostUrl || directVideoUrl || '#';
 const hasDirectStream = Boolean(directVideoUrl);
-const hasEarnvids = Boolean(earnvidEmbedUrl);
-const defaultServer = hasDirectStream ? 'direct' : (hasEarnvids ? 'earnvid' : 'cinema');
 
 const pageTitle = `Watch ${cleanTitle} Online Free - BollyHub`;
 const pageDescription = `Watch ${cleanTitle} online in High Definition with multi-audio and instant playback on BollyHub.`;
@@ -892,7 +896,11 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
       <div class="cinema-meta-badges">
         <span class="meta-badge badge-gold">⚡ 1080p Ultra HD</span>
-        <span class="meta-badge badge-purple">🎧 Hindi Multi-Audio</span>
+        {hasDualAudio ? (
+          <span class="meta-badge badge-purple">🎧 Dual Audio (Hindi + English)</span>
+        ) : (
+          <span class="meta-badge badge-purple">🎧 Hindi Original</span>
+        )}
         <span class="meta-badge badge-imdb">⭐ IMDb {movie.imdb?.rating || '8.0'}</span>
       </div>
     </div>
@@ -900,15 +908,21 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
       <div class="video-aspect-ratio" id="player-container">
-        <!-- Floating Quick Audio & Subtitle Switchers -->
-        <div class="player-overlay-pills">
-          <button type="button" class="player-pill-btn" id="overlay-audio-toggle" title="Change Audio Track / Language">
-            <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">Hindi</span>
-          </button>
-          <button type="button" class="player-pill-btn" id="overlay-sub-toggle" title="Turn Subtitles On / Off">
-            <span class="pill-icon">💬</span> <span id="overlay-sub-txt">Subtitles</span>
-          </button>
-        </div>
+        <!-- Floating Quick Audio & Subtitle Switchers (Only shown when Dual Audio or Subtitles exist) -->
+        {(hasDualAudio || hasSubtitles) && (
+          <div class="player-overlay-pills">
+            {hasDualAudio && (
+              <button type="button" class="player-pill-btn" id="overlay-audio-toggle" title="Change Audio Track / Language">
+                <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">Hindi</span>
+              </button>
+            )}
+            {hasSubtitles && (
+              <button type="button" class="player-pill-btn" id="overlay-sub-toggle" title="Turn Subtitles On / Off">
+                <span class="pill-icon">💬</span> <span id="overlay-sub-txt">Subtitles</span>
+              </button>
+            )}
+          </div>
+        )}
 
         <!-- Floating Player Toast Notification -->
         <div id="player-toast" class="player-toast"></div>
@@ -928,24 +942,10 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           Your browser does not support the video tag.
         </video>
 
-        <!-- MODE 2: Cloud Iframe Player (EarnVids) -->
-        <iframe
-          id="cinema-iframe"
-          class={`cinema-media-element ${!hasDirectStream && hasEarnvids ? 'active' : 'hidden'}`}
-          src={!hasDirectStream && hasEarnvids ? earnvidEmbedUrl : ''}
-          data-src={earnvidEmbedUrl}
-          frameborder="0"
-          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-          allowfullscreen="true"
-          webkitallowfullscreen="true"
-          mozallowfullscreen="true"
-          scrolling="no"
-        ></iframe>
-
-        <!-- MODE 3: In-Page Interactive Player -->
+        <!-- MODE 2: In-Page Interactive Poster Fallback -->
         <div
           id="cinema-poster-player"
-          class={`cinema-media-element cinema-poster-hero ${!hasDirectStream && !hasEarnvids ? 'active' : 'hidden'}`}
+          class={`cinema-media-element cinema-poster-hero ${!hasDirectStream ? 'active' : 'hidden'}`}
           style={`background: linear-gradient(to top, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.7)), url(${fastPoster}) center/cover no-repeat;`}
         >
           <div class="poster-player-content">
@@ -993,65 +993,69 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Cinema Toolbar -->
     <div class="cinema-toolbar">
       <div class="toolbar-left">
-        <!-- Audio Track Dropdown -->
-        <div class="tool-dropdown-box" id="audio-dropdown-box">
-          <button type="button" class="tool-btn dropdown-btn" id="btn-audio-menu">
-            <span>🔊</span> <span id="toolbar-audio-txt">Audio: Hindi</span> <span class="caret">▾</span>
-          </button>
-          <div class="tool-dropdown-menu" id="audio-menu">
-            <div class="menu-head">Audio Language</div>
-            <button type="button" class="menu-opt active" data-lang="Hindi" data-track-idx="0">
-              <span class="opt-flag">🇮🇳</span>
-              <div class="opt-desc">
-                <strong>Hindi (Dubbed)</strong>
-                <small>Clean 5.1 DD Surround</small>
-              </div>
-              <span class="opt-check">✓</span>
+        <!-- Audio Track Dropdown (Only shown if Dual Audio available) -->
+        {hasDualAudio && (
+          <div class="tool-dropdown-box" id="audio-dropdown-box">
+            <button type="button" class="tool-btn dropdown-btn" id="btn-audio-menu">
+              <span>🔊</span> <span id="toolbar-audio-txt">Audio: Hindi</span> <span class="caret">▾</span>
             </button>
-            <button type="button" class="menu-opt" data-lang="English" data-track-idx="1">
-              <span class="opt-flag">🇬🇧</span>
-              <div class="opt-desc">
-                <strong>English (Original)</strong>
-                <small>Original Hollywood Track</small>
-              </div>
-              <span class="opt-check">✓</span>
-            </button>
+            <div class="tool-dropdown-menu" id="audio-menu">
+              <div class="menu-head">Audio Language</div>
+              <button type="button" class="menu-opt active" data-lang="Hindi" data-track-idx="0">
+                <span class="opt-flag">🇮🇳</span>
+                <div class="opt-desc">
+                  <strong>Hindi (Dubbed)</strong>
+                  <small>Clean 5.1 DD Surround</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="menu-opt" data-lang="English" data-track-idx="1">
+                <span class="opt-flag">🇬🇧</span>
+                <div class="opt-desc">
+                  <strong>English (Original)</strong>
+                  <small>Original Hollywood Track</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
-        <!-- Subtitles Dropdown -->
-        <div class="tool-dropdown-box" id="sub-dropdown-box">
-          <button type="button" class="tool-btn dropdown-btn" id="btn-sub-menu">
-            <span>💬</span> <span id="toolbar-sub-txt">Subtitles: Off</span> <span class="caret">▾</span>
-          </button>
-          <div class="tool-dropdown-menu" id="sub-menu">
-            <div class="menu-head">Subtitles & Captions</div>
-            <button type="button" class="menu-opt active" data-sub="off">
-              <span class="opt-flag">🚫</span>
-              <div class="opt-desc">
-                <strong>Off</strong>
-                <small>No Subtitles</small>
-              </div>
-              <span class="opt-check">✓</span>
+        <!-- Subtitles Dropdown (Only shown if Subtitles available) -->
+        {hasSubtitles && (
+          <div class="tool-dropdown-box" id="sub-dropdown-box">
+            <button type="button" class="tool-btn dropdown-btn" id="btn-sub-menu">
+              <span>💬</span> <span id="toolbar-sub-txt">Subtitles: Off</span> <span class="caret">▾</span>
             </button>
-            <button type="button" class="menu-opt" data-sub="en">
-              <span class="opt-flag">🇬🇧</span>
-              <div class="opt-desc">
-                <strong>English CC</strong>
-                <small>Full Subtitles</small>
-              </div>
-              <span class="opt-check">✓</span>
-            </button>
-            <button type="button" class="menu-opt" data-sub="hi">
-              <span class="opt-flag">🇮🇳</span>
-              <div class="opt-desc">
-                <strong>Hindi Subtitles</strong>
-                <small>हिंदी सबटाइटल्स</small>
-              </div>
-              <span class="opt-check">✓</span>
-            </button>
+            <div class="tool-dropdown-menu" id="sub-menu">
+              <div class="menu-head">Subtitles & Captions</div>
+              <button type="button" class="menu-opt active" data-sub="off">
+                <span class="opt-flag">🚫</span>
+                <div class="opt-desc">
+                  <strong>Off</strong>
+                  <small>No Subtitles</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="menu-opt" data-sub="en">
+                <span class="opt-flag">🇬🇧</span>
+                <div class="opt-desc">
+                  <strong>English CC</strong>
+                  <small>Full Subtitles</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+              <button type="button" class="menu-opt" data-sub="hi">
+                <span class="opt-flag">🇮🇳</span>
+                <div class="opt-desc">
+                  <strong>Hindi Subtitles</strong>
+                  <small>हिंदी सबटाइटल्स</small>
+                </div>
+                <span class="opt-check">✓</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         <button class="tool-btn" id="btn-theater">
           <span>⛶</span> Theater Mode
