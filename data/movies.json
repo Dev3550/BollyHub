@@ -1,5 +1,73 @@
 [
   {
+    "id": "love-lottery-2026-hindi-movie",
+    "title": "Love Lottery (2026) Hindi Movie",
+    "slug": "love-lottery-2026-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt40039371/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt40039371/img",
+    "imdb": {
+      "id": "tt1796040570",
+      "rating": "9.0",
+      "title": "Love Lottery (2026) Hindi Movie",
+      "director": "Arvind Pandey",
+      "cast": [
+        "Akshay Oberoi",
+        "Heli Daruwala",
+        "Kabir Duhan Singh"
+      ],
+      "genres": "Thriller",
+      "summary": "When a young woman, Bharani Verma, is found dead under mysterious circumstances, the police quickly arrest Kartik Saxena, making him the prime suspect in a seemingly open-and-shut murder case. But as the courtroom battle begins, every testimony uncovers new questions instead of answers. Hidden relationships, conflicting statements, and buried secrets gradually transform a simple murder trial into a gripping mystery where nothing is as it appears. Beyond the suspense, the film also explores a thought-provoking question: Have marriage and legal battles become a silent punishment for some innocent men, or is the truth far more complex than it seems? With every hearing, the truth becomes more elusive, and just when the verdict seems certain, an unexpected twist changes the entire direction of the case. A taut courtroom suspense thriller that keeps the audience guessing until the very last moment."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 86,
+      "post_link": "https://t.me/c/4487173033/86",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/86.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/86.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/86.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/86.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/86.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=WXdnSHRIQXRmOTBpc0w1TFd3bEZTRERVOVkwNnZieEZrc1dEL0ljUEFNY0tlQXd6MVVQUXZERnNNZUhqdkNvbA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Love Lottery (2026) Hindi 720p [1GB]",
+        "file_id": "love-lottery-2026-hindi-movie",
+        "filecode": "love-lottery-2026-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/86.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/86.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/86.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/86"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=WXdnSHRIQXRmOTBpc0w1TFd3bEZTRERVOVkwNnZieEZrc1dEL0ljUEFNY0tlQXd6MVVQUXZERnNNZUhqdkNvbA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "main-vaapas-aaunga-2026-hindi-movie",
     "title": "Main Vaapas Aaunga (2026) Hindi Movie",
     "slug": "main-vaapas-aaunga-2026-hindi-movie",
