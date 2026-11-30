@@ -1,5 +1,75 @@
 [
   {
+    "id": "underworld-evolution-2006-dual-audio-hindi-english-movie",
+    "title": "Underworld: Evolution",
+    "slug": "underworld-evolution-2006-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2006",
+    "poster_url": "https://images.metahub.space/poster/medium/tt0401855/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt0401855/img",
+    "imdb": {
+      "id": "tt1796047862",
+      "rating": "6.7",
+      "title": "Underworld: Evolution",
+      "director": "Len Wiseman",
+      "cast": [
+        "Kate Beckinsale",
+        "Scott Speedman",
+        "Bill Nighy"
+      ],
+      "genres": "Action, Fantasy, Thriller",
+      "summary": "Picking up directly from the previous movie, vampire warrior Selene and the half werewolf Michael hunt for clues to reveal the history of their races and the war between them."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 89,
+      "post_link": "https://t.me/c/4487173033/89",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t42.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t42.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=YzVqTW5PWUxyajg4bXR0SGRyTGxrNnQ5OTl2N3VCUTlSbzlBWiszSXNwRHJMamswVnRkQmhJNXdlajFTTmdoNQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "720p HD",
+        "file_id": "underworld-evolution-2006-dual-audio-hindi-english-movie",
+        "filecode": "underworld-evolution-2006-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/89.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/89.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/89"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=YzVqTW5PWUxyajg4bXR0SGRyTGxrNnQ5OTl2N3VCUTlSbzlBWiszSXNwRHJMamswVnRkQmhJNXdlajFTTmdoNQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "resident-evil-retribution-2012-dual-audio-hindi-english-movie",
     "title": "Resident Evil: Retribution",
     "slug": "resident-evil-retribution-2012-dual-audio-hindi-english-movie",
