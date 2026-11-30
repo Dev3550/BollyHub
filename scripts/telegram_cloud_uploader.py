@@ -21,6 +21,7 @@ import requests
 import urllib.parse
 import secrets
 import subprocess
+import shutil
 
 # Try importing Telethon
 try:
@@ -98,7 +99,7 @@ def save_skipped(slug):
     with open(SKIPPED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(skipped), f, indent=2)
 
-def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
+def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, audio_streams=None):
     """
     Automatically syncs newly posted Telegram movie/series to BollyHub website catalog (data/movies.json).
     Ensures that as soon as a movie is uploaded to Telegram, it instantly appears on the website homepage
@@ -163,11 +164,15 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None):
             "message_id": msg_id,
             "post_link": tg_post_link,
             "stream_url": tg_stream_url,
-            "channel_link": CHANNEL_LINK
+            "channel_link": CHANNEL_LINK,
+            "audio_streams": audio_streams or {}
         },
         "canplay": 1,
         "direct_url": tg_stream_url,
         "stream_url": tg_stream_url,
+        "audio_streams": audio_streams or {},
+        "has_dual_audio": bool(audio_streams or "dual" in title.lower() or "dual" in category.lower() or "hollywood" in category.lower()),
+        "has_subtitles": bool(audio_streams or "dual" in title.lower() or "dual" in category.lower() or "hollywood" in category.lower()),
         "fastdl_url": fastdl,
         "qualities": [
             {
@@ -1942,17 +1947,18 @@ async def main():
                 save_skipped(slug)
                 continue
 
-            # 4. WEB AUDIO OPTIMIZATION: Ensure audio is web-compatible (AAC) and container has faststart
+            # 4. WEB AUDIO OPTIMIZATION: Ensure audio is web-compatible (AAC), preserve ALL audio tracks, and add faststart
             upload_video_path = temp_video
             web_optimized_video = temp_video.with_suffix('.web.mp4')
-            ffmpeg_exe = shutil.which("ffmpeg") or r"d:\BollyHub\bin\ffmpeg.exe"
-            if os.path.exists(ffmpeg_exe):
+            ffmpeg_exe = shutil.which("ffmpeg") or (r"d:\BollyHub\bin\ffmpeg.exe" if os.path.exists(r"d:\BollyHub\bin\ffmpeg.exe") else None)
+            if ffmpeg_exe and (shutil.which("ffmpeg") or os.path.exists(ffmpeg_exe)):
                 try:
-                    print("  ⚡ Running Fast Web Audio Optimization (AAC stereo + FastStart)...")
+                    print("  ⚡ Running Fast Web Audio Optimization (Preserve ALL Audio Tracks -> AAC stereo + FastStart)...")
                     cmd = [
                         ffmpeg_exe, "-y", "-i", str(temp_video),
+                        "-map", "0:v:0", "-map", "0:a?",
                         "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "192k",
+                        "-c:a", "aac", "-b:a", "192k", "-ac", "2",
                         "-movflags", "+faststart",
                         str(web_optimized_video)
                     ]

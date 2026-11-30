@@ -268,7 +268,11 @@
       "message_id": 84,
       "post_link": "https://t.me/c/4487173033/84",
       "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
-      "stream_url": "https://bollyhub-streamer.onrender.com/stream/84.mp4"
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/85.mp4"
+      }
     },
     "canplay": 1,
     "direct_url": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
@@ -280,7 +284,11 @@
         "title": "Episode 01",
         "message_id": 84,
         "stream_url": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
-        "post_link": "https://t.me/c/4487173033/84"
+        "post_link": "https://t.me/c/4487173033/84",
+        "audio_streams": {
+          "hindi": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
+          "english": "https://bollyhub-streamer.onrender.com/stream/85.mp4"
+        }
       },
       {
         "episode_num": 2,
@@ -354,7 +362,11 @@
     ],
     "poster": "https://image.tmdb.org/t/p/w500/mY7SeH4HFFxW1hiI6cWuwCRKptN.jpg",
     "has_dual_audio": true,
-    "has_subtitles": true
+    "has_subtitles": true,
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/84.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/85.mp4"
+    }
   },
   {
     "id": "satluj-2026",

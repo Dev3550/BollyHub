@@ -85,6 +85,10 @@ const hasSubtitles = isSeries ||
   titleLower.includes('english') || 
   Boolean(movie.has_subtitles);
 
+// Multi-Audio Streams Mapping (Hindi / English / Tamil / Telugu)
+const activeAudioStreams = activeEp?.audio_streams || movie.audio_streams || movie.telegram?.audio_streams || null;
+const audioStreamsJson = activeAudioStreams ? JSON.stringify(activeAudioStreams) : '{}';
+
 // Download & Telegram URLs
 const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
 const directDlUrl = tgPostUrl || directVideoUrl || '#';
@@ -907,7 +911,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
 
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
-      <div class="video-aspect-ratio" id="player-container">
+      <div class="video-aspect-ratio" id="player-container" data-audio-streams={audioStreamsJson}>
         <!-- Floating Quick Audio & Subtitle Switchers (Only shown when Dual Audio or Subtitles exist) -->
         {(hasDualAudio || hasSubtitles) && (
           <div class="player-overlay-pills">
@@ -980,6 +984,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
               data-stream-url={ep.stream_url}
               data-tg-post={ep.post_link}
               data-ep-title={ep.title || `Episode ${ep.episode_num}`}
+              data-audio-streams={ep.audio_streams ? JSON.stringify(ep.audio_streams) : ''}
             >
               <span class="ep-chip-num">EP {ep.episode_num}</span>
               <span class="ep-chip-title">{ep.title || `Episode ${ep.episode_num}`}</span>
@@ -1230,6 +1235,11 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     const toolbarAudioTxt = document.getElementById('toolbar-audio-txt');
     const overlayAudioBtn = document.getElementById('overlay-audio-toggle');
     const overlayAudioTxt = document.getElementById('overlay-audio-txt');
+    const playerContainer = document.getElementById('player-container');
+    let currentAudioStreams = {};
+    try {
+      currentAudioStreams = JSON.parse(playerContainer?.getAttribute('data-audio-streams') || '{}');
+    } catch (e) {}
     let currentAudioLang = 'Hindi';
 
     function applyAudioTrack(lang, trackIdx) {
@@ -1241,6 +1251,26 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
       });
 
+      const langKey = lang.toLowerCase();
+
+      // Multi-Stream Audio Switch (Works 100% in Chrome, Edge, Firefox, Android, iOS)
+      if (currentAudioStreams && currentAudioStreams[langKey] && videoEl && videoEl.src) {
+        const targetUrl = currentAudioStreams[langKey];
+        if (!videoEl.src.includes(targetUrl)) {
+          const curTime = videoEl.currentTime;
+          const isPaused = videoEl.paused;
+          videoEl.src = targetUrl;
+          videoEl.currentTime = curTime;
+          if (!isPaused) {
+            videoEl.play().catch(() => {});
+          }
+          showToast('🔊', `Audio: ${lang} Track Active`);
+          if (audioMenu) audioMenu.classList.remove('show');
+          return;
+        }
+      }
+
+      // Native WebKit / Safari audioTracks fallback
       if (videoEl && videoEl.audioTracks && videoEl.audioTracks.length > 0) {
         for (let i = 0; i < videoEl.audioTracks.length; i++) {
           videoEl.audioTracks[i].enabled = (i === trackIdx);
@@ -1363,8 +1393,16 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         if (mainDlBtn && tgPost) mainDlBtn.href = tgPost;
         if (txtWatchDl) txtWatchDl.textContent = `Download ${epTitle}`;
 
-        if (videoEl && streamUrl) {
-          videoEl.src = streamUrl;
+        const epStreams = chip.getAttribute('data-audio-streams');
+        if (epStreams) {
+          try {
+            currentAudioStreams = JSON.parse(epStreams);
+          } catch (e) {}
+        }
+
+        const activeStream = (currentAudioStreams && currentAudioStreams[currentAudioLang.toLowerCase()]) || streamUrl;
+        if (videoEl && activeStream) {
+          videoEl.src = activeStream;
           videoEl.load();
           videoEl.play().catch(() => {});
           showToast('⚡', `Loaded ${epTitle}`);
