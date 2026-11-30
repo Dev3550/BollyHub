@@ -1,5 +1,65 @@
 [
   {
+    "id": "cocktail-2-2026-hindi-movie",
+    "title": "Cocktail 2 (2026) Hindi Movie",
+    "slug": "cocktail-2-2026-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt35064672/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt35064672/img",
+    "imdb": {
+      "id": "tt1795996978",
+      "rating": "6.4",
+      "title": "Cocktail 2 (2026) Hindi Movie",
+      "director": "Homi Adajania",
+      "cast": [
+        "Shahid Kapoor",
+        "Kriti Sanon",
+        "Rashmika Mandanna"
+      ],
+      "genres": "Comedy, Drama, Romance",
+      "summary": "After a decade together, Diya and Kunal's relationship is shaken when Ally, old friend re-enters their lives. What begins as a plan between two women spirals into chaos, triggering hilarious, emotional rollercoaster none of them s..."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 82,
+      "post_link": "https://t.me/c/4487173033/82",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/82.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl"
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/82.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/82.mp4",
+    "fastdl_url": "https://dl.fastdlserver.site/?id=RlR0eUluY3F2UHJYVDNwMXZ6VkFySnFzNXlXTE8yTGFYd1dvRjBhUUpBN1Jsc241Q1NvREkrRTZpVGh1Z2JMeA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Cocktail 2 (2026) Hindi 720p HEVC [820MB]",
+        "file_id": "cocktail-2-2026-hindi-movie",
+        "filecode": "cocktail-2-2026-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/82.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/82.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/82.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/82"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=RlR0eUluY3F2UHJYVDNwMXZ6VkFySnFzNXlXTE8yTGFYd1dvRjBhUUpBN1Jsc241Q1NvREkrRTZpVGh1Z2JMeA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "bharat-bhhagya-viddhaata-2026-hindi-movie",
     "title": "Bharat Bhhagya Viddhaata (2026) Hindi Movie",
     "slug": "bharat-bhhagya-viddhaata-2026-hindi-movie",
