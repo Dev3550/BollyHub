@@ -1,5 +1,75 @@
 [
   {
+    "id": "underworld-awakening-2012-dual-audio-hindi-english-movie",
+    "title": "Underworld: Awakening",
+    "slug": "underworld-awakening-2012-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2012",
+    "poster_url": "https://images.metahub.space/poster/medium/tt1496025/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt1496025/img",
+    "imdb": {
+      "id": "tt1796052088",
+      "rating": "6.3",
+      "title": "Underworld: Awakening",
+      "director": "Måns Mårlind, Björn Stein",
+      "cast": [
+        "Kate Beckinsale",
+        "Michael Ealy",
+        "India Eisley"
+      ],
+      "genres": "Action, Fantasy, Thriller",
+      "summary": "When human forces discover the existence of the Vampire and Lycan clans, a war to eradicate both species commences. The vampire warrior Selene leads the battle against humankind."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 91,
+      "post_link": "https://t.me/c/4487173033/91",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t44.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t44.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=OSttOW9OQUFveWV4eExGdGFUUDdPKzZ2aXhlK3RURkNOKzByVTBzN2RjZlJxN0ZPWlpZRDh4MkYxeUlIRWdzTA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "720p HD",
+        "file_id": "underworld-awakening-2012-dual-audio-hindi-english-movie",
+        "filecode": "underworld-awakening-2012-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/91.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/91.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/91"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=OSttOW9OQUFveWV4eExGdGFUUDdPKzZ2aXhlK3RURkNOKzByVTBzN2RjZlJxN0ZPWlpZRDh4MkYxeUlIRWdzTA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "underworld-evolution-2006-dual-audio-hindi-english-movie",
     "title": "Underworld: Evolution",
     "slug": "underworld-evolution-2006-dual-audio-hindi-english-movie",
