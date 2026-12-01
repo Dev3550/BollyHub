@@ -13,6 +13,7 @@ temp_upload_*
 __pycache__/
 *.pyc
 temp_cloud_movies/
+scripts/temp_repair/
 cloud_uploader_session*
 bin/
 *.session

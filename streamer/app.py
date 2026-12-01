@@ -1,6 +1,8 @@
 import os
 import re
+import time
 import asyncio
+import aiohttp
 from aiohttp import web
 from telethon import TelegramClient
 
@@ -11,8 +13,46 @@ CHAT_ID = int(os.environ.get("BOLLYHUB_TELEGRAM_CHAT_ID") or os.environ.get("TEL
 TRAILER_CHAT_ID = int(os.environ.get("BOLLYHUB_TRAILER_CHAT_ID") or "-1005650458513")
 PORT = int(os.environ.get("PORT", "10000"))
 
+# GitHub Workflow Auto-Dispatcher (triggers GitHub Actions every 30 min when GITHUB_PAT is set)
+GITHUB_PAT = os.environ.get("GITHUB_PAT") or os.environ.get("GH_TOKEN") or ""
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "Dev3550/BollyHub")
+GITHUB_WORKFLOW = os.environ.get("GITHUB_WORKFLOW", "telegram_movie_cloud_uploader.yml")
+DISPATCH_INTERVAL_SEC = int(os.environ.get("DISPATCH_INTERVAL_SEC", "1800"))
+DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
+
 # Initialize Telethon Client
 client = TelegramClient("bollyhub_streamer_session", API_ID, API_HASH)
+
+async def dispatch_github_upload(scheduled: bool = True):
+    if not GITHUB_PAT:
+        return {"ok": False, "error": "GITHUB_PAT environment variable not configured on Render"}
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/{GITHUB_WORKFLOW}/dispatches"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {GITHUB_PAT}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "BollyHub-Render-Scheduler"
+    }
+    payload = {
+        "ref": "main",
+        "inputs": {
+            "mode": "auto",
+            "limit": "1",
+            "scheduled": "true" if scheduled else "false"
+        }
+    }
+    async with aiohttp.ClientSession() as session:
+        async with session.post(url, json=payload, headers=headers, timeout=15) as resp:
+            if resp.status in (200, 201, 204):
+                DISPATCH_STATE["last_dispatch_ts"] = int(time.time())
+                DISPATCH_STATE["last_status"] = "dispatched"
+                DISPATCH_STATE["total_dispatched"] += 1
+                print(f"✅ Render Auto-Dispatcher triggered GitHub Workflow ({GITHUB_WORKFLOW})")
+                return {"ok": True, "status": resp.status, "total_dispatched": DISPATCH_STATE["total_dispatched"]}
+            err_txt = await resp.text()
+            DISPATCH_STATE["last_status"] = f"error_{resp.status}"
+            print(f"⚠️ GitHub dispatch failed ({resp.status}): {err_txt[:200]}")
+            return {"ok": False, "status": resp.status, "error": err_txt[:200]}
 
 async def health_check(request):
     return web.json_response({
@@ -20,8 +60,24 @@ async def health_check(request):
         "service": "BollyHub Telegram Cloud MTProto Streamer",
         "chat_id": CHAT_ID,
         "trailer_chat_id": TRAILER_CHAT_ID,
-        "streaming_active": True
+        "streaming_active": True,
+        "github_scheduler_configured": bool(GITHUB_PAT),
+        "dispatch_interval_sec": DISPATCH_INTERVAL_SEC,
+        "dispatch_state": DISPATCH_STATE
     }, headers={"Access-Control-Allow-Origin": "*"})
+
+async def trigger_upload_handler(request):
+    force = request.query.get("force") == "1"
+    now = int(time.time())
+    if not force and DISPATCH_STATE["last_dispatch_ts"] and (now - DISPATCH_STATE["last_dispatch_ts"] < 1500):
+        return web.json_response({
+            "ok": True,
+            "skipped": True,
+            "reason": "Recently dispatched within last 25 min (pass ?force=1 to override)",
+            "dispatch_state": DISPATCH_STATE
+        }, headers={"Access-Control-Allow-Origin": "*"})
+    res = await dispatch_github_upload(scheduled=not force)
+    return web.json_response(res, status=200 if res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
 
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
 MSG_CACHE = {}
@@ -123,16 +179,41 @@ async def stream_video(request):
         print(f"Stream error for msg {msg_id}: {e}")
         return web.Response(text=f"Streaming error: {e}", status=500)
 
+async def auto_dispatch_loop():
+    await asyncio.sleep(20)
+    while True:
+        try:
+            if GITHUB_PAT:
+                now = int(time.time())
+                if not DISPATCH_STATE["last_dispatch_ts"] or (now - DISPATCH_STATE["last_dispatch_ts"] >= DISPATCH_INTERVAL_SEC - 60):
+                    await dispatch_github_upload(scheduled=True)
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            print(f"⚠️ Auto-dispatch loop error: {e}")
+        await asyncio.sleep(DISPATCH_INTERVAL_SEC)
+
 async def on_startup(app):
     await client.start(bot_token=BOT_TOKEN)
     print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
+    if GITHUB_PAT:
+        app["dispatch_task"] = asyncio.create_task(auto_dispatch_loop())
+        print(f"⏰ Render 30-Min GitHub Auto-Dispatcher Started (Interval: {DISPATCH_INTERVAL_SEC}s)")
 
 async def on_cleanup(app):
+    task = app.get("dispatch_task")
+    if task:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
     await client.disconnect()
 
 def create_app():
     app = web.Application()
     app.router.add_get("/", health_check)
+    app.router.add_get("/trigger-upload", trigger_upload_handler)
     app.router.add_get("/stream/{msg_id}", stream_video)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)

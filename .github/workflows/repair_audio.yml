@@ -1,0 +1,62 @@
+name: Repair Existing Website Movie Audio & Dual Streams
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Specific movie slug (leave empty to batch-repair all broken movies)'
+        required: false
+        default: ''
+      limit:
+        description: 'Max items to repair in this run (Default: 15)'
+        required: false
+        default: '15'
+
+jobs:
+  repair-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout BollyHub Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies & FFmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install telethon cryptg requests beautifulsoup4 pillow
+
+      - name: Run Audio Repair Script
+        run: |
+          SLUG="${{ github.event.inputs.slug }}"
+          LIMIT="${{ github.event.inputs.limit || '15' }}"
+          if [ -n "$SLUG" ]; then
+            python scripts/repair_existing_audio.py --slug "$SLUG" --limit "$LIMIT"
+          else
+            python scripts/repair_existing_audio.py --limit "$LIMIT"
+          fi
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '37457570' }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH || 'fcd9e2be074ba2e591fbf663f4cec898' }}
+          BOLLYHUB_TELEGRAM_BOT_TOKEN: ${{ secrets.BOLLYHUB_TELEGRAM_BOT_TOKEN || '9096712179:AAF2t72UJJQUnW5P12MxDphEHFfWFJd1SV4' }}
+          BOLLYHUB_TELEGRAM_CHAT_ID: ${{ secrets.BOLLYHUB_TELEGRAM_CHAT_ID || '-1004487173033' }}
+          BOLLYHUB_TELEGRAM_CHANNEL: ${{ secrets.BOLLYHUB_TELEGRAM_CHANNEL || 'https://t.me/+mu3upENk3GFmZTFl' }}
+          BOLLYHUB_TRAILER_CHAT_ID: ${{ secrets.BOLLYHUB_TRAILER_CHAT_ID || '-1005650458513' }}
+
+      - name: Commit Repaired Catalog to Website
+        run: |
+          git config --global user.name "BollyHub Cloud Bot"
+          git config --global user.email "cloudbot@bollyhub.app"
+          git pull --rebase origin main || true
+          git add data/movies.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(audio): repair broken audio codecs and backfill dual-audio streams"
+            git push origin main || (git pull --rebase origin main && git push origin main)
+          else
+            echo "No repairs needed."
+          fi

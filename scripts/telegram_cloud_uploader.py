@@ -22,6 +22,7 @@ import urllib.parse
 import secrets
 import subprocess
 import shutil
+from datetime import datetime, timezone, timedelta
 
 # Try importing Telethon
 try:
@@ -58,7 +59,31 @@ MOVIES_FILE = DATA_DIR / "movies.json"
 LINKS_FILE = DATA_DIR / "bollyflix_categorized_download_links.json"
 POSTED_FILE = DATA_DIR / "telegram_cloud_uploaded.json"
 SKIPPED_FILE = DATA_DIR / "telegram_cloud_skipped.json"
+DAILY_STATS_FILE = DATA_DIR / "daily_upload_stats.json"
 DEFAULT_THUMB = DATA_DIR / "default_thumb.jpg"
+
+def get_today_ist():
+    return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+
+def load_daily_stats():
+    today = get_today_ist()
+    if DAILY_STATS_FILE.exists():
+        try:
+            with open(DAILY_STATS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if data.get("date") == today:
+                return data
+        except Exception:
+            pass
+    return {"date": today, "count": 0}
+
+def increment_daily_stats():
+    stats = load_daily_stats()
+    stats["count"] = int(stats.get("count", 0)) + 1
+    DAILY_STATS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(DAILY_STATS_FILE, "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=2)
+    return stats["count"]
 
 BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -929,10 +954,10 @@ def load_all_categorized_movies():
 
                 raw_title = item.get("title", "")
 
-                # STRICT FILTER: For Hollywood movies, ensure it has Hindi Audio (Dual Audio / Multi Audio)
-                if matched_cat == "Hollywood":
+                # STRICT FILTER: For Hollywood & South movies, ensure it actually has Hindi Audio!
+                if matched_cat in ("Hollywood", "South Hindi Dubbed"):
                     title_lower = raw_title.lower()
-                    if not any(w in title_lower for w in ["hindi", "dual", "multi"]):
+                    if "hindi" not in title_lower:
                         continue
 
                 seen_slugs.add(movie_id)
@@ -1762,6 +1787,75 @@ async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_m
             try: alt.unlink()
             except Exception: pass
 
+def interleave_latest_and_mid(items):
+    """Mixes latest releases (top slice) with mid-catalog movies (middle slice) so every batch has both."""
+    if len(items) <= 6:
+        return list(items)
+    top_cut = min(30, max(5, len(items) // 5))
+    latest = list(items[:top_cut])
+    mid_start = top_cut
+    mid_end = max(mid_start + 1, (len(items) * 4) // 5)
+    mid = list(items[mid_start:mid_end])
+    rest = list(items[mid_end:])
+    random.shuffle(mid)
+    mixed = []
+    max_len = max(len(latest), len(mid))
+    for i in range(max_len):
+        if i < len(latest):
+            mixed.append(latest[i])
+        if i < len(mid):
+            mixed.append(mid[i])
+    mixed.extend(rest)
+    return mixed
+
+def build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_candidates):
+    """
+    Balances category order dynamically based on recent website posts (data/movies.json)
+    so Bollywood, Hollywood Dual Audio, and South Hindi Dubbed rotate equally!
+    """
+    cat_counts = {"Bollywood": 0, "Hollywood": 0, "South Hindi Dubbed": 0}
+    last_cat = None
+    if MOVIES_FILE.exists():
+        try:
+            with open(MOVIES_FILE, "r", encoding="utf-8") as f:
+                recent = json.load(f)[:12]
+            for idx, m in enumerate(recent):
+                cats_str = " ".join(m.get("categories") or []).lower()
+                if "hollywood" in cats_str:
+                    cat_name = "Hollywood"
+                elif "south" in cats_str:
+                    cat_name = "South Hindi Dubbed"
+                else:
+                    cat_name = "Bollywood"
+                cat_counts[cat_name] += 1
+                if idx == 0:
+                    last_cat = cat_name
+        except Exception:
+            pass
+
+    mixed_map = {
+        "Hollywood": interleave_latest_and_mid(holly_candidates),
+        "South Hindi Dubbed": interleave_latest_and_mid(south_candidates),
+        "Bollywood": interleave_latest_and_mid(bolly_candidates),
+    }
+
+    # Rotate starting category: prioritize least-recently-posted / underrepresented categories!
+    ordered_cats = sorted(
+        ["Hollywood", "South Hindi Dubbed", "Bollywood"],
+        key=lambda c: (cat_counts.get(c, 0), 1 if c == last_cat else 0)
+    )
+    print(f"📊 Recent Catalog Mix (Last 12): {cat_counts} | Next Priority Order: {' -> '.join(ordered_cats)}")
+
+    queues = [mixed_map[c] for c in ordered_cats if mixed_map[c]]
+    pool = []
+    q_idx = 0
+    while any(queues) and len(pool) < 80:
+        q = queues[q_idx % len(queues)]
+        if q:
+            pool.append(q.pop(0))
+        q_idx += 1
+    return pool
+
 async def main():
     parser = argparse.ArgumentParser(description="BollyHub Telegram Cloud Movie Uploader")
     parser.add_argument("--slug", help="Movie slug to upload")
@@ -1771,7 +1865,19 @@ async def main():
     parser.add_argument("--chat", help="Target channel ID (e.g. -100...) or @channel_username")
     parser.add_argument("--trailer-chat", help="Promo / Trailer channel ID (e.g. -100...)")
     parser.add_argument("--limit", type=int, default=1, help="Target number of SUCCESSFUL uploads (Default: 1)")
+    parser.add_argument("--scheduled", action="store_true", help="Enforce daily auto-pilot limit (default 10/day IST)")
+    parser.add_argument("--daily-limit", type=int, default=10, help="Max auto-scheduled uploads per day IST (Default: 10)")
     args = parser.parse_args()
+
+    if args.scheduled:
+        stats = load_daily_stats()
+        if stats["count"] >= args.daily_limit:
+            print(f"✅ Daily auto-pilot limit reached for {stats['date']} ({stats['count']}/{args.daily_limit} movies posted today). Waiting until tomorrow.")
+            return
+        remaining_today = args.daily_limit - stats["count"]
+        if args.limit > remaining_today:
+            args.limit = remaining_today
+        print(f"📅 Daily Auto-Pilot Quota ({stats['date']} IST): {stats['count']}/{args.daily_limit} posted today | Target this run: {args.limit}")
 
     if not API_ID or not API_HASH:
         print("❌ Error: TELEGRAM_API_ID and TELEGRAM_API_HASH are required for MTProto 2GB uploads!")
@@ -1823,19 +1929,16 @@ async def main():
         all_movies = bolly_all + south_all + holly_all
         candidate_pool = smart_search_and_resolve_movie(raw_input, all_movies)
     elif args.latest:
-        max_len = max(len(bolly_candidates), len(south_candidates), len(holly_candidates), 1)
+        bolly_mix = interleave_latest_and_mid(bolly_candidates)
+        south_mix = interleave_latest_and_mid(south_candidates)
+        holly_mix = interleave_latest_and_mid(holly_candidates)
+        max_len = max(len(bolly_mix), len(south_mix), len(holly_mix), 1)
         for i in range(max_len):
-            if i < len(bolly_candidates): candidate_pool.append(bolly_candidates[i])
-            if i < len(south_candidates): candidate_pool.append(south_candidates[i])
-            if i < len(holly_candidates): candidate_pool.append(holly_candidates[i])
-    else: # Default: Auto-balanced round-robin across latest categories!
-        queues = [bolly_candidates, south_candidates, holly_candidates]
-        q_idx = 0
-        while any(queues) and len(candidate_pool) < 50:
-            q = queues[q_idx % len(queues)]
-            if q:
-                candidate_pool.append(q.pop(0))
-            q_idx += 1
+            if i < len(holly_mix): candidate_pool.append(holly_mix[i])
+            if i < len(south_mix): candidate_pool.append(south_mix[i])
+            if i < len(bolly_mix): candidate_pool.append(bolly_mix[i])
+    else: # Default: Balanced rotation + latest & mid-catalog mix across all 3 categories!
+        candidate_pool = build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_candidates)
 
     if not candidate_pool:
         print("🎉 No pending candidates left to process!")
@@ -1984,9 +2087,9 @@ async def main():
                 continue
 
             # 4. WEB AUDIO OPTIMIZATION & DUAL-AUDIO ROUTING
-            # If video has Dual Audio (Hindi + English):
+            # If video has Dual Audio (Hindi + English/Tamil/Telugu/etc.):
             # - Primary Hindi stream is uploaded to Main Channel (target_chat)
-            # - Secondary English stream is uploaded to Trailer Channel (trailer_chat)
+            # - Secondary Language stream is uploaded to Trailer Channel (trailer_chat)
             # - Website player receives both streams for seamless language switching!
             ffmpeg_exe = shutil.which("ffmpeg") or (r"d:\BollyHub\bin\ffmpeg.exe" if os.path.exists(r"d:\BollyHub\bin\ffmpeg.exe") else None)
             audio_streams = probe_audio_streams(temp_video)
@@ -1997,105 +2100,141 @@ async def main():
 
             upload_video_path = temp_video
             web_hindi_video = temp_video.with_suffix('.web_hin.mp4')
-            web_eng_video = temp_video.with_suffix('.web_eng.mp4')
+            web_sec_video = temp_video.with_suffix('.web_sec.mp4')
 
             hindi_idx = 0
-            english_idx = 1
+            sec_idx = 1
+            sec_lang_key = "english"
             if num_audio >= 2:
+                found_hin = None
+                found_sec = None
                 for i, st in enumerate(audio_streams):
                     lang = (st.get("tags", {}).get("language") or "").lower()
                     st_title = (st.get("tags", {}).get("title") or "").lower()
                     if lang in ["hin", "hi"] or "hindi" in st_title:
-                        hindi_idx = i
+                        found_hin = i
                     elif lang in ["eng", "en"] or "english" in st_title:
-                        english_idx = i
-                if hindi_idx == english_idx:
-                    english_idx = 1 if hindi_idx == 0 else 0
+                        found_sec = i
+                        sec_lang_key = "english"
+                    elif lang in ["tam", "ta"] or "tamil" in st_title:
+                        found_sec = i
+                        sec_lang_key = "tamil"
+                    elif lang in ["tel", "te"] or "telugu" in st_title:
+                        found_sec = i
+                        sec_lang_key = "telugu"
+                    elif lang in ["mal", "ml"] or "malayalam" in st_title:
+                        found_sec = i
+                        sec_lang_key = "malayalam"
+                if found_hin is not None:
+                    hindi_idx = found_hin
+                if found_sec is not None and found_sec != hindi_idx:
+                    sec_idx = found_sec
+                else:
+                    sec_idx = 1 if hindi_idx == 0 else 0
+                    # Infer secondary label from category/title if tags are missing ('und')
+                    if "tamil" in title.lower(): sec_lang_key = "tamil"
+                    elif "telugu" in title.lower(): sec_lang_key = "telugu"
+                    elif "malayalam" in title.lower(): sec_lang_key = "malayalam"
+                    else: sec_lang_key = "english"
 
-            # 4A. Optimize Hindi-Primary Video (Audio Track 0 = Hindi, Audio Track 1 = English)
+            # 4A. Optimize Hindi-Primary MP4 (-sn -dn strips PGS subtitles/bin_data that break MP4 muxing!)
             if ffmpeg_exe and (shutil.which("ffmpeg") or os.path.exists(ffmpeg_exe)):
                 try:
-                    print(f"  ⚡ Optimizing Hindi-Primary Stream (Track {hindi_idx} -> Web AAC + FastStart)...")
+                    print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
                     if num_audio >= 2:
                         cmd_hin = [
                             ffmpeg_exe, "-y", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{hindi_idx}",
-                            "-map", f"0:a:{english_idx}",
+                            "-map", f"0:a:{sec_idx}",
+                            "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
+                            "-f", "mp4",
                             str(web_hindi_video)
                         ]
                     else:
                         cmd_hin = [
                             ffmpeg_exe, "-y", "-i", str(temp_video),
                             "-map", "0:v:0", "-map", "0:a?",
+                            "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
+                            "-f", "mp4",
                             str(web_hindi_video)
                         ]
-                    subprocess.run(cmd_hin, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    if web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
+                    res_hin = subprocess.run(cmd_hin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    if res_hin.returncode == 0 and web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
                         upload_video_path = web_hindi_video
-                        print(f"  ✅ Hindi Stream Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
+                        print(f"  ✅ Hindi MP4 Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
+                    else:
+                        print(f"  ⚠️ Hindi FFmpeg stderr: {res_hin.stderr[-300:]}")
                 except Exception as fe:
                     print(f"  ⚠️ Hindi audio optimization notice: {fe}")
 
-                # 4B. If Dual Audio, Optimize English-Primary Video (Audio Track 0 = English, Audio Track 1 = Hindi)
+                # 4B. If Dual Audio, Optimize Secondary-Primary MP4 (Track 0 = English/Tamil/etc., Track 1 = Hindi)
                 if is_dual_audio and num_audio >= 2 and trailer_chat:
                     try:
-                        print(f"  ⚡ Optimizing English-Primary Stream (Track {english_idx} -> Web AAC + FastStart)...")
-                        cmd_eng = [
+                        print(f"  ⚡ Optimizing {sec_lang_key.title()}-Primary MP4 (Track {sec_idx} -> Web Stereo AAC + FastStart)...")
+                        cmd_sec = [
                             ffmpeg_exe, "-y", "-i", str(temp_video),
                             "-map", "0:v:0",
-                            "-map", f"0:a:{english_idx}",
+                            "-map", f"0:a:{sec_idx}",
                             "-map", f"0:a:{hindi_idx}",
+                            "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
-                            str(web_eng_video)
+                            "-f", "mp4",
+                            str(web_sec_video)
                         ]
-                        subprocess.run(cmd_eng, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                        if web_eng_video.exists() and web_eng_video.stat().st_size > 1024*1024:
-                            print(f"  ✅ English Stream Optimization complete! Size: {web_eng_video.stat().st_size / (1024*1024):.1f} MB")
+                        res_sec = subprocess.run(cmd_sec, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                        if res_sec.returncode == 0 and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
+                            print(f"  ✅ {sec_lang_key.title()} MP4 Optimization complete! Size: {web_sec_video.stat().st_size / (1024*1024):.1f} MB")
+                        else:
+                            print(f"  ⚠️ {sec_lang_key.title()} FFmpeg stderr: {res_sec.stderr[-300:]}")
                     except Exception as fe:
-                        print(f"  ⚠️ English audio optimization notice: {fe}")
+                        print(f"  ⚠️ Secondary audio optimization notice: {fe}")
 
             # 5. Upload Primary (Hindi) Video to Main Channel (target_chat)
             msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
             if msg_id:
                 save_posted(slug)
+                today_total = increment_daily_stats()
 
-                # 5B. If Dual Audio, Upload English-Primary Video to Trailer/Promo Channel (trailer_chat)
-                eng_msg_id = None
-                if is_dual_audio and trailer_chat and web_eng_video.exists():
+                # 5B. If Dual Audio, Upload Secondary-Primary Video to Trailer/Promo Channel (trailer_chat)
+                sec_msg_id = None
+                if is_dual_audio and trailer_chat and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
                     try:
-                        print(f"\n📢 Uploading English Dual-Audio Stream to Trailer Channel ({trailer_chat})...")
+                        print(f"\n📢 Uploading {sec_lang_key.title()} Dual-Audio Stream to Trailer Channel ({trailer_chat})...")
                         main_post_link = f"https://t.me/c/{str(target_chat)[4:]}/{msg_id}" if str(target_chat).startswith("-100") else CHANNEL_LINK
-                        eng_caption = (
+                        sec_caption = (
                             f"🎬 <b>{title}</b>\n"
-                            f"🎧 <b>Audio:</b> English Dual-Audio Stream (Web Player Feed)\n"
+                            f"🎧 <b>Audio:</b> {sec_lang_key.title()} Dual-Audio Stream (Web Player Feed)\n"
                             f"⚡ <b>Format:</b> 720p HD • Web-FastStart AAC Stereo\n\n"
                             f"📥 <b>Main Channel Hindi Post & Download:</b> {main_post_link}"
                         )
-                        eng_msg_id = await upload_movie_to_telegram(client, trailer_chat, movie, web_eng_video, thumb_path, caption=eng_caption)
-                        if eng_msg_id:
-                            print(f"  ✅ English Stream successfully uploaded to Trailer Channel! Msg ID: {eng_msg_id}")
+                        sec_msg_id = await upload_movie_to_telegram(client, trailer_chat, movie, web_sec_video, thumb_path, caption=sec_caption)
+                        if sec_msg_id:
+                            print(f"  ✅ {sec_lang_key.title()} Stream successfully uploaded to Trailer Channel! Msg ID: {sec_msg_id}")
                     except Exception as ue:
-                        print(f"  ⚠️ English stream upload to trailer chat notice: {ue}")
+                        print(f"  ⚠️ Secondary stream upload to trailer chat notice: {ue}")
 
                 # Construct Multi-Audio Streams Map for Website Web Player
                 audio_streams_map = {
                     "hindi": f"https://bollyhub-streamer.onrender.com/stream/{msg_id}.mp4"
                 }
-                if eng_msg_id:
-                    audio_streams_map["english"] = f"https://bollyhub-streamer.onrender.com/stream/t{eng_msg_id}.mp4"
+                if sec_msg_id:
+                    audio_streams_map[sec_lang_key] = f"https://bollyhub-streamer.onrender.com/stream/t{sec_msg_id}.mp4"
 
                 sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url, audio_streams=audio_streams_map)
                 successful_uploads += 1
-                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} (Main: Msg {msg_id}" + (f", Trailer/English: Msg {eng_msg_id}" if eng_msg_id else "") + ")!")
+                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} (Today IST Total: {today_total} | Main: Msg {msg_id}" + (f", Trailer/{sec_lang_key.title()}: Msg {sec_msg_id}" if sec_msg_id else "") + ")!")
 
                 # 5C. Post Official HD Trailer to Promo / Trailer Channel! (Only for Episode 1 or standalone movies)
                 if trailer_chat and (not movie.get("is_series") or movie.get("episode_num") == 1):
@@ -2106,8 +2245,8 @@ async def main():
         finally:
             if 'web_hindi_video' in locals() and web_hindi_video.exists():
                 web_hindi_video.unlink()
-            if 'web_eng_video' in locals() and web_eng_video.exists():
-                web_eng_video.unlink()
+            if 'web_sec_video' in locals() and web_sec_video.exists():
+                web_sec_video.unlink()
             if temp_video.exists():
                 temp_video.unlink()
             if temp_thumb.exists():

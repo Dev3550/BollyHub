@@ -68,16 +68,18 @@ const activeEp = (episodes.length > 0)
 const tgStreamUrl = activeEp?.stream_url || (movie.telegram?.message_id ? `https://bollyhub-streamer.onrender.com/stream/${movie.telegram.message_id}.mp4` : '');
 const directVideoUrl = tgStreamUrl || movie.stream_url || movie.direct_url || (movie.qualities && movie.qualities[0] && (movie.qualities[0].stream_url || movie.qualities[0].direct_url)) || '';
 
-// Dual Audio & Subtitles Detection
+// Multi-Audio Streams Mapping (Hindi / English / Tamil / Telugu / Malayalam)
+const activeAudioStreams = activeEp?.audio_streams || movie.audio_streams || movie.telegram?.audio_streams || null;
+const audioStreamsObj = (activeAudioStreams && typeof activeAudioStreams === 'object') ? activeAudioStreams : {};
+const audioStreamKeys = Object.keys(audioStreamsObj);
+const anyEpHasDualAudio = isSeries && episodes.some((ep: any) => ep.audio_streams && Object.keys(ep.audio_streams).length > 1);
+const audioStreamsJson = JSON.stringify(audioStreamsObj);
+
+// Dual Audio & Subtitles Detection (Strictly show audio switch ONLY when 2+ real web audio streams exist)
 const titleLower = cleanTitle.toLowerCase();
 const catList = (movie.categories || []).map((c: string) => c.toLowerCase());
 const genresLower = (movie.imdb?.genres || '').toLowerCase();
-const hasDualAudio = isSeries || 
-  titleLower.includes('dual') || 
-  titleLower.includes('multi') || 
-  catList.some((c: string) => c.includes('dual') || c.includes('hollywood')) || 
-  genresLower.includes('dual') ||
-  Boolean(movie.has_dual_audio);
+const hasDualAudio = audioStreamKeys.length > 1 || anyEpHasDualAudio;
 
 const hasSubtitles = isSeries || 
   hasDualAudio || 
@@ -85,9 +87,16 @@ const hasSubtitles = isSeries ||
   titleLower.includes('english') || 
   Boolean(movie.has_subtitles);
 
-// Multi-Audio Streams Mapping (Hindi / English / Tamil / Telugu)
-const activeAudioStreams = activeEp?.audio_streams || movie.audio_streams || movie.telegram?.audio_streams || null;
-const audioStreamsJson = activeAudioStreams ? JSON.stringify(activeAudioStreams) : '{}';
+function formatLangLabel(key: string) {
+  const k = key.toLowerCase();
+  if (k === 'hindi') return { name: 'Hindi', flag: '🇮🇳', sub: 'Hindi Track (Stereo AAC)' };
+  if (k === 'english') return { name: 'English', flag: '🇬🇧', sub: 'Original English Track' };
+  if (k === 'tamil') return { name: 'Tamil', flag: '🎬', sub: 'Tamil Track' };
+  if (k === 'telugu') return { name: 'Telugu', flag: '🎬', sub: 'Telugu Track' };
+  if (k === 'malayalam') return { name: 'Malayalam', flag: '🎬', sub: 'Malayalam Track' };
+  return { name: key.charAt(0).toUpperCase() + key.slice(1), flag: '🔊', sub: `${key} Audio Track` };
+}
+const displayAudioKeys = audioStreamKeys.length > 1 ? audioStreamKeys : ['hindi', 'english'];
 
 // Download & Telegram URLs
 const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
@@ -901,7 +910,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       <div class="cinema-meta-badges">
         <span class="meta-badge badge-gold">⚡ 1080p Ultra HD</span>
         {hasDualAudio ? (
-          <span class="meta-badge badge-purple">🎧 Dual Audio (Hindi + English)</span>
+          <span class="meta-badge badge-purple">🎧 Dual Audio ({displayAudioKeys.map(k => formatLangLabel(k).name).join(' + ')})</span>
         ) : (
           <span class="meta-badge badge-purple">🎧 Hindi Original</span>
         )}
@@ -916,8 +925,14 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         {(hasDualAudio || hasSubtitles) && (
           <div class="player-overlay-pills">
             {hasDualAudio && (
-              <button type="button" class="player-pill-btn" id="overlay-audio-toggle" title="Change Audio Track / Language">
-                <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">Hindi</span>
+              <button
+                type="button"
+                class="player-pill-btn"
+                id="overlay-audio-toggle"
+                title="Change Audio Track / Language"
+                style={audioStreamKeys.length > 1 ? '' : 'display:none;'}
+              >
+                <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">{formatLangLabel(displayAudioKeys[0]).name}</span>
               </button>
             )}
             {hasSubtitles && (
@@ -942,7 +957,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           webkit-playsinline
           preload="metadata"
         >
-          {directVideoUrl && <source src={directVideoUrl} type="video/mp4" />}
           Your browser does not support the video tag.
         </video>
 
@@ -1000,28 +1014,25 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       <div class="toolbar-left">
         <!-- Audio Track Dropdown (Only shown if Dual Audio available) -->
         {hasDualAudio && (
-          <div class="tool-dropdown-box" id="audio-dropdown-box">
+          <div class="tool-dropdown-box" id="audio-dropdown-box" style={audioStreamKeys.length > 1 ? '' : 'display:none;'}>
             <button type="button" class="tool-btn dropdown-btn" id="btn-audio-menu">
-              <span>🔊</span> <span id="toolbar-audio-txt">Audio: Hindi</span> <span class="caret">▾</span>
+              <span>🔊</span> <span id="toolbar-audio-txt">Audio: {formatLangLabel(displayAudioKeys[0]).name}</span> <span class="caret">▾</span>
             </button>
             <div class="tool-dropdown-menu" id="audio-menu">
               <div class="menu-head">Audio Language</div>
-              <button type="button" class="menu-opt active" data-lang="Hindi" data-track-idx="0">
-                <span class="opt-flag">🇮🇳</span>
-                <div class="opt-desc">
-                  <strong>Hindi (Dubbed)</strong>
-                  <small>Clean 5.1 DD Surround</small>
-                </div>
-                <span class="opt-check">✓</span>
-              </button>
-              <button type="button" class="menu-opt" data-lang="English" data-track-idx="1">
-                <span class="opt-flag">🇬🇧</span>
-                <div class="opt-desc">
-                  <strong>English (Original)</strong>
-                  <small>Original Hollywood Track</small>
-                </div>
-                <span class="opt-check">✓</span>
-              </button>
+              {displayAudioKeys.map((key: string, idx: number) => {
+                const info = formatLangLabel(key);
+                return (
+                  <button type="button" class={`menu-opt ${idx === 0 ? 'active' : ''}`} data-lang={info.name} data-lang-key={key.toLowerCase()} data-track-idx={idx}>
+                    <span class="opt-flag">{info.flag}</span>
+                    <div class="opt-desc">
+                      <strong>{info.name}</strong>
+                      <small>{info.sub}</small>
+                    </div>
+                    <span class="opt-check">✓</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1232,6 +1243,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     // Audio Language Selector Logic
     const btnAudioMenu = document.getElementById('btn-audio-menu');
     const audioMenu = document.getElementById('audio-menu');
+    const audioDropdownBox = document.getElementById('audio-dropdown-box');
     const toolbarAudioTxt = document.getElementById('toolbar-audio-txt');
     const overlayAudioBtn = document.getElementById('overlay-audio-toggle');
     const overlayAudioTxt = document.getElementById('overlay-audio-txt');
@@ -1241,6 +1253,14 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       currentAudioStreams = JSON.parse(playerContainer?.getAttribute('data-audio-streams') || '{}');
     } catch (e) {}
     let currentAudioLang = 'Hindi';
+    let pendingSeekTime = null;
+    let hasAppliedInitialSeek = false;
+
+    function syncAudioSwitchersVisibility() {
+      const hasMulti = currentAudioStreams && Object.keys(currentAudioStreams).length > 1;
+      if (overlayAudioBtn) overlayAudioBtn.style.display = hasMulti ? '' : 'none';
+      if (audioDropdownBox) audioDropdownBox.style.display = hasMulti ? '' : 'none';
+    }
 
     function applyAudioTrack(lang, trackIdx) {
       currentAudioLang = lang;
@@ -1248,23 +1268,26 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       if (overlayAudioTxt) overlayAudioTxt.textContent = lang;
 
       document.querySelectorAll('#audio-menu .menu-opt').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        btn.classList.toggle('active', (btn.getAttribute('data-lang') || '').toLowerCase() === lang.toLowerCase());
       });
 
       const langKey = lang.toLowerCase();
 
       // Multi-Stream Audio Switch (Works 100% in Chrome, Edge, Firefox, Android, iOS)
-      if (currentAudioStreams && currentAudioStreams[langKey] && videoEl && videoEl.src) {
+      if (currentAudioStreams && currentAudioStreams[langKey] && videoEl) {
         const targetUrl = currentAudioStreams[langKey];
-        if (!videoEl.src.includes(targetUrl)) {
-          const curTime = videoEl.currentTime;
-          const isPaused = videoEl.paused;
+        const activeSrc = videoEl.currentSrc || videoEl.getAttribute('src') || '';
+        if (activeSrc !== targetUrl) {
+          const curTime = videoEl.currentTime || 0;
+          pendingSeekTime = curTime;
+          hasAppliedInitialSeek = true;
+          try { videoEl.pause(); } catch (e) {}
+          videoEl.querySelectorAll('source').forEach(s => s.remove());
+          videoEl.setAttribute('src', targetUrl);
           videoEl.src = targetUrl;
-          videoEl.currentTime = curTime;
-          if (!isPaused) {
-            videoEl.play().catch(() => {});
-          }
-          showToast('🔊', `Audio: ${lang} Track Active`);
+          videoEl.load();
+          videoEl.play().catch(() => {});
+          showToast('🔊', `Audio Switched: ${lang}`);
           if (audioMenu) audioMenu.classList.remove('show');
           return;
         }
@@ -1302,9 +1325,18 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     if (overlayAudioBtn) {
       overlayAudioBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const nextLang = (currentAudioLang === 'Hindi') ? 'English' : 'Hindi';
-        const nextIdx = (nextLang === 'Hindi') ? 0 : 1;
-        applyAudioTrack(nextLang, nextIdx);
+        const keys = Object.keys(currentAudioStreams || {});
+        if (keys.length > 1) {
+          const curIdx = keys.findIndex(k => k.toLowerCase() === currentAudioLang.toLowerCase());
+          const nextIdx = (curIdx + 1) % keys.length;
+          const nextKey = keys[nextIdx];
+          const nextLang = nextKey.charAt(0).toUpperCase() + nextKey.slice(1);
+          applyAudioTrack(nextLang, nextIdx);
+        } else {
+          const nextLang = (currentAudioLang === 'Hindi') ? 'English' : 'Hindi';
+          const nextIdx = (nextLang === 'Hindi') ? 0 : 1;
+          applyAudioTrack(nextLang, nextIdx);
+        }
       });
     }
 
@@ -1394,14 +1426,20 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         if (txtWatchDl) txtWatchDl.textContent = `Download ${epTitle}`;
 
         const epStreams = chip.getAttribute('data-audio-streams');
+        currentAudioStreams = {};
         if (epStreams) {
           try {
             currentAudioStreams = JSON.parse(epStreams);
           } catch (e) {}
         }
+        syncAudioSwitchersVisibility();
 
         const activeStream = (currentAudioStreams && currentAudioStreams[currentAudioLang.toLowerCase()]) || streamUrl;
         if (videoEl && activeStream) {
+          pendingSeekTime = 0;
+          hasAppliedInitialSeek = true;
+          videoEl.querySelectorAll('source').forEach(s => s.remove());
+          videoEl.setAttribute('src', activeStream);
           videoEl.src = activeStream;
           videoEl.load();
           videoEl.play().catch(() => {});
@@ -1490,13 +1528,24 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       }
     });
 
-    // Auto-Resume Video Position from LocalStorage
+    // Auto-Resume Video Position from LocalStorage (and preserve timestamp on Audio Switch)
     if (videoEl) {
       const storageKey = 'bollyhub_pos_' + window.location.pathname;
       videoEl.addEventListener('loadedmetadata', () => {
-        const saved = localStorage.getItem(storageKey);
-        if (saved && !isNaN(Number(saved)) && Number(saved) > 10) {
-          videoEl.currentTime = Number(saved);
+        if (pendingSeekTime !== null) {
+          const seekTarget = pendingSeekTime;
+          pendingSeekTime = null;
+          if (seekTarget > 0.5) {
+            videoEl.currentTime = seekTarget;
+          }
+          return;
+        }
+        if (!hasAppliedInitialSeek) {
+          hasAppliedInitialSeek = true;
+          const saved = localStorage.getItem(storageKey);
+          if (saved && !isNaN(Number(saved)) && Number(saved) > 10) {
+            videoEl.currentTime = Number(saved);
+          }
         }
       });
       videoEl.addEventListener('timeupdate', () => {

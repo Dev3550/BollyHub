@@ -2,13 +2,13 @@ name: Telegram Cloud Movie Uploader (0% User Net / 0% PC)
 
 on:
   schedule:
-    # 100% Automated Auto-Pilot (runs every 10 minutes automatically across all categories)
-    - cron: '*/10 * * * *'
+    # 100% Automated Auto-Pilot (runs every 30 minutes across all categories, max 10/day IST)
+    - cron: '*/30 * * * *'
 
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Upload Mode (auto = balanced across categories)'
+        description: 'Upload Mode (auto = balanced across Bollywood, Hollywood, South)'
         required: true
         default: 'auto'
         type: choice
@@ -25,6 +25,10 @@ on:
         description: 'Target successful movie uploads (Default: 1)'
         required: false
         default: '1'
+      scheduled:
+        description: 'Respect daily 10-movie auto limit? (true = auto/cron, false = manual force)'
+        required: false
+        default: 'false'
 
 jobs:
   cloud-upload-to-telegram:
@@ -53,6 +57,15 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           SLUG="${{ github.event.inputs.movie_slug }}"
           LIMIT="${{ github.event.inputs.limit || '1' }}"
+          IS_SCHEDULED="false"
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.scheduled }}" = "true" ]; then
+            IS_SCHEDULED="true"
+          fi
+
+          SCHED_FLAGS=""
+          if [ "$IS_SCHEDULED" = "true" ]; then
+            SCHED_FLAGS="--scheduled --daily-limit 10"
+          fi
           
           # SMART DISPATCH: If any movie slug, name, or URL is entered, prioritize it immediately!
           if [ -n "$SLUG" ]; then
@@ -61,9 +74,9 @@ jobs:
           elif [ "$MODE" = "all" ]; then
             python scripts/telegram_cloud_uploader.py --all
           elif [ "$MODE" = "latest" ]; then
-            python scripts/telegram_cloud_uploader.py --latest --limit "$LIMIT"
+            python scripts/telegram_cloud_uploader.py --latest --limit "$LIMIT" $SCHED_FLAGS
           else
-            python scripts/telegram_cloud_uploader.py --auto --limit "$LIMIT"
+            python scripts/telegram_cloud_uploader.py --auto --limit "$LIMIT" $SCHED_FLAGS
           fi
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '37457570' }}
@@ -79,7 +92,7 @@ jobs:
           git config --global user.name "BollyHub Cloud Bot"
           git config --global user.email "cloudbot@bollyhub.app"
           git pull --rebase origin main || true
-          git add data/movies.json data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json
+          git add data/movies.json data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json data/daily_upload_stats.json
           if ! git diff --cached --quiet; then
             git commit -m "feat(website): Auto-sync uploaded Telegram movie to website catalog"
             git push origin main || (git pull --rebase origin main && git push origin main) || echo "Push skipped (concurrent commit)"
