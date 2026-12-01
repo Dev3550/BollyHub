@@ -1990,14 +1990,18 @@
     },
     "telegram": {
       "chat_id": "-1004487173033",
-      "message_id": 43,
-      "post_link": "https://t.me/c/4487173033/43",
+      "message_id": 97,
+      "post_link": "https://t.me/c/4487173033/97",
       "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
-      "stream_url": "https://bollyhub-streamer.onrender.com/stream/43.mp4"
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/97.mp4",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/97.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t55.mp4"
+      }
     },
     "canplay": 1,
-    "direct_url": "https://bollyhub-streamer.onrender.com/stream/43.mp4",
-    "stream_url": "https://bollyhub-streamer.onrender.com/stream/43.mp4",
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/97.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/97.mp4",
     "fastdl_url": "",
     "qualities": [
       {
@@ -2018,7 +2022,13 @@
           }
         ]
       }
-    ]
+    ],
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/97.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t55.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true
   },
   {
     "id": "o-romeo-2026",
