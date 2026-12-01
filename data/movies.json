@@ -1,5 +1,75 @@
 [
   {
+    "id": "karuppu-2026-dual-audio-hindi-tamil-movie",
+    "title": "Karuppu (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "karuppu-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt33988385/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt33988385/img",
+    "imdb": {
+      "id": "tt1796131950",
+      "rating": "7.5",
+      "title": "Karuppu (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "RJ Balaji",
+      "cast": [
+        "Suriya",
+        "Trisha Krishnan",
+        "Prakash Raj"
+      ],
+      "genres": "Action, Drama",
+      "summary": "Watch Karuppu (2026) Dual Audio {Hindi-Tamil} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 99,
+      "post_link": "https://t.me/c/4487173033/99",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/t57.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/t57.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=SkJ1bjhFNmxtc0JXT3ljaUtXeWc2UklXSEUwTWlqMXBsRDMxNnA2V2E1NEV0V0hTZE5uTjV4dEhTV2F2aWxKUA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Karuppu (2026) {Hindi-Tamil} 720p [1.2GB]",
+        "file_id": "karuppu-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "karuppu-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/99.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/99.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/99"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=SkJ1bjhFNmxtc0JXT3ljaUtXeWc2UklXSEUwTWlqMXBsRDMxNnA2V2E1NEV0V0hTZE5uTjV4dEhTV2F2aWxKUA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "match-fixing-2025-hindi-movie",
     "title": "Match Fixing (2025) Hindi Movie",
     "slug": "match-fixing-2025-hindi-movie",
