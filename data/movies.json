@@ -1,5 +1,71 @@
 [
   {
+    "id": "perfect-liars-2026-dual-audio-hindi-english-movie",
+    "title": "Perfect Liars",
+    "slug": "perfect-liars-2026-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt18351090/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt18351090/img",
+    "imdb": {
+      "id": "tt1796100311",
+      "rating": "7.5",
+      "title": "Perfect Liars",
+      "director": "N/A",
+      "cast": [],
+      "genres": "Hollywood, Action, Drama",
+      "summary": "Jude arrives at one of the most elite universities in the world and realizes that everything there revolves around an irresistible trio: the Cash Brothers. Jude plans to bring their darkest secrets to light... but just how innocen..."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 95,
+      "post_link": "https://t.me/c/4487173033/95",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t52.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t52.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=Qkk2YzRta2JWNmNCZngrVmFKd3Z0VzFYdlpjNjNydDBhZlAxMnA3a3F5TmoxYlFOUzdWOTd2VHFXcUttQTFFOA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "720p HD",
+        "file_id": "perfect-liars-2026-dual-audio-hindi-english-movie",
+        "filecode": "perfect-liars-2026-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/95.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/95.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/95"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=Qkk2YzRta2JWNmNCZngrVmFKd3Z0VzFYdlpjNjNydDBhZlAxMnA3a3F5TmoxYlFOUzdWOTd2VHFXcUttQTFFOA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "vibe-2026-hindi-movie",
     "title": "Vibe (2026) Hindi Movie",
     "slug": "vibe-2026-hindi-movie",
