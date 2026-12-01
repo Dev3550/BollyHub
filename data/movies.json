@@ -1,5 +1,73 @@
 [
   {
+    "id": "hisaab-barabar-2025-hindi-movie",
+    "title": "Hisaab Barabar (2025) Hindi Movie",
+    "slug": "hisaab-barabar-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt27620861/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt27620861/img",
+    "imdb": {
+      "id": "tt1796115408",
+      "rating": "5.8",
+      "title": "Hisaab Barabar (2025) Hindi Movie",
+      "director": "Ashwani Dhir",
+      "cast": [
+        "Madhavan",
+        "Neil Nitin Mukesh",
+        "Kirti Kulhari"
+      ],
+      "genres": "Comedy, Drama, Thriller",
+      "summary": "Radhe Mohan, an honest TC working for Indian Railways, sets out to uncover a massive financial fraud by banker Mickey Mehta. As Mickey puts the entire system against Radhe, what lies next for him?"
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 96,
+      "post_link": "https://t.me/c/4487173033/96",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/96.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/96.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/96.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/96.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/96.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ejlOVWZKNnpuam01NEc1MFhkRksrN1BEaGhIQUk5TVVRQXM1UHg1dVpXTVNOQ3cwdDdXUzl2b1p2Zm1IQXdiRQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Hisaab Barabar (2025) Hindi 720p HEVC [650MB]",
+        "file_id": "hisaab-barabar-2025-hindi-movie",
+        "filecode": "hisaab-barabar-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/96.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/96.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/96.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/96"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ejlOVWZKNnpuam01NEc1MFhkRksrN1BEaGhIQUk5TVVRQXM1UHg1dVpXTVNOQ3cwdDdXUzl2b1p2Zm1IQXdiRQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "perfect-liars-2026-dual-audio-hindi-english-movie",
     "title": "Perfect Liars",
     "slug": "perfect-liars-2026-dual-audio-hindi-english-movie",
