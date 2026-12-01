@@ -1,5 +1,73 @@
 [
   {
+    "id": "match-fixing-2025-hindi-movie",
+    "title": "Match Fixing (2025) Hindi Movie",
+    "slug": "match-fixing-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://live.metahub.space/poster/medium/tt34038181/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt34038181/img",
+    "imdb": {
+      "id": "tt1796130499",
+      "rating": "6.4",
+      "title": "Match Fixing (2025) Hindi Movie",
+      "director": "Kedar Prabhaker Gaekwad",
+      "cast": [
+        "Vineet Kumar Singh",
+        "Anuja Sathe",
+        "Manoj Joshi"
+      ],
+      "genres": "Drama",
+      "summary": "A secret war was hatched. A fake narrative took shape. A nation was deceived. Unveil a shocking conspiracy that shook the country."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 98,
+      "post_link": "https://t.me/c/4487173033/98",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/98.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/98.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/98.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/98.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/98.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=TStQYS9KRWk4OEtwc2wzL1p0eWtPMlpPNGpaVGxpYVdMTDI1WXYvZG84eVlZMHMzelpDWE5rWmFCR203WmhxaQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Match Fixing (2025) Hindi 720p [1.2GB]",
+        "file_id": "match-fixing-2025-hindi-movie",
+        "filecode": "match-fixing-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/98.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/98.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/98.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/98"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=TStQYS9KRWk4OEtwc2wzL1p0eWtPMlpPNGpaVGxpYVdMTDI1WXYvZG84eVlZMHMzelpDWE5rWmFCR203WmhxaQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "hisaab-barabar-2025-hindi-movie",
     "title": "Hisaab Barabar (2025) Hindi Movie",
     "slug": "hisaab-barabar-2025-hindi-movie",
