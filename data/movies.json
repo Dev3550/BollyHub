@@ -1,5 +1,73 @@
 [
   {
+    "id": "fateh-2025-hindi-movie",
+    "title": "Fateh (2025) Hindi Movie",
+    "slug": "fateh-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt27679608/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt27679608/img",
+    "imdb": {
+      "id": "tt1796215524",
+      "rating": "6.1",
+      "title": "Fateh (2025) Hindi Movie",
+      "director": "Sirajuddin, Sonu Sood",
+      "cast": [
+        "Sonu Sood",
+        "Jacqueline Fernandez",
+        "Vijay Raaz"
+      ],
+      "genres": "Action, Crime, Thriller",
+      "summary": "An Ex-Special Ops officer is asked to find a young woman. In order to locate her, he must employ all of his abilities while simultaneously attempting to learn the truth about the threats made against her."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 112,
+      "post_link": "https://t.me/c/4487173033/112",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/112.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/112.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/112.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/112.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/112.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=MjFNWWJWeGRnRkRMWnNocDdEemVBYkxUNXJTSFlhSGpScTZJVEZDeVNpeFVOdHNtWTNZR1ErRXRpdHU4UUtzQw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Fateh (2025) Hindi 720p (10bit) [700MB]",
+        "file_id": "fateh-2025-hindi-movie",
+        "filecode": "fateh-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/112.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/112.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/112.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/112"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=MjFNWWJWeGRnRkRMWnNocDdEemVBYkxUNXJTSFlhSGpScTZJVEZDeVNpeFVOdHNtWTNZR1ErRXRpdHU4UUtzQw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "mononoke-the-movie-chapter-iii-the-curse-of-the-serpent-2026-multi-audio-hindi-english-japanese-movie",
     "title": "Mononoke the Movie: Chapter III – The Curse of the Serpent (2026) Multi Audio {Hindi-English-Japanese} Movie",
     "slug": "mononoke-the-movie-chapter-iii-the-curse-of-the-serpent-2026-multi-audio-hindi-english-japanese-movie",
