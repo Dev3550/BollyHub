@@ -363,4 +363,13 @@
         if (!header.contains(e.target)) header.classList.remove('open');
       });
     }
+
+    // Silent Render Streamer Keep-Alive Wakeup Ping (Zero UI impact, once per 10 mins per visitor)
+    try {
+      const lastPing = Number(sessionStorage.getItem('bh_render_ping') || '0');
+      if (Date.now() - lastPing > 600000) {
+        sessionStorage.setItem('bh_render_ping', String(Date.now()));
+        fetch('https://bollyhub-streamer.onrender.com/', { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+      }
+    } catch (e) {}
   </script></body></html>

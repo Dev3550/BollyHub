@@ -1,0 +1,19 @@
+name: Render Streamer Keep-Alive & 30m Upload Ping
+
+on:
+  schedule:
+    # Pings Render every 10 minutes to wake/keep alive & trigger 30-min upload cadence
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Render Streamer & Auto-Dispatcher
+        run: |
+          echo "🏓 Pinging Render Streamer..."
+          curl -sS -i --max-time 60 "https://bollyhub-streamer.onrender.com/trigger-upload" || true
+          echo ""
+          echo "✅ Ping complete."
