@@ -1,5 +1,75 @@
 [
   {
+    "id": "karakkam-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Karakkam (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "karakkam-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt37561290/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt37561290/img",
+    "imdb": {
+      "id": "tt1796210475",
+      "rating": "4.1",
+      "title": "Karakkam (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Subhash Lalitha Subrahmanian",
+      "cast": [
+        "Sreenath Bhasi",
+        "Femina George",
+        "Abhiram Radhakrishnan"
+      ],
+      "genres": "Horror, Comedy",
+      "summary": "A drunken New Year's prank goes horribly wrong when two young men remove sacred crosses from graves. Five restless ghosts emerge to haunt their every move, driving them to seek redemption and release."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 110,
+      "post_link": "https://t.me/c/4487173033/110",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+        "malayalam": "https://bollyhub-streamer.onrender.com/stream/t72.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+      "malayalam": "https://bollyhub-streamer.onrender.com/stream/t72.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=K0dveGZYbHNwSFd6bjk5MURpZmsxVXQvWDAyZVN4SHBtZzhJUDJETHZQZU1FMnMrcVlFSUpraW1wZnJMQ29YYQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Karakkam (2026) {Hindi-Malayalam} 720p HEVC [600MB]",
+        "file_id": "karakkam-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "karakkam-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/110.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/110.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/110"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=K0dveGZYbHNwSFd6bjk5MURpZmsxVXQvWDAyZVN4SHBtZzhJUDJETHZQZU1FMnMrcVlFSUpraW1wZnJMQ29YYQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "street-fighter-2026-dual-audio-hindi-english-movie",
     "title": "Street Fighter (2026) Dual Audio {Hindi-English} Movie",
     "slug": "street-fighter-2026-dual-audio-hindi-english-movie",
