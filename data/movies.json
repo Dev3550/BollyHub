@@ -1,5 +1,73 @@
 [
   {
+    "id": "chhaava-2024-hindi-movie",
+    "title": "Chhaava (2025) Hindi Movie",
+    "slug": "chhaava-2024-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt27922706/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt27922706/img",
+    "imdb": {
+      "id": "tt1796229953",
+      "rating": "7.3",
+      "title": "Chhaava (2025) Hindi Movie",
+      "director": "Laxman Utekar",
+      "cast": [
+        "Vicky Kaushal",
+        "Akshaye Khanna",
+        "Rashmika Mandanna"
+      ],
+      "genres": "Action, Drama, History",
+      "summary": "After the death of his father, warrior-king Sambhaji Maharaj battles Mughal forces led by Aurangzeb to keep the Maratha Empire alive."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 114,
+      "post_link": "https://t.me/c/4487173033/114",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/114.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/114.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/114.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/114.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/114.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ZDdwT2Z4YWltdGhZUUw0Yk1wRHZpYnBUMENFTjllSVA5cU9yaHhjWTlFYWFZY3dGcTlCb0VUVmc1U1UxRlpUdg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Chhaava (2024) Hindi 720p HEVC [850MB]",
+        "file_id": "chhaava-2024-hindi-movie",
+        "filecode": "chhaava-2024-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/114.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/114.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/114.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/114"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ZDdwT2Z4YWltdGhZUUw0Yk1wRHZpYnBUMENFTjllSVA5cU9yaHhjWTlFYWFZY3dGcTlCb0VUVmc1U1UxRlpUdg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
     "title": "The Birthday​ Gift​ (2026) Dual Audio {Hindi-English} Movie",
     "slug": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
