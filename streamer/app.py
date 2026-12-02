@@ -21,6 +21,7 @@ GITHUB_WORKFLOW = os.environ.get("GITHUB_WORKFLOW", "telegram_movie_cloud_upload
 EXOTIC_REPO = os.environ.get("EXOTIC_REPO", "Dev3550/Exotic-Clean")
 EXOTIC_STORAGE_WORKFLOW = os.environ.get("EXOTIC_STORAGE_WORKFLOW", "telegram_storage_uploader.yml")
 DISPATCH_INTERVAL_SEC = int(os.environ.get("DISPATCH_INTERVAL_SEC", "1800"))
+EXOTIC_DISPATCH_INTERVAL_SEC = int(os.environ.get("EXOTIC_DISPATCH_INTERVAL_SEC", "240"))
 DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 EXOTIC_DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 TG_STATE = {"connected": False, "last_error": None}
@@ -105,19 +106,27 @@ async def dispatch_exotic_storage(force: bool = False):
     }
     if not force:
         try:
-            runs_url = f"https://api.github.com/repos/{EXOTIC_REPO}/actions/workflows/{EXOTIC_STORAGE_WORKFLOW}/runs?per_page=1"
+            runs_url = f"https://api.github.com/repos/{EXOTIC_REPO}/actions/workflows/{EXOTIC_STORAGE_WORKFLOW}/runs?per_page=3"
             async with aiohttp.ClientSession() as session:
                 async with session.get(runs_url, headers=headers, timeout=10) as r:
                     if r.status == 200:
                         runs = (await r.json()).get("workflow_runs") or []
-                        if runs and runs[0].get("status") in ("queued", "in_progress", "waiting"):
-                            EXOTIC_DISPATCH_STATE["last_status"] = f"already_{runs[0].get('status')}"
-                            return {"ok": True, "skipped": True, "reason": f"Exotic storage batch already {runs[0].get('status')}"}
+                        queued = [x for x in runs if x.get("status") in ("queued", "waiting")]
+                        if queued:
+                            EXOTIC_DISPATCH_STATE["last_status"] = "already_queued"
+                            return {"ok": True, "skipped": True, "reason": "Exotic storage batch already queued"}
+                        running = [x for x in runs if x.get("status") == "in_progress"]
+                        if running and running[0].get("created_at"):
+                            dt = datetime.fromisoformat(running[0]["created_at"].replace("Z", "+00:00"))
+                            age = (datetime.now(timezone.utc) - dt).total_seconds()
+                            if age < 180:
+                                EXOTIC_DISPATCH_STATE["last_status"] = f"running_{int(age)}s"
+                                return {"ok": True, "skipped": True, "reason": f"Exotic batch started {int(age)}s ago (< 3m)"}
         except Exception as e:
             print(f"Notice checking Exotic runs: {e}")
 
     url = f"https://api.github.com/repos/{EXOTIC_REPO}/actions/workflows/{EXOTIC_STORAGE_WORKFLOW}/dispatches"
-    payload = {"ref": "main", "inputs": {"max_episodes": "45"}}
+    payload = {"ref": "main", "inputs": {"max_episodes": "20"}}
     async with aiohttp.ClientSession() as session:
         async with session.post(url, json=payload, headers=headers, timeout=15) as resp:
             if resp.status in (200, 201, 204):
@@ -140,6 +149,7 @@ async def health_check(request):
         "telegram_state": TG_STATE,
         "github_scheduler_configured": bool(GITHUB_PAT),
         "dispatch_interval_sec": DISPATCH_INTERVAL_SEC,
+        "exotic_dispatch_interval_sec": EXOTIC_DISPATCH_INTERVAL_SEC,
         "dispatch_state": DISPATCH_STATE,
         "exotic_dispatch_state": EXOTIC_DISPATCH_STATE
     }, headers={"Access-Control-Allow-Origin": "*"})
@@ -289,21 +299,33 @@ async def auto_dispatch_loop():
         try:
             if GITHUB_PAT:
                 await dispatch_github_upload(scheduled=True)
-                await dispatch_exotic_storage(force=False)
         except asyncio.CancelledError:
             break
         except Exception as e:
             print(f"⚠️ Auto-dispatch loop error: {e}")
         await asyncio.sleep(DISPATCH_INTERVAL_SEC)
 
+async def exotic_auto_dispatch_loop():
+    await asyncio.sleep(15)
+    while True:
+        try:
+            if GITHUB_PAT:
+                await dispatch_exotic_storage(force=False)
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            print(f"⚠️ Exotic 4-min loop error: {e}")
+        await asyncio.sleep(EXOTIC_DISPATCH_INTERVAL_SEC)
+
 async def on_startup(app):
     app["tg_task"] = asyncio.create_task(init_telegram_client())
     if GITHUB_PAT:
         app["dispatch_task"] = asyncio.create_task(auto_dispatch_loop())
-        print(f"⏰ Render 30-Min GitHub Auto-Dispatcher Started (Interval: {DISPATCH_INTERVAL_SEC}s)")
+        app["exotic_task"] = asyncio.create_task(exotic_auto_dispatch_loop())
+        print(f"⏰ BollyHub Scheduler: {DISPATCH_INTERVAL_SEC}s | ExoticHub Storage Scheduler: {EXOTIC_DISPATCH_INTERVAL_SEC}s")
 
 async def on_cleanup(app):
-    for key in ("tg_task", "dispatch_task"):
+    for key in ("tg_task", "dispatch_task", "exotic_task"):
         task = app.get(key)
         if task:
             task.cancel()

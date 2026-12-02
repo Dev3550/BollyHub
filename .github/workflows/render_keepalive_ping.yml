@@ -2,8 +2,8 @@ name: Render Streamer Keep-Alive & 30m Upload Ping
 
 on:
   schedule:
-    # Pings Render every 10 minutes to wake/keep alive & trigger 30-min upload cadence
-    - cron: '*/10 * * * *'
+    # Pings Render every 5 minutes to keep alive & trigger ExoticHub (4m) + BollyHub (30m)
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
