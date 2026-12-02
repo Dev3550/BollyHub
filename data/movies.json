@@ -1,5 +1,75 @@
 [
   {
+    "id": "ugly-story-2026-dual-audio-hindi-telugu-movie",
+    "title": "Ugly Story (2026) Dual Audio [Hindi-Telugu] Movie",
+    "slug": "ugly-story-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt35992024/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt35992024/img",
+    "imdb": {
+      "id": "tt1796194157",
+      "rating": "6.8",
+      "title": "Ugly Story (2026) Dual Audio [Hindi-Telugu] Movie",
+      "director": "L. Pranava Swaroop",
+      "cast": [
+        "Avika Gor",
+        "Nandu Vijay Krishna",
+        "Ravi Teja Mahadasyam"
+      ],
+      "genres": "Romance, Drama, Thriller",
+      "summary": "Follows a man who becomes obsessively attached to a girl in love with someone else, descending into a dark psychological state as he struggles with rejection, leading to dangerous consequences."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 104,
+      "post_link": "https://t.me/c/4487173033/104",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/t66.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/t66.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=Y1FsSGNEY3hhZFVzUCsxTUVMNFdlZFMvK2JQVmE0eW5hNUJZSkNCTGxKMHBwSHZiK1dodzQzTGM0Wm10bll6TQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Ugly Story (2026) [Hindi-Telugu] 720p [1.2GB]",
+        "file_id": "ugly-story-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "ugly-story-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/104.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/104.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/104"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=Y1FsSGNEY3hhZFVzUCsxTUVMNFdlZFMvK2JQVmE0eW5hNUJZSkNCTGxKMHBwSHZiK1dodzQzTGM0Wm10bll6TQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "satan-the-dark-2026-dual-audio-hindi-tamil-movie",
     "title": "Satan: The Dark (2026) Dual Audio {Hindi-Tamil} Movie",
     "slug": "satan-the-dark-2026-dual-audio-hindi-tamil-movie",
