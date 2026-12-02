@@ -18,8 +18,11 @@ PORT = int(os.environ.get("PORT", "10000"))
 GITHUB_PAT = os.environ.get("GITHUB_PAT") or os.environ.get("GH_TOKEN") or ""
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "Dev3550/BollyHub")
 GITHUB_WORKFLOW = os.environ.get("GITHUB_WORKFLOW", "telegram_movie_cloud_uploader.yml")
+EXOTIC_REPO = os.environ.get("EXOTIC_REPO", "Dev3550/Exotic-Clean")
+EXOTIC_STORAGE_WORKFLOW = os.environ.get("EXOTIC_STORAGE_WORKFLOW", "telegram_storage_uploader.yml")
 DISPATCH_INTERVAL_SEC = int(os.environ.get("DISPATCH_INTERVAL_SEC", "1800"))
 DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
+EXOTIC_DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
 
@@ -90,6 +93,43 @@ async def dispatch_github_upload(scheduled: bool = True, force: bool = False):
             print(f"⚠️ GitHub dispatch failed ({resp.status}): {err_txt[:200]}")
             return {"ok": False, "status": resp.status, "error": err_txt[:200]}
 
+async def dispatch_exotic_storage(force: bool = False):
+    if not GITHUB_PAT:
+        return {"ok": False, "error": "GITHUB_PAT environment variable not configured on Render"}
+
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {GITHUB_PAT}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "BollyHub-Render-Scheduler"
+    }
+    if not force:
+        try:
+            runs_url = f"https://api.github.com/repos/{EXOTIC_REPO}/actions/workflows/{EXOTIC_STORAGE_WORKFLOW}/runs?per_page=1"
+            async with aiohttp.ClientSession() as session:
+                async with session.get(runs_url, headers=headers, timeout=10) as r:
+                    if r.status == 200:
+                        runs = (await r.json()).get("workflow_runs") or []
+                        if runs and runs[0].get("status") in ("queued", "in_progress", "waiting"):
+                            EXOTIC_DISPATCH_STATE["last_status"] = f"already_{runs[0].get('status')}"
+                            return {"ok": True, "skipped": True, "reason": f"Exotic storage batch already {runs[0].get('status')}"}
+        except Exception as e:
+            print(f"Notice checking Exotic runs: {e}")
+
+    url = f"https://api.github.com/repos/{EXOTIC_REPO}/actions/workflows/{EXOTIC_STORAGE_WORKFLOW}/dispatches"
+    payload = {"ref": "main", "inputs": {"max_episodes": "45"}}
+    async with aiohttp.ClientSession() as session:
+        async with session.post(url, json=payload, headers=headers, timeout=15) as resp:
+            if resp.status in (200, 201, 204):
+                EXOTIC_DISPATCH_STATE["last_dispatch_ts"] = int(time.time())
+                EXOTIC_DISPATCH_STATE["last_status"] = "dispatched"
+                EXOTIC_DISPATCH_STATE["total_dispatched"] += 1
+                print(f"✅ Render triggered Exotic Storage Uploader ({EXOTIC_STORAGE_WORKFLOW})")
+                return {"ok": True, "status": resp.status, "total_dispatched": EXOTIC_DISPATCH_STATE["total_dispatched"]}
+            err_txt = await resp.text()
+            EXOTIC_DISPATCH_STATE["last_status"] = f"error_{resp.status}"
+            return {"ok": False, "status": resp.status, "error": err_txt[:200]}
+
 async def health_check(request):
     return web.json_response({
         "status": "online",
@@ -100,20 +140,29 @@ async def health_check(request):
         "telegram_state": TG_STATE,
         "github_scheduler_configured": bool(GITHUB_PAT),
         "dispatch_interval_sec": DISPATCH_INTERVAL_SEC,
-        "dispatch_state": DISPATCH_STATE
+        "dispatch_state": DISPATCH_STATE,
+        "exotic_dispatch_state": EXOTIC_DISPATCH_STATE
     }, headers={"Access-Control-Allow-Origin": "*"})
 
 async def trigger_upload_handler(request):
     force = request.query.get("force") == "1"
     now = int(time.time())
+    bolly_res = None
     if not force and DISPATCH_STATE["last_dispatch_ts"] and (now - DISPATCH_STATE["last_dispatch_ts"] < 1500):
-        return web.json_response({
+        bolly_res = {
             "ok": True,
             "skipped": True,
             "reason": "Recently dispatched within last 25 min (pass ?force=1 to override)",
             "dispatch_state": DISPATCH_STATE
-        }, headers={"Access-Control-Allow-Origin": "*"})
-    res = await dispatch_github_upload(scheduled=not force, force=force)
+        }
+    else:
+        bolly_res = await dispatch_github_upload(scheduled=not force, force=force)
+    exotic_res = await dispatch_exotic_storage(force=False)
+    return web.json_response({"bollyhub": bolly_res, "exotichub_storage": exotic_res}, status=200 if bolly_res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
+
+async def trigger_exotic_storage_handler(request):
+    force = request.query.get("force") == "1"
+    res = await dispatch_exotic_storage(force=force)
     return web.json_response(res, status=200 if res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
 
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
@@ -240,6 +289,7 @@ async def auto_dispatch_loop():
         try:
             if GITHUB_PAT:
                 await dispatch_github_upload(scheduled=True)
+                await dispatch_exotic_storage(force=False)
         except asyncio.CancelledError:
             break
         except Exception as e:
@@ -268,6 +318,7 @@ def create_app():
     app = web.Application()
     app.router.add_get("/", health_check)
     app.router.add_get("/trigger-upload", trigger_upload_handler)
+    app.router.add_get("/trigger-exotic-storage", trigger_exotic_storage_handler)
     app.router.add_get("/stream/{msg_id}", stream_video)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
