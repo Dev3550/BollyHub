@@ -1,5 +1,75 @@
 [
   {
+    "id": "anali-2026-dual-audio-hindi-tamil-movie",
+    "title": "Anali (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "anali-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt39228907/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt39228907/img",
+    "imdb": {
+      "id": "tt1796196100",
+      "rating": "4.9",
+      "title": "Anali (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "Dinesh Dena",
+      "cast": [
+        "Cynthia Lourde",
+        "Kabir Duhan Singh",
+        "Sakthi Vasu"
+      ],
+      "genres": "Action, Thriller",
+      "summary": "Entire Story takes place over a single night. It revolves around Jansi and her 8yr old child, who gets trapped between third world war tensions and dangereous men Lal Chetta, Khan Bhai & Ranga Reddy. These men far more dangerous than wild animals. The Note film thrillingly portraits by how Jansi uses her intelligence to escape and bring everything to an end."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 105,
+      "post_link": "https://t.me/c/4487173033/105",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/t68.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/t68.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=SnU2MVlPeHc1OWZudHdyQ3lqbVNETUkrOVNNeG1BODZVWGhaMlV1RHpPRjNWZFBRUVRiTW5Bei9KNy8wUnpQQg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Anali (2026) {Hindi-Tamil} 720p HEVC [700MB]",
+        "file_id": "anali-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "anali-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/105.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/105.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/105"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=SnU2MVlPeHc1OWZudHdyQ3lqbVNETUkrOVNNeG1BODZVWGhaMlV1RHpPRjNWZFBRUVRiTW5Bei9KNy8wUnpQQg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "ugly-story-2026-dual-audio-hindi-telugu-movie",
     "title": "Ugly Story (2026) Dual Audio [Hindi-Telugu] Movie",
     "slug": "ugly-story-2026-dual-audio-hindi-telugu-movie",
