@@ -3,6 +3,7 @@ import re
 import time
 import asyncio
 import aiohttp
+from datetime import datetime, timezone
 from aiohttp import web
 from telethon import TelegramClient
 
@@ -19,13 +20,48 @@ GITHUB_REPO = os.environ.get("GITHUB_REPO", "Dev3550/BollyHub")
 GITHUB_WORKFLOW = os.environ.get("GITHUB_WORKFLOW", "telegram_movie_cloud_uploader.yml")
 DISPATCH_INTERVAL_SEC = int(os.environ.get("DISPATCH_INTERVAL_SEC", "1800"))
 DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
+TG_STATE = {"connected": False, "last_error": None}
+TG_READY_EVENT = asyncio.Event()
 
 # Initialize Telethon Client
 client = TelegramClient("bollyhub_streamer_session", API_ID, API_HASH)
+client.flood_sleep_threshold = 120
 
-async def dispatch_github_upload(scheduled: bool = True):
+async def get_last_github_run_age_sec():
+    """Returns seconds since latest GitHub uploader run started (prevents duplicates across Render restarts)."""
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/{GITHUB_WORKFLOW}/runs?per_page=1"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "BollyHub-Render-Scheduler"
+    }
+    if GITHUB_PAT:
+        headers["Authorization"] = f"Bearer {GITHUB_PAT}"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url, headers=headers, timeout=10) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    runs = data.get("workflow_runs") or []
+                    if runs:
+                        created = runs[0].get("created_at")
+                        if created:
+                            dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+                            return (datetime.now(timezone.utc) - dt).total_seconds()
+    except Exception as e:
+        print(f"Notice checking recent GitHub runs: {e}")
+    return None
+
+async def dispatch_github_upload(scheduled: bool = True, force: bool = False):
     if not GITHUB_PAT:
         return {"ok": False, "error": "GITHUB_PAT environment variable not configured on Render"}
+
+    if not force:
+        age_sec = await get_last_github_run_age_sec()
+        if age_sec is not None and age_sec < (DISPATCH_INTERVAL_SEC - 180):
+            DISPATCH_STATE["last_status"] = f"skipped_recent_run_{int(age_sec)}s"
+            return {"ok": True, "skipped": True, "reason": f"Latest GitHub run started {int(age_sec)}s ago (< 27m)"}
+
     url = f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/{GITHUB_WORKFLOW}/dispatches"
     headers = {
         "Accept": "application/vnd.github+json",
@@ -60,7 +96,8 @@ async def health_check(request):
         "service": "BollyHub Telegram Cloud MTProto Streamer",
         "chat_id": CHAT_ID,
         "trailer_chat_id": TRAILER_CHAT_ID,
-        "streaming_active": True,
+        "streaming_active": TG_STATE["connected"],
+        "telegram_state": TG_STATE,
         "github_scheduler_configured": bool(GITHUB_PAT),
         "dispatch_interval_sec": DISPATCH_INTERVAL_SEC,
         "dispatch_state": DISPATCH_STATE
@@ -76,7 +113,7 @@ async def trigger_upload_handler(request):
             "reason": "Recently dispatched within last 25 min (pass ?force=1 to override)",
             "dispatch_state": DISPATCH_STATE
         }, headers={"Access-Control-Allow-Origin": "*"})
-    res = await dispatch_github_upload(scheduled=not force)
+    res = await dispatch_github_upload(scheduled=not force, force=force)
     return web.json_response(res, status=200 if res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
 
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
@@ -122,6 +159,8 @@ async def stream_video(request):
         return web.Response(text="Invalid message ID", status=400)
 
     try:
+        if not TG_READY_EVENT.is_set():
+            await asyncio.wait_for(TG_READY_EVENT.wait(), timeout=30)
         msg = await get_cached_message(msg_id, is_trailer=is_trailer)
         if not msg or not msg.media:
             return web.Response(text="Movie video media not found in Telegram channel", status=404)
@@ -179,14 +218,28 @@ async def stream_video(request):
         print(f"Stream error for msg {msg_id}: {e}")
         return web.Response(text=f"Streaming error: {e}", status=500)
 
+async def init_telegram_client():
+    while not TG_READY_EVENT.is_set():
+        try:
+            await client.start(bot_token=BOT_TOKEN)
+            TG_STATE["connected"] = True
+            TG_STATE["last_error"] = None
+            TG_READY_EVENT.set()
+            print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
+            return
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            TG_STATE["last_error"] = str(e)[:200]
+            print(f"⚠️ Telegram connect retrying in 15s: {e}")
+            await asyncio.sleep(15)
+
 async def auto_dispatch_loop():
-    await asyncio.sleep(20)
+    await asyncio.sleep(10)
     while True:
         try:
             if GITHUB_PAT:
-                now = int(time.time())
-                if not DISPATCH_STATE["last_dispatch_ts"] or (now - DISPATCH_STATE["last_dispatch_ts"] >= DISPATCH_INTERVAL_SEC - 60):
-                    await dispatch_github_upload(scheduled=True)
+                await dispatch_github_upload(scheduled=True)
         except asyncio.CancelledError:
             break
         except Exception as e:
@@ -194,21 +247,22 @@ async def auto_dispatch_loop():
         await asyncio.sleep(DISPATCH_INTERVAL_SEC)
 
 async def on_startup(app):
-    await client.start(bot_token=BOT_TOKEN)
-    print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
+    app["tg_task"] = asyncio.create_task(init_telegram_client())
     if GITHUB_PAT:
         app["dispatch_task"] = asyncio.create_task(auto_dispatch_loop())
         print(f"⏰ Render 30-Min GitHub Auto-Dispatcher Started (Interval: {DISPATCH_INTERVAL_SEC}s)")
 
 async def on_cleanup(app):
-    task = app.get("dispatch_task")
-    if task:
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
-    await client.disconnect()
+    for key in ("tg_task", "dispatch_task"):
+        task = app.get(key)
+        if task:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+    if client.is_connected():
+        await client.disconnect()
 
 def create_app():
     app = web.Application()
