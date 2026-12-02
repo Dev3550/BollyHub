@@ -1,5 +1,75 @@
 [
   {
+    "id": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
+    "title": "The Birthday​ Gift​ (2026) Dual Audio {Hindi-English} Movie",
+    "slug": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt38999812/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt38999812/img",
+    "imdb": {
+      "id": "tt1796224981",
+      "rating": "5.0",
+      "title": "The Birthday​ Gift​ (2026) Dual Audio {Hindi-English} Movie",
+      "director": "Vanessa Jopp",
+      "cast": [
+        "Jeanne Goursaud",
+        "Edin Hasanović",
+        "Heiner Lauterbach"
+      ],
+      "genres": "Comedy",
+      "summary": "Single mother Marlene Frischmann organizes a birthday party for her son Theo at her brother's chic country villa, which quickly spirals into family drama, world-view quarrels, and chaos."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 113,
+      "post_link": "https://t.me/c/4487173033/113",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t77.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t77.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=TkVwdEMvekNKK25tRWxuTUpFYXovRTV4c2JjQjdSenNhTE5NWWRIQ29UZndNMGhRN3diWklSYzJoNmlHYnhXNQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "The Birthday​ Gift​ (2026) {Hindi-English} 720p (10bit) [530MB]",
+        "file_id": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
+        "filecode": "the-birthday-gift-2026-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/113.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/113.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/113"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=TkVwdEMvekNKK25tRWxuTUpFYXovRTV4c2JjQjdSenNhTE5NWWRIQ29UZndNMGhRN3diWklSYzJoNmlHYnhXNQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "fateh-2025-hindi-movie",
     "title": "Fateh (2025) Hindi Movie",
     "slug": "fateh-2025-hindi-movie",
