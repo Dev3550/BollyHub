@@ -1,5 +1,75 @@
 [
   {
+    "id": "street-fighter-2026-dual-audio-hindi-english-movie",
+    "title": "Street Fighter (2026) Dual Audio {Hindi-English} Movie",
+    "slug": "street-fighter-2026-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt27419420/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt27419420/img",
+    "imdb": {
+      "id": "tt1796209395",
+      "rating": "6.2",
+      "title": "Street Fighter (2026) Dual Audio {Hindi-English} Movie",
+      "director": "Kitao Sakurai",
+      "cast": [
+        "Noah Centineo",
+        "Andrew Koji",
+        "Callina Liang"
+      ],
+      "genres": "Action",
+      "summary": "Street Fighters Ryu and Ken reunite when Chun-Li recruits them for the World Warrior Tournament. As they face a hidden conspiracy, they must confront each other and their past-or face destruction."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 109,
+      "post_link": "https://t.me/c/4487173033/109",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/t70.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/t70.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=WXJiQk1wUVo4c0tVbEpxWEkyQ1J4NFRoL1ZBeVlZT1d1bGVOdnZ1bVJSK3VFVDZxZTNnSUNYd2RDaUQ1dmhmQQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Street Fighter (2026) {Hindi-English} 720p [1.2GB]",
+        "file_id": "street-fighter-2026-dual-audio-hindi-english-movie",
+        "filecode": "street-fighter-2026-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/109.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/109.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/109"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=WXJiQk1wUVo4c0tVbEpxWEkyQ1J4NFRoL1ZBeVlZT1d1bGVOdnZ1bVJSK3VFVDZxZTNnSUNYd2RDaUQ1dmhmQQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "kaushaljis-vs-kaushal-2025-hindi-movie",
     "title": "Kaushaljis VS Kaushal (2025) Hindi Movie",
     "slug": "kaushaljis-vs-kaushal-2025-hindi-movie",
