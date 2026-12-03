@@ -1,5 +1,73 @@
 [
   {
+    "id": "kesari-veer-hamirji-gohil-2025-hindi-movie",
+    "title": "Kesari Veer – Hamirji Gohil (2025) Hindi Movie",
+    "slug": "kesari-veer-hamirji-gohil-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://live.metahub.space/poster/medium/tt32106176/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt32106176/img",
+    "imdb": {
+      "id": "tt1796284816",
+      "rating": "4.6",
+      "title": "Kesari Veer – Hamirji Gohil (2025) Hindi Movie",
+      "director": "Prince Dhiman",
+      "cast": [
+        "Sooraj Pancholi",
+        "Suniel Shetty",
+        "Vivek Oberoi"
+      ],
+      "genres": "Action, Drama, History",
+      "summary": "The movie narrates the tale of Hamirji Gohil, a brave warrior who fought against the Tughlaq Empire to protect the Somnath Temple and the Hindu faith."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 122,
+      "post_link": "https://t.me/c/4487173033/122",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/122.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/122.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/122.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/122.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/122.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=MTdoMCtYK2ozRSs0WUJTUkI5U0FjN3VoYzFyczZZVDFxNjlxOU5TVExPUXY3NnZvcyt6SUlYNTNIMzEzR0MzSg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Kesari Veer - Hamirji Gohil (2025) Hindi 720p [1.3GB]",
+        "file_id": "kesari-veer-hamirji-gohil-2025-hindi-movie",
+        "filecode": "kesari-veer-hamirji-gohil-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/122.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/122.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/122.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/122"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=MTdoMCtYK2ozRSs0WUJTUkI5U0FjN3VoYzFyczZZVDFxNjlxOU5TVExPUXY3NnZvcyt6SUlYNTNIMzEzR0MzSg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "unprotected-murder-in-galicia-2026-multi-audio-hindi-english-spanish-movie",
     "title": "Unprotected: Murder in Galicia (2026) Multi Audio {Hindi-English-Spanish} Movie",
     "slug": "unprotected-murder-in-galicia-2026-multi-audio-hindi-english-spanish-movie",
