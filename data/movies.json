@@ -1,5 +1,75 @@
 [
   {
+    "id": "cold-storage-2026-dual-audio-hindi-english-movie",
+    "title": "Cold Storage (2026) Dual Audio {Hindi-English} Movie",
+    "slug": "cold-storage-2026-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt8879928/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt8879928/img",
+    "imdb": {
+      "id": "tt1796290373",
+      "rating": "6.0",
+      "title": "Cold Storage (2026) Dual Audio {Hindi-English} Movie",
+      "director": "Jonny Campbell",
+      "cast": [
+        "Sosie Bacon",
+        "Liam Neeson",
+        "Lesley Manville"
+      ],
+      "genres": "Comedy, Horror, Sci-Fi",
+      "summary": "When a highly dangerous fungus escapes from a secret laboratory, a former bioterrorism agent is called back into action. Alongside two young employees, he must confront an invisible and out-of-control threat."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 125,
+      "post_link": "https://t.me/c/4487173033/125",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t108.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t108.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=QmZxbjdKZ004aXFDU0VZMU5MaG1HOS84Rnp1ZXY3ZlZCSUVUWGU1VnNCeTdraDRLMnhHc2prL3UxUnRxRXlXZQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Cold Storage (2026) {Hindi-English} 720p (10bit) [580MB]",
+        "file_id": "cold-storage-2026-dual-audio-hindi-english-movie",
+        "filecode": "cold-storage-2026-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/125.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/125.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/125"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=QmZxbjdKZ004aXFDU0VZMU5MaG1HOS84Rnp1ZXY3ZlZCSUVUWGU1VnNCeTdraDRLMnhHc2prL3UxUnRxRXlXZQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
     "title": "Idhayam Murali (2026) Dual Audio {Hindi-Tamil} Movie",
     "slug": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
