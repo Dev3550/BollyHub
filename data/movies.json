@@ -1,5 +1,75 @@
 [
   {
+    "id": "allen-2026-dual-audio-hindi-english-movie",
+    "title": "Allen (2026) Dual Audio {Hindi-English} Movie",
+    "slug": "allen-2026-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt37675123/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt37675123/img",
+    "imdb": {
+      "id": "tt1796286761",
+      "rating": "7.5",
+      "title": "Allen (2026) Dual Audio {Hindi-English} Movie",
+      "director": "Daley Pearson, Jeffrey Walker",
+      "cast": [
+        "Scarlett Crabtree",
+        "Josephine Flynn",
+        "Benedict Hardie"
+      ],
+      "genres": "Adventure, Drama, Family",
+      "summary": "Watch Allen (2026) Dual Audio {Hindi-English} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 123,
+      "post_link": "https://t.me/c/4487173033/123",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t101.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t101.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=S1RRYWxXTzh0dWcxZGV4Q1JnNkJkTk91QW9PbVF1ckpnbS96aEcxdFZEUGw2TWtscUFXejNQVDhwV1NTVm1RRQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Allen (2026) {Hindi-English} 720p (10bit) [640MB]",
+        "file_id": "allen-2026-dual-audio-hindi-english-movie",
+        "filecode": "allen-2026-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/123.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/123.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/123"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=S1RRYWxXTzh0dWcxZGV4Q1JnNkJkTk91QW9PbVF1ckpnbS96aEcxdFZEUGw2TWtscUFXejNQVDhwV1NTVm1RRQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "kesari-veer-hamirji-gohil-2025-hindi-movie",
     "title": "Kesari Veer – Hamirji Gohil (2025) Hindi Movie",
     "slug": "kesari-veer-hamirji-gohil-2025-hindi-movie",
