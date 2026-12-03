@@ -1,5 +1,75 @@
 [
   {
+    "id": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
+    "title": "Idhayam Murali (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt35723557/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt35723557/img",
+    "imdb": {
+      "id": "tt1796288824",
+      "rating": "7.5",
+      "title": "Idhayam Murali (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "N/A",
+      "cast": [
+        "Angeline",
+        "Fahadh Faasil",
+        "Jonita Gandhi"
+      ],
+      "genres": "South Hindi Dubbed, Action, Drama",
+      "summary": "Watch Idhayam Murali (2026) Dual Audio {Hindi-Tamil} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 124,
+      "post_link": "https://t.me/c/4487173033/124",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/t105.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/t105.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=UDE0ckF0M0RoUTNpTktHWVBlcU1TYlZ0bjQ5VnAxOVI5TTVkOGtlcVpnTTRhaTZackpQUHk1UDNQT2Y0VHZMRg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Idhayam Murali (2026) {Hindi-Tamil} 720p HEVC [950MB]",
+        "file_id": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "idhayam-murali-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/124.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/124.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/124"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=UDE0ckF0M0RoUTNpTktHWVBlcU1TYlZ0bjQ5VnAxOVI5TTVkOGtlcVpnTTRhaTZackpQUHk1UDNQT2Y0VHZMRg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "allen-2026-dual-audio-hindi-english-movie",
     "title": "Allen (2026) Dual Audio {Hindi-English} Movie",
     "slug": "allen-2026-dual-audio-hindi-english-movie",
