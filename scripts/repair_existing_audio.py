@@ -151,14 +151,19 @@ async def upload_fixed_video(client, chat_id: int, video_path: Path, thumb_path,
     return msg.id
 
 
-def run_ffmpeg_mp4(src: Path, dest: Path, primary_idx: int, secondary_idx=None):
+def run_ffmpeg_mp4(src: Path, dest: Path, primary_idx: int, secondary_idx=None, copy_audio: bool = False):
     cmd = [FFMPEG_EXE, "-y", "-i", str(src), "-map", "0:v:0", "-map", f"0:a:{primary_idx}"]
     if secondary_idx is not None:
         cmd.extend(["-map", f"0:a:{secondary_idx}"])
+    cmd.extend(["-sn", "-dn", "-c:v", "copy"])
+    if copy_audio:
+        cmd.extend(["-c:a", "copy"])
+    else:
+        cmd.extend(["-c:a", "aac", "-b:a", "192k", "-ac", "2"])
+    cmd.extend(["-disposition:a:0", "default"])
+    if secondary_idx is not None:
+        cmd.extend(["-disposition:a:1", "0"])
     cmd.extend([
-        "-sn", "-dn",
-        "-c:v", "copy",
-        "-c:a", "aac", "-b:a", "192k", "-ac", "2",
         "-max_muxing_queue_size", "1024",
         "-movflags", "+faststart",
         "-f", "mp4",
@@ -167,6 +172,66 @@ def run_ffmpeg_mp4(src: Path, dest: Path, primary_idx: int, secondary_idx=None):
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0 or not dest.exists() or dest.stat().st_size < 1024 * 1024:
         raise RuntimeError(f"FFmpeg failed: {res.stderr[-300:]}")
+
+
+async def repair_secondary_streams(client, movie, target_obj, main_chat: int, trailer_chat: int, work_dir: Path, label: str):
+    """Ensures existing secondary (English/Tamil/etc.) streams have ONLY 1 audio track (no hidden Hindi default=1)."""
+    as_map = target_obj.get("audio_streams") or {}
+    changed = False
+    for lang_key, url in list(as_map.items()):
+        if lang_key == "hindi" or not url:
+            continue
+        msg_id, is_trailer = parse_stream_ref(url)
+        if not msg_id:
+            continue
+        health = inspect_stream_health(url)
+        if not health:
+            continue
+        if len(health["audio"]) <= 1 and not health["needs_remux"]:
+            continue
+
+        src_chat = trailer_chat if is_trailer else main_chat
+        print(f"\n🎧 Fixing Dual-Track Leak [{label} -> {lang_key}] Msg {msg_id} (tracks={len(health['audio'])}, needs_remux={health['needs_remux']})")
+        raw_file = work_dir / f"secfix_{msg_id}_raw.mp4"
+        out_file = work_dir / f"secfix_{msg_id}_single.mp4"
+        thumb_file = work_dir / f"secfix_{msg_id}_thumb.jpg"
+        try:
+            orig_msg = await download_telegram_media(client, src_chat, msg_id, raw_file)
+            if not orig_msg or not raw_file.exists():
+                continue
+            thumb_path = download_thumbnail(movie.get("poster_url"), thumb_file) if movie.get("poster_url") else None
+            local_audio = probe_audio_streams(raw_file) or health["audio"]
+            hindi_idx, sec_idx, _ = detect_audio_mapping(local_audio, movie.get("title", ""))
+            pick_idx = 0
+            # Verify track 0 isn't actually Hindi
+            if len(local_audio) >= 2:
+                t0_lang = (local_audio[0].get("tags", {}).get("language") or "").lower()
+                if t0_lang in ("hin", "hi"):
+                    pick_idx = sec_idx if sec_idx is not None else 1
+            copy_ok = not health["needs_remux"]
+            print(f"  ⚡ Extracting SINGLE {lang_key.title()} Track (idx {pick_idx}, copy_audio={copy_ok})...")
+            run_ffmpeg_mp4(raw_file, out_file, pick_idx, secondary_idx=None, copy_audio=copy_ok)
+            main_post_link = target_obj.get("post_link") or (movie.get("telegram") or {}).get("post_link") or CHANNEL_LINK
+            sec_caption = (
+                f"🎬 <b>{movie.get('title', label)}</b>\n"
+                f"🎧 <b>Audio:</b> {lang_key.title()} Single-Track Stream (Web Player Feed)\n"
+                f"⚡ <b>Format:</b> 720p HD • Web-FastStart AAC Stereo\n\n"
+                f"📥 <b>Main Channel Hindi Post & Download:</b> {main_post_link}"
+            )
+            new_sec_id = await upload_fixed_video(client, trailer_chat, out_file, thumb_path, sec_caption)
+            as_map[lang_key] = f"https://bollyhub-streamer.onrender.com/stream/t{new_sec_id}.mp4"
+            if target_obj is movie and "telegram" in movie and isinstance(movie["telegram"], dict):
+                movie["telegram"].setdefault("audio_streams", {})[lang_key] = as_map[lang_key]
+            print(f"  ✅ Fixed {lang_key.title()} single-track stream -> t{new_sec_id}.mp4!")
+            changed = True
+        finally:
+            for p in (raw_file, out_file, thumb_file):
+                if p.exists():
+                    try:
+                        p.unlink()
+                    except Exception:
+                        pass
+    return changed
 
 
 async def repair_single_item(client, movie, target_obj, main_chat: int, trailer_chat: int, work_dir: Path, label: str):
@@ -213,10 +278,10 @@ async def repair_single_item(client, movie, target_obj, main_chat: int, trailer_
 
         audio_streams_map = {"hindi": new_main_url}
 
-        # Build Secondary-primary MP4 if dual audio
+        # Build Secondary-ONLY MP4 if dual audio (single track only -> zero Hindi leak!)
         if len(local_audio) >= 2 and sec_idx is not None and trailer_chat:
-            print(f"  ⚡ Remuxing {sec_lang_key.title()}-Primary MP4 (Track {sec_idx} -> 2ch Stereo AAC + FastStart)...")
-            run_ffmpeg_mp4(raw_file, sec_file, sec_idx, hindi_idx)
+            print(f"  ⚡ Remuxing {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
+            run_ffmpeg_mp4(raw_file, sec_file, sec_idx, secondary_idx=None)
             sec_caption = (
                 f"🎬 <b>{movie.get('title', label)}</b>\n"
                 f"🎧 <b>Audio:</b> {sec_lang_key.title()} Dual-Audio Stream (Web Player Feed)\n"
@@ -288,7 +353,11 @@ async def main():
                     client, movie, ep, main_chat, trailer_chat, work_dir,
                     f"{movie.get('slug')}-ep{ep.get('episode_num')}"
                 )
-                if changed:
+                sec_changed = await repair_secondary_streams(
+                    client, movie, ep, main_chat, trailer_chat, work_dir,
+                    f"{movie.get('slug')}-ep{ep.get('episode_num')}"
+                )
+                if changed or sec_changed:
                     repaired_count += 1
                     if ep.get("episode_num") == 1:
                         movie["stream_url"] = ep["stream_url"]
@@ -305,7 +374,10 @@ async def main():
             changed = await repair_single_item(
                 client, movie, movie, main_chat, trailer_chat, work_dir, movie.get("slug")
             )
-            if changed:
+            sec_changed = await repair_secondary_streams(
+                client, movie, movie, main_chat, trailer_chat, work_dir, movie.get("slug")
+            )
+            if changed or sec_changed:
                 repaired_count += 1
                 MOVIES_FILE.write_text(json.dumps(movies, indent=2, ensure_ascii=False), encoding="utf-8")
 

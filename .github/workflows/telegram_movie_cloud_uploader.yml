@@ -2,7 +2,7 @@ name: Telegram Cloud Movie Uploader (0% User Net / 0% PC)
 
 on:
   schedule:
-    # 100% Automated Auto-Pilot (runs every 30 minutes across all categories, max 10/day IST)
+    # 100% Automated Auto-Pilot (runs every 30 minutes across all categories, max 15/day IST)
     - cron: '*/30 * * * *'
 
   workflow_dispatch:
@@ -26,9 +26,10 @@ on:
         required: false
         default: '1'
       scheduled:
-        description: 'Respect daily 10-movie auto limit? (true = auto/cron, false = manual force)'
+        description: 'Enforce daily 15-movie auto limit? (Keep unchecked for manual upload anytime)'
         required: false
-        default: 'false'
+        default: false
+        type: boolean
 
 jobs:
   cloud-upload-to-telegram:
@@ -63,8 +64,8 @@ jobs:
           fi
 
           SCHED_FLAGS=""
-          if [ "$IS_SCHEDULED" = "true" ]; then
-            SCHED_FLAGS="--scheduled --daily-limit 10"
+          if [ "$IS_SCHEDULED" = "true" ] && [ -z "$SLUG" ]; then
+            SCHED_FLAGS="--scheduled --daily-limit 15"
           fi
           
           # SMART DISPATCH: If any movie slug, name, or URL is entered, prioritize it immediately!

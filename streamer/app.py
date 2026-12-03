@@ -175,6 +175,25 @@ async def trigger_exotic_storage_handler(request):
     res = await dispatch_exotic_storage(force=force)
     return web.json_response(res, status=200 if res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
 
+async def trigger_repair_audio_handler(request):
+    if not GITHUB_PAT:
+        return web.json_response({"ok": False, "error": "GITHUB_PAT missing"}, status=400)
+    limit = request.query.get("limit", "25")
+    slug = request.query.get("slug", "")
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/actions/workflows/repair_audio.yml/dispatches"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {GITHUB_PAT}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "BollyHub-Render-Scheduler"
+    }
+    payload = {"ref": "main", "inputs": {"slug": slug, "limit": str(limit)}}
+    async with aiohttp.ClientSession() as session:
+        async with session.post(url, json=payload, headers=headers, timeout=15) as resp:
+            if resp.status in (200, 201, 204):
+                return web.json_response({"ok": True, "status": resp.status, "dispatched": "repair_audio.yml"})
+            return web.json_response({"ok": False, "status": resp.status, "error": await resp.text()}, status=400)
+
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
 MSG_CACHE = {}
 
@@ -341,6 +360,7 @@ def create_app():
     app.router.add_get("/", health_check)
     app.router.add_get("/trigger-upload", trigger_upload_handler)
     app.router.add_get("/trigger-exotic-storage", trigger_exotic_storage_handler)
+    app.router.add_get("/trigger-repair-audio", trigger_repair_audio_handler)
     app.router.add_get("/stream/{msg_id}", stream_video)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)

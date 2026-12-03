@@ -8,9 +8,9 @@ on:
         required: false
         default: ''
       limit:
-        description: 'Max items to repair in this run (Default: 15)'
+        description: 'Max items to repair in this run (Default: 25)'
         required: false
-        default: '15'
+        default: '25'
 
 jobs:
   repair-audio:
@@ -34,7 +34,7 @@ jobs:
       - name: Run Audio Repair Script
         run: |
           SLUG="${{ github.event.inputs.slug }}"
-          LIMIT="${{ github.event.inputs.limit || '15' }}"
+          LIMIT="${{ github.event.inputs.limit || '25' }}"
           if [ -n "$SLUG" ]; then
             python scripts/repair_existing_audio.py --slug "$SLUG" --limit "$LIMIT"
           else

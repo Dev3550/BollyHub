@@ -72,18 +72,26 @@ def load_daily_stats():
             with open(DAILY_STATS_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
             if data.get("date") == today:
+                if "auto_count" not in data:
+                    data["auto_count"] = int(data.get("count", 0))
+                if "manual_count" not in data:
+                    data["manual_count"] = 0
                 return data
         except Exception:
             pass
-    return {"date": today, "count": 0}
+    return {"date": today, "count": 0, "auto_count": 0, "manual_count": 0}
 
-def increment_daily_stats():
+def increment_daily_stats(is_scheduled: bool = False):
     stats = load_daily_stats()
-    stats["count"] = int(stats.get("count", 0)) + 1
+    if is_scheduled:
+        stats["auto_count"] = int(stats.get("auto_count", 0)) + 1
+    else:
+        stats["manual_count"] = int(stats.get("manual_count", 0)) + 1
+    stats["count"] = int(stats.get("auto_count", 0)) + int(stats.get("manual_count", 0))
     DAILY_STATS_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(DAILY_STATS_FILE, "w", encoding="utf-8") as f:
         json.dump(stats, f, indent=2)
-    return stats["count"]
+    return stats["auto_count"], stats["count"]
 
 BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -1865,19 +1873,20 @@ async def main():
     parser.add_argument("--chat", help="Target channel ID (e.g. -100...) or @channel_username")
     parser.add_argument("--trailer-chat", help="Promo / Trailer channel ID (e.g. -100...)")
     parser.add_argument("--limit", type=int, default=1, help="Target number of SUCCESSFUL uploads (Default: 1)")
-    parser.add_argument("--scheduled", action="store_true", help="Enforce daily auto-pilot limit (default 10/day IST)")
-    parser.add_argument("--daily-limit", type=int, default=10, help="Max auto-scheduled uploads per day IST (Default: 10)")
+    parser.add_argument("--scheduled", action="store_true", help="Enforce daily auto-pilot limit (default 15/day IST)")
+    parser.add_argument("--daily-limit", type=int, default=15, help="Max auto-scheduled uploads per day IST (Default: 15)")
     args = parser.parse_args()
 
-    if args.scheduled:
+    if args.scheduled and not args.slug:
         stats = load_daily_stats()
-        if stats["count"] >= args.daily_limit:
-            print(f"✅ Daily auto-pilot limit reached for {stats['date']} ({stats['count']}/{args.daily_limit} movies posted today). Waiting until tomorrow.")
+        auto_done = int(stats.get("auto_count", 0))
+        if auto_done >= args.daily_limit:
+            print(f"✅ Daily auto-pilot limit reached for {stats['date']} ({auto_done}/{args.daily_limit} auto movies posted today). Manual runs still work anytime!")
             return
-        remaining_today = args.daily_limit - stats["count"]
+        remaining_today = args.daily_limit - auto_done
         if args.limit > remaining_today:
             args.limit = remaining_today
-        print(f"📅 Daily Auto-Pilot Quota ({stats['date']} IST): {stats['count']}/{args.daily_limit} posted today | Target this run: {args.limit}")
+        print(f"📅 Daily Auto-Pilot Quota ({stats['date']} IST): {auto_done}/{args.daily_limit} auto posted today | Target this run: {args.limit}")
 
     if not API_ID or not API_HASH:
         print("❌ Error: TELEGRAM_API_ID and TELEGRAM_API_HASH are required for MTProto 2GB uploads!")
@@ -2107,28 +2116,35 @@ async def main():
             sec_lang_key = "english"
             if num_audio >= 2:
                 found_hin = None
-                found_sec = None
+                found_eng = None
+                found_other = None
+                other_lang = "english"
                 for i, st in enumerate(audio_streams):
                     lang = (st.get("tags", {}).get("language") or "").lower()
                     st_title = (st.get("tags", {}).get("title") or "").lower()
                     if lang in ["hin", "hi"] or "hindi" in st_title:
-                        found_hin = i
+                        if found_hin is None:
+                            found_hin = i
                     elif lang in ["eng", "en"] or "english" in st_title:
-                        found_sec = i
-                        sec_lang_key = "english"
+                        if found_eng is None:
+                            found_eng = i
                     elif lang in ["tam", "ta"] or "tamil" in st_title:
-                        found_sec = i
-                        sec_lang_key = "tamil"
+                        if found_other is None:
+                            found_other, other_lang = i, "tamil"
                     elif lang in ["tel", "te"] or "telugu" in st_title:
-                        found_sec = i
-                        sec_lang_key = "telugu"
+                        if found_other is None:
+                            found_other, other_lang = i, "telugu"
                     elif lang in ["mal", "ml"] or "malayalam" in st_title:
-                        found_sec = i
-                        sec_lang_key = "malayalam"
+                        if found_other is None:
+                            found_other, other_lang = i, "malayalam"
                 if found_hin is not None:
                     hindi_idx = found_hin
-                if found_sec is not None and found_sec != hindi_idx:
-                    sec_idx = found_sec
+                if found_eng is not None and found_eng != hindi_idx and ("english" in title.lower() or "hollywood" in category.lower() or found_other is None):
+                    sec_idx, sec_lang_key = found_eng, "english"
+                elif found_other is not None and found_other != hindi_idx:
+                    sec_idx, sec_lang_key = found_other, other_lang
+                elif found_eng is not None and found_eng != hindi_idx:
+                    sec_idx, sec_lang_key = found_eng, "english"
                 else:
                     sec_idx = 1 if hindi_idx == 0 else 0
                     # Infer secondary label from category/title if tags are missing ('und')
@@ -2137,7 +2153,7 @@ async def main():
                     elif "malayalam" in title.lower(): sec_lang_key = "malayalam"
                     else: sec_lang_key = "english"
 
-            # 4A. Optimize Hindi-Primary MP4 (-sn -dn strips PGS subtitles/bin_data that break MP4 muxing!)
+            # 4A. Optimize Hindi-Primary MP4 (explicitly set Track 0 Hindi as default=1, Track 1 as default=0)
             if ffmpeg_exe and (shutil.which("ffmpeg") or os.path.exists(ffmpeg_exe)):
                 try:
                     print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
@@ -2150,6 +2166,8 @@ async def main():
                             "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-disposition:a:0", "default",
+                            "-disposition:a:1", "0",
                             "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
                             "-f", "mp4",
@@ -2162,6 +2180,7 @@ async def main():
                             "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-disposition:a:0", "default",
                             "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
                             "-f", "mp4",
@@ -2176,18 +2195,18 @@ async def main():
                 except Exception as fe:
                     print(f"  ⚠️ Hindi audio optimization notice: {fe}")
 
-                # 4B. If Dual Audio, Optimize Secondary-Primary MP4 (Track 0 = English/Tamil/etc., Track 1 = Hindi)
+                # 4B. If Dual Audio, Optimize SINGLE-TRACK Secondary-Only MP4 (ONLY English/Tamil track, ZERO Hindi track!)
                 if is_dual_audio and num_audio >= 2 and trailer_chat:
                     try:
-                        print(f"  ⚡ Optimizing {sec_lang_key.title()}-Primary MP4 (Track {sec_idx} -> Web Stereo AAC + FastStart)...")
+                        print(f"  ⚡ Optimizing {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
                         cmd_sec = [
                             ffmpeg_exe, "-y", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{sec_idx}",
-                            "-map", f"0:a:{hindi_idx}",
                             "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            "-disposition:a:0", "default",
                             "-max_muxing_queue_size", "1024",
                             "-movflags", "+faststart",
                             "-f", "mp4",
@@ -2195,7 +2214,7 @@ async def main():
                         ]
                         res_sec = subprocess.run(cmd_sec, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                         if res_sec.returncode == 0 and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
-                            print(f"  ✅ {sec_lang_key.title()} MP4 Optimization complete! Size: {web_sec_video.stat().st_size / (1024*1024):.1f} MB")
+                            print(f"  ✅ {sec_lang_key.title()}-Only MP4 complete! Size: {web_sec_video.stat().st_size / (1024*1024):.1f} MB")
                         else:
                             print(f"  ⚠️ {sec_lang_key.title()} FFmpeg stderr: {res_sec.stderr[-300:]}")
                     except Exception as fe:
@@ -2205,7 +2224,7 @@ async def main():
             msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
             if msg_id:
                 save_posted(slug)
-                today_total = increment_daily_stats()
+                auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug))
 
                 # 5B. If Dual Audio, Upload Secondary-Primary Video to Trailer/Promo Channel (trailer_chat)
                 sec_msg_id = None
