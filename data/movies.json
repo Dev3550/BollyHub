@@ -1,5 +1,75 @@
 [
   {
+    "id": "kd-the-devil-2026-dual-audio-hindi-kannada-movie",
+    "title": "KD – The Devil (2026) Dual Audio {Hindi-Kannada} Movie",
+    "slug": "kd-the-devil-2026-dual-audio-hindi-kannada-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt15295368/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt15295368/img",
+    "imdb": {
+      "id": "tt1796281480",
+      "rating": "6.0",
+      "title": "KD – The Devil (2026) Dual Audio {Hindi-Kannada} Movie",
+      "director": "Prem",
+      "cast": [
+        "Dhruva Sarja",
+        "Shilpa Shetty Kundra",
+        "Sanjay Dutt"
+      ],
+      "genres": "History, Crime, Action, Fantasy",
+      "summary": "In the early 1970s, a petty criminal Kaali unwittingly involves himself with underworld thugs, catalyzing events beyond his control."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 120,
+      "post_link": "https://t.me/c/4487173033/120",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t90.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t90.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=R3JselVWM1ZFTFI1V2gvbjlFSjU1cWtyU1BiWlJtWXBsZFB0UnAzbW9WMUw2bkZVRlpnTmFEcFB2VGFwNTc1eg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "KD – The Devil (2026) {Hindi-Kannada} 720p HEVC [770MB]",
+        "file_id": "kd-the-devil-2026-dual-audio-hindi-kannada-movie",
+        "filecode": "kd-the-devil-2026-dual-audio-hindi-kannada-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/120.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/120.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/120"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=R3JselVWM1ZFTFI1V2gvbjlFSjU1cWtyU1BiWlJtWXBsZFB0UnAzbW9WMUw2bkZVRlpnTmFEcFB2VGFwNTc1eg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "heartin-2026-multi-audio-hindi-tamil-telugu-movie",
     "title": "Heartin (2026) Multi Audio {Hindi-Tamil-Telugu} Movie",
     "slug": "heartin-2026-multi-audio-hindi-tamil-telugu-movie",
