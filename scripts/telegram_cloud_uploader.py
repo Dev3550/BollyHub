@@ -27,6 +27,7 @@ from datetime import datetime, timezone, timedelta
 # Try importing Telethon
 try:
     from telethon import TelegramClient, events
+    from telethon.errors import FloodWaitError
     from telethon.tl.types import DocumentAttributeVideo, InputFileBig
     from telethon.tl.functions.upload import SaveBigFilePartRequest
 except ImportError:
@@ -1962,8 +1963,15 @@ async def main():
     # Initialize Telethon Client with Bot Token over MTProto
     session_file = Path(__file__).resolve().parent / "cloud_uploader_session"
     client = TelegramClient(str(session_file), int(API_ID), API_HASH)
-    client.flood_sleep_threshold = 120
-    await client.start(bot_token=BOT_TOKEN)
+    client.flood_sleep_threshold = 600
+    for auth_attempt in range(3):
+        try:
+            await client.start(bot_token=BOT_TOKEN)
+            break
+        except FloodWaitError as fw:
+            wait_s = int(getattr(fw, "seconds", 60)) + 5
+            print(f"⏳ Telegram bot login FloodWait: waiting {wait_s}s before retrying...")
+            await asyncio.sleep(wait_s)
     print("✅ Telegram MTProto Bot Client Authenticated!")
 
     work_dir = Path(__file__).resolve().parent / "temp_cloud_movies"
