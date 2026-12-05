@@ -1,5 +1,73 @@
 [
   {
+    "id": "phule-2025-hindi-movie",
+    "title": "Phule (2025) Hindi Movie",
+    "slug": "phule-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://live.metahub.space/poster/medium/tt21108804/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt21108804/img",
+    "imdb": {
+      "id": "tt1796508783",
+      "rating": "8.0",
+      "title": "Phule (2025) Hindi Movie",
+      "director": "Anant Mahadevan",
+      "cast": [
+        "Pratik Gandhi",
+        "Patralekhaa",
+        "Vinay Pathak"
+      ],
+      "genres": "History, Drama",
+      "summary": "A biopic on Jyotiba and Savitribai Phule, considered to be a pioneering couple in India’s societal history. They are often credited for underlining the importance of the girls’ education and self-dependence."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 40,
+      "post_link": "https://t.me/c/5967420430/40",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s40.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s40.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=anRLYkRZcVJLN2V0MnNSSVpIazdxQ0piOGRMNHp6TjkzRC9BM3RXMUxIVUpGRkQzWUVtY0Z6a1pEVmxxTmdKeQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Phule (2025) Hindi 720p (10bit) [690MB]",
+        "file_id": "phule-2025-hindi-movie",
+        "filecode": "phule-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s40.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/40"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=anRLYkRZcVJLN2V0MnNSSVpIazdxQ0piOGRMNHp6TjkzRC9BM3RXMUxIVUpGRkQzWUVtY0Z6a1pEVmxxTmdKeQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "dark-2026-dual-audio-hindi-tamil-movie",
     "title": "Dark (2026) Dual Audio {Hindi-Tamil} Movie",
     "slug": "dark-2026-dual-audio-hindi-tamil-movie",
