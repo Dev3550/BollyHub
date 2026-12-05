@@ -1,5 +1,75 @@
 [
   {
+    "id": "dark-2026-dual-audio-hindi-tamil-movie",
+    "title": "Dark (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "dark-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt45370533/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt45370533/img",
+    "imdb": {
+      "id": "tt1796508499",
+      "rating": "5.7",
+      "title": "Dark (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "Balaaji",
+      "cast": [
+        "Sidhu Sid",
+        "Tharsika",
+        "Riythvika"
+      ],
+      "genres": "Crime, Thriller",
+      "summary": "In the Hill Village of Mekkarai, Where It is Customary for Men to Die Every Seven Years During the Month of June, a Newly Appointed Police Inspector Arrives to Investigate a Series of Mysterious Murders. As He Digs Deeper Into the Village's Dark Secrets and Long-standing Beliefs, He Finds Himself Trapped in a Web of Crime, Fear, and Hidden Truths."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 38,
+      "post_link": "https://t.me/c/5967420430/38",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s39.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s39.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=UEw1YnRYM1hBUHNkS0JXeGF2QXBMNVE2TUk1UmVRcFJNODlUdVZNWXJPK1F3blRHU1JpQisxanZUeU01Nm10Mg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Dark (2026) {Hindi-Tamil} 720p (10bit) [920MB]",
+        "file_id": "dark-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "dark-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s38.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/38"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=UEw1YnRYM1hBUHNkS0JXeGF2QXBMNVE2TUk1UmVRcFJNODlUdVZNWXJPK1F3blRHU1JpQisxanZUeU01Nm10Mg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "baida-2025-hindi-movie",
     "title": "Baida (2025) Hindi Movie",
     "slug": "baida-2025-hindi-movie",
