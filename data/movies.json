@@ -1,5 +1,73 @@
 [
   {
+    "id": "maa-2025-hindi-movie",
+    "title": "Maa (2025) Hindi Movie",
+    "slug": "maa-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt30496762/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt30496762/img",
+    "imdb": {
+      "id": "tt1796506218",
+      "rating": "4.9",
+      "title": "Maa (2025) Hindi Movie",
+      "director": "Vishal Furia",
+      "cast": [
+        "Kajol",
+        "Yaaneea Bharadwaj",
+        "Dibyendu Bhattacharya"
+      ],
+      "genres": "Horror",
+      "summary": "A mother transforms into the goddess Kali to battle a demon's curse involving fear, blood, and betrayal."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 31,
+      "post_link": "https://t.me/c/5967420430/31",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s31.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s31.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=bEpSSEpMQmpFUnNSV2xZOVE1cGsybVJ1L0I0aVY2MTNPdHhMYmRmQXluRlVGb1owUFNRa3lmcHJxOElPUFV3bg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Maa (2025) Hindi 720p (10bit) [730MB]",
+        "file_id": "maa-2025-hindi-movie",
+        "filecode": "maa-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s31.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/31"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=bEpSSEpMQmpFUnNSV2xZOVE1cGsybVJ1L0I0aVY2MTNPdHhMYmRmQXluRlVGb1owUFNRa3lmcHJxOElPUFV3bg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "tehran-2025-hindi-movie",
     "title": "Tehran (2025) Hindi Movie",
     "slug": "tehran-2025-hindi-movie",
