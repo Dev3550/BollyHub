@@ -1,5 +1,75 @@
 [
   {
+    "id": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Thudakkam (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt37510017/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt37510017/img",
+    "imdb": {
+      "id": "tt1796509327",
+      "rating": "7.5",
+      "title": "Thudakkam (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Jude Anthany Joseph",
+      "cast": [
+        "Vismaya Mohanlal",
+        "Mohanlal",
+        "Jaffer Idukki"
+      ],
+      "genres": "South Hindi Dubbed, Action, Drama",
+      "summary": "Watch Thudakkam (2026) Dual Audio {Hindi-Malayalam} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 41,
+      "post_link": "https://t.me/c/5967420430/41",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+        "malayalam": "https://bollyhub-streamer.onrender.com/stream/s42.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+      "malayalam": "https://bollyhub-streamer.onrender.com/stream/s42.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=Z3ZxYzY1Ly9VNE9HcW56V1lCVktDUUVwSk5ucjh1dVlQdzVXUXV0ckpzdEU3WlArN3UvbDZ4SkFSTlpvVUZaWQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Thudakkam (2026) {Hindi-Malayalam} 720p HEVC [800MB]",
+        "file_id": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s41.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/41"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=Z3ZxYzY1Ly9VNE9HcW56V1lCVktDUUVwSk5ucjh1dVlQdzVXUXV0ckpzdEU3WlArN3UvbDZ4SkFSTlpvVUZaWQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "phule-2025-hindi-movie",
     "title": "Phule (2025) Hindi Movie",
     "slug": "phule-2025-hindi-movie",
