@@ -1,5 +1,73 @@
 [
   {
+    "id": "monkey-man-2024-hindi-fan-dub-movie",
+    "title": "Monkey Man (2024) Hindi (Fan Dub) Movie",
+    "slug": "monkey-man-2024-hindi-fan-dub-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt9214772/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt9214772/img",
+    "imdb": {
+      "id": "tt1796504697",
+      "rating": "6.8",
+      "title": "Monkey Man (2024) Hindi (Fan Dub) Movie",
+      "director": "Dev Patel",
+      "cast": [
+        "Dev Patel",
+        "Sharlto Copley",
+        "Pitobash"
+      ],
+      "genres": "Action, Crime, Thriller",
+      "summary": "An anonymous young man unleashes a campaign of vengeance against the corrupt leaders who murdered his mother and continue to systematically victimize the poor and powerless."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 26,
+      "post_link": "https://t.me/c/5967420430/26",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s26.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s26.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=cTY5VFl0MXAzMmFSQXpDWnN2c3lUU0Y0cTg4QkJvOGpOblN2MnRyeDhkMjB2bnlZd2hpNUhpYW1sUElCTUNOcQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Monkey Man (2024) Hindi (Fan Dub) 720p [950MB]",
+        "file_id": "monkey-man-2024-hindi-fan-dub-movie",
+        "filecode": "monkey-man-2024-hindi-fan-dub-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s26.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/26"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=cTY5VFl0MXAzMmFSQXpDWnN2c3lUU0Y0cTg4QkJvOGpOblN2MnRyeDhkMjB2bnlZd2hpNUhpYW1sUElCTUNOcQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "monkey-man-2024-english-movie",
     "title": "Monkey Man (2024) Mixed Audio {Hindi-English} Movie",
     "slug": "monkey-man-2024-english-movie",
