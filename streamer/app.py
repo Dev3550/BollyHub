@@ -97,7 +97,7 @@ def get_system_metrics():
         except Exception:
             ffmpeg_path = None
 
-    cgroup_used_mb, cgroup_limit_mb = None, None
+    cgroup_used_mb, cgroup_limit_mb, cgroup_anon_mb, cgroup_file_mb = None, None, None, None
     try:
         for cur_p, lim_p in (
             ("/sys/fs/cgroup/memory.current", "/sys/fs/cgroup/memory.max"),
@@ -112,6 +112,16 @@ def get_system_metrics():
                         if lim_val < 65536:
                             cgroup_limit_mb = round(lim_val, 1)
                 break
+        if os.path.exists("/sys/fs/cgroup/memory.stat"):
+            st_txt = Path("/sys/fs/cgroup/memory.stat").read_text()
+            for k in ("anon", "file"):
+                m_st = re.search(rf"^{k}\s+(\d+)", st_txt, flags=re.MULTILINE)
+                if m_st:
+                    val = round(int(m_st.group(1)) / (1024 * 1024), 1)
+                    if k == "anon":
+                        cgroup_anon_mb = val
+                    else:
+                        cgroup_file_mb = val
     except Exception:
         pass
 
@@ -120,6 +130,8 @@ def get_system_metrics():
         "mem_available_mb": mem_avail_mb,
         "cgroup_used_mb": cgroup_used_mb,
         "cgroup_limit_mb": cgroup_limit_mb,
+        "cgroup_anon_mb": cgroup_anon_mb,
+        "cgroup_file_mb": cgroup_file_mb,
         "tmp_free_gb": tmp_free_gb,
         "git_installed": bool(shutil.which("git")),
         "ffmpeg_path": ffmpeg_path,

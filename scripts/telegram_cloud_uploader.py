@@ -71,6 +71,25 @@ def free_unused_ram():
     except Exception:
         pass
 
+def drop_fd_page_cache(fd, offset=0, length=0):
+    """Tells Linux kernel to evict clean file pages from container cgroup page cache."""
+    if os.name != "posix" or not hasattr(os, "posix_fadvise"):
+        return
+    try:
+        os.posix_fadvise(fd, int(offset), int(length), os.POSIX_FADV_DONTNEED)
+    except Exception:
+        pass
+
+def drop_path_page_cache(path_obj):
+    try:
+        p = Path(path_obj)
+        if not p.exists():
+            return
+        with open(p, "rb") as _cf:
+            drop_fd_page_cache(_cf.fileno(), 0, 0)
+    except Exception:
+        pass
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 MOVIES_FILE = DATA_DIR / "movies.json"
 LINKS_FILE = DATA_DIR / "bollyflix_categorized_download_links.json"
@@ -1317,16 +1336,27 @@ def download_file(url, target_path):
 
             downloaded = 0
             last_pct = 0
+            last_drop_at = 0
             with open(target_path, "wb") as f:
                 for chunk in r.iter_content(chunk_size=1024 * 1024): # 1MB chunks
                     if chunk:
                         f.write(chunk)
                         downloaded += len(chunk)
+                        if downloaded - last_drop_at >= 16 * 1024 * 1024:
+                            f.flush()
+                            try:
+                                os.fsync(f.fileno())
+                            except Exception:
+                                pass
+                            drop_fd_page_cache(f.fileno(), last_drop_at, downloaded - last_drop_at)
+                            last_drop_at = downloaded
                         if total_size > 0:
                             pct = int((downloaded / total_size) * 100)
                             if pct >= last_pct + 20:
                                 print(f"  ⬇️ Downloaded: {pct}% ({downloaded / (1024*1024):.1f} MB / {total_size / (1024*1024):.1f} MB)")
                                 last_pct = pct
+                f.flush()
+                drop_fd_page_cache(f.fileno(), 0, 0)
 
         file_size_mb = target_path.stat().st_size / (1024 * 1024)
         print(f"  ✅ Download complete: {file_size_mb:.1f} MB")
@@ -1453,12 +1483,19 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
     async def producer():
         with open(file_path, "rb") as f:
             part_idx = 0
+            last_drop_off = 0
+            cur_off = 0
             while True:
                 chunk = f.read(part_size)
                 if not chunk:
                     break
+                cur_off += len(chunk)
+                if cur_off - last_drop_off >= 8 * 1024 * 1024:
+                    drop_fd_page_cache(f.fileno(), last_drop_off, cur_off - last_drop_off)
+                    last_drop_off = cur_off
                 await queue.put((part_idx, chunk))
                 part_idx += 1
+            drop_fd_page_cache(f.fileno(), 0, 0)
         for _ in range(max_workers):
             await queue.put(None)
 
@@ -2155,7 +2192,53 @@ async def main():
     parser.add_argument("--daily-limit", type=int, default=35, help="Max total auto uploads per day IST (Default: 35 = 5 Main + 30 Storage)")
     parser.add_argument("--main-limit", type=int, default=5, help="Max showcase uploads to Main Channel per day IST (Default: 5)")
     parser.add_argument("--storage-limit", type=int, default=30, help="Max archive uploads to Storage Channel per day IST (Default: 30)")
+    parser.add_argument("--dump-candidates", help="Internal low-RAM helper: dump top candidate pool JSON and exit")
     args = parser.parse_args()
+
+    def _build_candidates_in_proc(max_keep=120):
+        categorized_movies = load_all_categorized_movies()
+        bolly_all = categorized_movies.get("Bollywood", [])
+        south_all = categorized_movies.get("South Hindi Dubbed", [])
+        holly_all = categorized_movies.get("Hollywood", [])
+
+        total_pool = len(bolly_all) + len(south_all) + len(holly_all)
+        print(f"📚 Total Fresh Latest HD Movies in Catalog Pool: {total_pool}")
+        print(f"   • Bollywood (2024-2026): {len(bolly_all)}")
+        print(f"   • South Hindi Dubbed (2024-2026): {len(south_all)}")
+        print(f"   • Hollywood Dual Audio (2024-2026): {len(holly_all)}")
+
+        posted = load_posted()
+        skipped = load_skipped()
+        print(f"✅ Already uploaded: {len(posted)} movies | 🚫 Skipped dead links: {len(skipped)}")
+
+        bolly_candidates = [m for m in bolly_all if m["slug"] not in posted and m["slug"] not in skipped]
+        south_candidates = [m for m in south_all if m["slug"] not in posted and m["slug"] not in skipped]
+        holly_candidates = [m for m in holly_all if m["slug"] not in posted and m["slug"] not in skipped]
+
+        pool = []
+        if args.slug:
+            raw_input = args.slug.strip()
+            all_movies = bolly_all + south_all + holly_all
+            pool = smart_search_and_resolve_movie(raw_input, all_movies)
+        elif args.latest:
+            bolly_mix = interleave_latest_and_mid(bolly_candidates)
+            south_mix = interleave_latest_and_mid(south_candidates)
+            holly_mix = interleave_latest_and_mid(holly_candidates)
+            max_len = max(len(bolly_mix), len(south_mix), len(holly_mix), 1)
+            for i in range(max_len):
+                if i < len(holly_mix): pool.append(holly_mix[i])
+                if i < len(south_mix): pool.append(south_mix[i])
+                if i < len(bolly_mix): pool.append(bolly_mix[i])
+        else:
+            pool = build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_candidates)
+        if not args.slug and len(pool) > max_keep:
+            pool = pool[:max_keep]
+        return pool
+
+    if args.dump_candidates:
+        pool_out = _build_candidates_in_proc(max_keep=150)
+        Path(args.dump_candidates).write_text(json.dumps(pool_out, ensure_ascii=False), encoding="utf-8")
+        return
 
     if args.scheduled and not args.slug:
         stats = load_daily_stats()
@@ -2193,57 +2276,31 @@ async def main():
     except ValueError:
         pass
 
-    # Load 100% Latest Hindi/Dual-Audio BollyFlix Categorized Movies (Excluding website movies)
-    categorized_movies = load_all_categorized_movies()
-    bolly_all = categorized_movies.get("Bollywood", [])
-    south_all = categorized_movies.get("South Hindi Dubbed", [])
-    holly_all = categorized_movies.get("Hollywood", [])
-
-    total_pool = len(bolly_all) + len(south_all) + len(holly_all)
-    print(f"📚 Total Fresh Latest HD Movies in Catalog Pool: {total_pool}")
-    print(f"   • Bollywood (2024-2026): {len(bolly_all)}")
-    print(f"   • South Hindi Dubbed (2024-2026): {len(south_all)}")
-    print(f"   • Hollywood Dual Audio (2024-2026): {len(holly_all)}")
-
-    posted = load_posted()
-    skipped = load_skipped()
-    print(f"✅ Already uploaded: {len(posted)} movies | 🚫 Skipped dead links: {len(skipped)}")
-
-    # Filter unposted and unskipped
-    bolly_candidates = [m for m in bolly_all if m["slug"] not in posted and m["slug"] not in skipped]
-    south_candidates = [m for m in south_all if m["slug"] not in posted and m["slug"] not in skipped]
-    holly_candidates = [m for m in holly_all if m["slug"] not in posted and m["slug"] not in skipped]
-
-    # Generate Candidate Sequence (Prioritizing newest releases)
+    # Load candidate pool via 2s isolated helper subprocess so 24MB catalog JSON heap dies completely before download/upload!
     candidate_pool = []
-    if args.slug:
-        raw_input = args.slug.strip()
-        all_movies = bolly_all + south_all + holly_all
-        candidate_pool = smart_search_and_resolve_movie(raw_input, all_movies)
-    elif args.latest:
-        bolly_mix = interleave_latest_and_mid(bolly_candidates)
-        south_mix = interleave_latest_and_mid(south_candidates)
-        holly_mix = interleave_latest_and_mid(holly_candidates)
-        max_len = max(len(bolly_mix), len(south_mix), len(holly_mix), 1)
-        for i in range(max_len):
-            if i < len(holly_mix): candidate_pool.append(holly_mix[i])
-            if i < len(south_mix): candidate_pool.append(south_mix[i])
-            if i < len(bolly_mix): candidate_pool.append(bolly_mix[i])
-    else: # Default: Balanced rotation + latest & mid-catalog mix across all 3 categories!
-        candidate_pool = build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_candidates)
+    if not args.slug and not args.all:
+        cand_tmp = Path(f"/tmp/bh_cands_{os.getpid()}.json") if os.path.exists("/tmp") else (DATA_DIR / f".tmp_cands_{os.getpid()}.json")
+        try:
+            helper_cmd = [sys.executable, "-u", __file__, "--dump-candidates", str(cand_tmp)]
+            if args.latest:
+                helper_cmd.append("--latest")
+            h_res = subprocess.run(helper_cmd, timeout=90)
+            if h_res.returncode == 0 and cand_tmp.exists():
+                candidate_pool = json.loads(cand_tmp.read_text(encoding="utf-8"))
+        except Exception as he:
+            print(f"  ⚠️ Candidate helper notice: {he}")
+        finally:
+            if cand_tmp.exists():
+                try: cand_tmp.unlink()
+                except Exception: pass
+
+    if not candidate_pool:
+        candidate_pool = _build_candidates_in_proc(max_keep=max(args.limit * 80, 150))
 
     if not candidate_pool:
         print("🎉 No pending candidates left to process!")
         return
 
-    max_attempts = max(args.limit * 80, 150)
-    if not args.slug and len(candidate_pool) > max_attempts:
-        candidate_pool = candidate_pool[:max_attempts]
-
-    # Drop large intermediate catalog lists & trim Linux heap before Telethon / downloads
-    del categorized_movies, bolly_all, south_all, holly_all, bolly_candidates, south_candidates, holly_candidates
-    if "all_movies" in locals():
-        del all_movies
     free_unused_ram()
 
     print("===============================================================")
@@ -2592,6 +2649,8 @@ async def main():
                         ]
                     free_unused_ram()
                     res_hin = subprocess.run(cmd_hin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    drop_path_page_cache(temp_video)
+                    drop_path_page_cache(web_hindi_video)
                     if res_hin.returncode == 0 and web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
                         upload_video_path = web_hindi_video
                         print(f"  ✅ {primary_lang_key.title()} MP4 Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
@@ -2642,6 +2701,8 @@ async def main():
                             ]
                             free_unused_ram()
                             res_ex = subprocess.run(cmd_ex, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                            drop_path_page_cache(temp_video)
+                            drop_path_page_cache(extra_file)
                             if res_ex.returncode == 0 and extra_file.exists() and extra_file.stat().st_size > 1024*1024:
                                 print(f"  ✅ {extra_lang.title()}-Only MP4 complete! Size: {extra_file.stat().st_size / (1024*1024):.1f} MB")
                                 ex_caption = (
