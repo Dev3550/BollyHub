@@ -1,5 +1,75 @@
 [
   {
+    "id": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
+    "title": "The Wedding Banquet (2025) Dual Audio {Hindi-English} Movie",
+    "slug": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt32214413/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt32214413/img",
+    "imdb": {
+      "id": "tt1796477612",
+      "rating": "6.3",
+      "title": "The Wedding Banquet (2025) Dual Audio {Hindi-English} Movie",
+      "director": "Andrew Ahn",
+      "cast": [
+        "Bowen Yang",
+        "Lily Gladstone",
+        "Kelly Marie Tran"
+      ],
+      "genres": "Comedy, Drama, Romance",
+      "summary": "A gay man makes a deal with his lesbian friend: a green-card marriage for him, in exchange for in vitro fertilization treatments for her. Plans evolve as Min's grandmother surprises them with a Korean wedding banquet."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 134,
+      "post_link": "https://t.me/c/4487173033/134",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s2.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s2.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ZlRqdFZJWXg0SmdVamZGalhKSmcycU1pWVNWSkZ5cTgvZnphUmZuZVpBQU0zcEFmUnd0cENwSDRqQ1ZvdExzbg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "The Wedding Banquet (2025) {Hindi-English} 720p HEVC [650MB]",
+        "file_id": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
+        "filecode": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/134.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/134.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/134"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ZlRqdFZJWXg0SmdVamZGalhKSmcycU1pWVNWSkZ5cTgvZnphUmZuZVpBQU0zcEFmUnd0cENwSDRqQ1ZvdExzbg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "detective-sherdil-2025-hindi-movie",
     "title": "Detective Sherdil (2025) Hindi Movie",
     "slug": "detective-sherdil-2025-hindi-movie",
