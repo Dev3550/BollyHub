@@ -611,7 +611,7 @@ async def on_startup(app):
     app["tg_task"] = asyncio.create_task(init_telegram_client())
     if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
         app["worker_task"] = asyncio.create_task(direct_cloud_worker_loop())
-        worker_log("Render Direct Cloud Worker scheduled (starts in 35s after boot).")
+        worker_log("Render Direct Cloud Worker scheduled (BollyHub-only mode, starts in 25s after boot).")
     else:
         worker_log(f"Direct Cloud Worker inactive (enabled={DIRECT_UPLOAD_ENABLED}, pat={bool(GITHUB_PAT)}).")
 

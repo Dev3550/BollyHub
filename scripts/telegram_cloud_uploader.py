@@ -1109,7 +1109,10 @@ def resolve_fast_dl_one(url, session=None):
 
     return None
 
+LAST_RESOLVE_BLOCKED = False
+
 def _cf_safe_get(session, url, referer=None, allow_redirects=False, timeout=20):
+    global LAST_RESOLVE_BLOCKED
     headers = {**BROWSER_HEADERS}
     if referer:
         headers["Referer"] = referer
@@ -1126,8 +1129,11 @@ def _cf_safe_get(session, url, referer=None, allow_redirects=False, timeout=20):
             )
             if cf_res.status_code < 400 or cf_res.status_code != res.status_code:
                 return cf_res
+            res = cf_res
         except Exception:
             pass
+        if res.status_code in (403, 429, 503) or (res.status_code == 200 and ("Just a moment" in res.text or "cf-browser-verification" in res.text)):
+            LAST_RESOLVE_BLOCKED = True
     return res
 
 def resolve_single_chain(start_url, session):
@@ -2105,6 +2111,9 @@ async def main():
                 print(f"  🌐 Found source website poster from BollySpice: {spice_cover[:70]}...")
                 movie["poster_url"] = spice_cover
 
+        global LAST_RESOLVE_BLOCKED
+        LAST_RESOLVE_BLOCKED = False
+
         # 1. Resolve Google CDN direct URL
         direct_url = resolve_direct_link(fastdl_url)
         if not direct_url and movie.get("fastdlPagesUrl") and movie["fastdlPagesUrl"] != fastdl_url:
@@ -2118,8 +2127,11 @@ async def main():
                     break
 
         if not direct_url:
-            print(f"  ❌ CDN direct link could not be resolved. Marking as broken & auto-trying next movie...")
-            save_skipped(slug)
+            if LAST_RESOLVE_BLOCKED:
+                print(f"  ⚠️ Host blocked resolver (HTTP 403/Cloudflare). Not marking skipped permanently; trying next movie...")
+            else:
+                print(f"  ❌ CDN direct link could not be resolved. Marking as broken & auto-trying next movie...")
+                save_skipped(slug)
             continue
 
         temp_video = work_dir / f"{slug}.mp4"
