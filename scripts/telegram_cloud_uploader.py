@@ -2064,12 +2064,16 @@ async def main():
     successful_uploads = 0
     max_attempts = max(target_limit * 80, 150)
     attempt_count = 0
+    blocked_streak = 0
 
     for movie in candidate_pool:
         if successful_uploads >= target_limit:
             break
         if attempt_count >= max_attempts:
             print(f"⚠️ Reached max attempt limit ({max_attempts}). Stopping.")
+            break
+        if blocked_streak >= 10 and successful_uploads == 0:
+            print("⚠️ Stopped early: 10 consecutive movies returned HTTP 403/Cloudflare on this server IP.")
             break
 
         attempt_count += 1
@@ -2128,11 +2132,14 @@ async def main():
 
         if not direct_url:
             if LAST_RESOLVE_BLOCKED:
+                blocked_streak += 1
                 print(f"  ⚠️ Host blocked resolver (HTTP 403/Cloudflare). Not marking skipped permanently; trying next movie...")
             else:
+                blocked_streak = 0
                 print(f"  ❌ CDN direct link could not be resolved. Marking as broken & auto-trying next movie...")
                 save_skipped(slug)
             continue
+        blocked_streak = 0
 
         temp_video = work_dir / f"{slug}.mp4"
         temp_thumb = work_dir / f"{slug}_thumb.jpg"
