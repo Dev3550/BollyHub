@@ -33,6 +33,7 @@ TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
 
 DIRECT_UPLOAD_ENABLED = os.environ.get("DIRECT_UPLOAD_ENABLED", "true").lower() in ("1", "true", "yes")
+EXOTIC_DIRECT_ENABLED = os.environ.get("EXOTIC_DIRECT_ENABLED", "false").lower() in ("1", "true", "yes")
 DIRECT_WORK_ROOT = Path(os.environ.get("DIRECT_WORK_ROOT", "/tmp/render_upload_work"))
 WORKER_LOGS = deque(maxlen=60)
 WORKER_LOCK = asyncio.Lock()
@@ -532,6 +533,7 @@ async def run_one_direct_cycle():
             bh_dir = DIRECT_WORK_ROOT / "BollyHub"
             ex_dir = DIRECT_WORK_ROOT / "Exotic-Clean"
 
+            run_exotic = pref == "exotic" or (pref == "auto" and EXOTIC_DIRECT_ENABLED)
             run_bolly = pref in ("auto", "bolly")
             if run_bolly:
                 await ensure_repo_synced(GITHUB_REPO, bh_dir)
@@ -555,9 +557,11 @@ async def run_one_direct_cycle():
                     )
                 elif rem_quota > 0:
                     worker_log(f"Skipping heavy BollyHub movie because /tmp free space is {tmp_free} GB (< 2.2 GB).")
+                else:
+                    worker_log("Today IST 15/15 BollyHub daily quota complete! Waiting cleanly for next day/manual trigger.")
 
-            # Run 2-episode ExoticHub storage mini-batch (lightweight, fast checkpoint!)
-            if pref in ("auto", "exotic"):
+            # ExoticHub storage only runs on Render if explicitly enabled (EXOTIC_DIRECT_ENABLED=true or /trigger-direct-exotic)
+            if run_exotic:
                 await ensure_repo_synced(EXOTIC_REPO, ex_dir)
                 WORKER_STATE["current_job"] = "exotichub_storage"
                 worker_log("Starting ExoticHub 2-episode mini-batch on Render...")
@@ -582,19 +586,24 @@ async def run_one_direct_cycle():
             WORKER_STATE["active"] = False
 
 async def direct_cloud_worker_loop():
-    await asyncio.sleep(35)
+    await asyncio.sleep(25)
     while True:
+        sleep_sec = 15
         try:
             if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
                 await run_one_direct_cycle()
+                bh_dir = DIRECT_WORK_ROOT / "BollyHub"
+                if bollyhub_quota_remaining(bh_dir, 15) == 0 and not EXOTIC_DIRECT_ENABLED:
+                    sleep_sec = 600
         except asyncio.CancelledError:
             break
         except Exception as e:
             WORKER_STATE["last_error"] = str(e)[:240]
             worker_log(f"Direct worker loop notice: {WORKER_STATE['last_error']}")
+            sleep_sec = 30
         WORKER_WAKE.clear()
         try:
-            await asyncio.wait_for(WORKER_WAKE.wait(), timeout=25)
+            await asyncio.wait_for(WORKER_WAKE.wait(), timeout=sleep_sec)
         except asyncio.TimeoutError:
             pass
 

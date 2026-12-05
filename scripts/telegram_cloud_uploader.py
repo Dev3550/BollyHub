@@ -1909,7 +1909,7 @@ def build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_cand
     queues = [mixed_map[c] for c in ordered_cats if mixed_map[c]]
     pool = []
     q_idx = 0
-    while any(queues) and len(pool) < 80:
+    while any(queues) and len(pool) < 400:
         q = queues[q_idx % len(queues)]
         if q:
             pool.append(q.pop(0))
@@ -2034,7 +2034,7 @@ async def main():
         target_limit = len(candidate_pool)
 
     successful_uploads = 0
-    max_attempts = max(target_limit * 8, 25)
+    max_attempts = max(target_limit * 80, 150)
     attempt_count = 0
 
     for movie in candidate_pool:
