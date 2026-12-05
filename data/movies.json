@@ -1,5 +1,75 @@
 [
   {
+    "id": "irumudi-2026-dual-audio-hindi-telugu-movie",
+    "title": "Irumudi (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "irumudi-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt39108319/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt39108319/img",
+    "imdb": {
+      "id": "tt1796512658",
+      "rating": "7.5",
+      "title": "Irumudi (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Shiva Nirvana",
+      "cast": [
+        "Karthik Adusumilli",
+        "Ramana Bhargav",
+        "Ajay Ghosh"
+      ],
+      "genres": "Action, Drama, Family",
+      "summary": "Follows an alcohol-addicted father with a violent past who lives peacefully with his daughter beside a waterfall and decides to take Ayyappa Deeksha at her request."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 44,
+      "post_link": "https://t.me/c/5967420430/44",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s45.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s45.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=bEl5VTkzK2NJR2d0bkUwQXpyN0NvTlRFM2RGMDFKM0xyTlFodlprOEZ3Y2VTaUdGaFM1b1FPU3A0RjJEWmtxNA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Irumudi (2026) {Hindi-Telugu} 720p HEVC [830MB]",
+        "file_id": "irumudi-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "irumudi-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s44.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/44"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=bEl5VTkzK2NJR2d0bkUwQXpyN0NvTlRFM2RGMDFKM0xyTlFodlprOEZ3Y2VTaUdGaFM1b1FPU3A0RjJEWmtxNA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
     "title": "Thudakkam (2026) Dual Audio {Hindi-Malayalam} Movie",
     "slug": "thudakkam-2026-dual-audio-hindi-malayalam-movie",
