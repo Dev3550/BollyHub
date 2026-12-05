@@ -11,12 +11,15 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from aiohttp import web
 from telethon import TelegramClient
+from telethon.errors import FloodWaitError
+from telethon.sessions import StringSession
 
 API_ID = int(os.environ.get("TELEGRAM_API_ID", "37457570"))
 API_HASH = os.environ.get("TELEGRAM_API_HASH", "fcd9e2be074ba2e591fbf663f4cec898")
 BOT_TOKEN = os.environ.get("BOLLYHUB_TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "9096712179:AAF2t72UJJQUnW5P12MxDphEHFfWFJd1SV4"
 CHAT_ID = int(os.environ.get("BOLLYHUB_TELEGRAM_CHAT_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "-1004487173033")
 TRAILER_CHAT_ID = int(os.environ.get("BOLLYHUB_TRAILER_CHAT_ID") or "-1005650458513")
+STORAGE_CHAT_ID = int(os.environ.get("BOLLYHUB_STORAGE_CHAT_ID") or "-1005967420430")
 PORT = int(os.environ.get("PORT", "10000"))
 
 # GitHub Workflow Auto-Dispatcher (triggers GitHub Actions every 30 min when GITHUB_PAT is set)
@@ -31,6 +34,9 @@ DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatche
 EXOTIC_DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
+TG_INIT_LOCK = asyncio.Lock()
+TG_INIT_TASK = None
+TG_SESSION_CACHE_PATH = Path("/tmp/bollyhub_tg_string_session.txt")
 
 DIRECT_UPLOAD_ENABLED = os.environ.get("DIRECT_UPLOAD_ENABLED", "true").lower() in ("1", "true", "yes")
 BOLLY_DIRECT_ENABLED = os.environ.get("BOLLY_DIRECT_ENABLED", "true").lower() in ("1", "true", "yes")
@@ -98,9 +104,31 @@ def get_system_metrics():
         "ffmpeg_path": ffmpeg_path,
     }
 
-# Initialize Telethon Client
-client = TelegramClient("bollyhub_streamer_session", API_ID, API_HASH)
-client.flood_sleep_threshold = 120
+# Initialize Telethon Client with persistent StringSession (prevents repeat ImportBotAuthorizationRequest FloodWait)
+def _load_cached_tg_session_str() -> str:
+    env_s = (os.environ.get("BOLLY_TG_SESSION") or os.environ.get("TG_SHARED_STRING_SESSION") or "").strip()
+    if env_s:
+        return env_s
+    for p in (TG_SESSION_CACHE_PATH, Path("/tmp/bollyhub_cloud_string_session.txt")):
+        try:
+            if p.exists():
+                val = p.read_text(encoding="utf-8").strip()
+                if val:
+                    return val
+        except Exception:
+            pass
+    return ""
+
+def _save_cached_tg_session_str(sess_str: str):
+    if not sess_str:
+        return
+    try:
+        TG_SESSION_CACHE_PATH.write_text(sess_str, encoding="utf-8")
+    except Exception:
+        pass
+
+client = TelegramClient(StringSession(_load_cached_tg_session_str()), API_ID, API_HASH)
+client.flood_sleep_threshold = 60
 
 async def get_last_github_run_age_sec():
     """Returns seconds since latest GitHub uploader run started (prevents duplicates across Render restarts)."""
@@ -215,6 +243,7 @@ async def health_check(request):
         "status": "online",
         "service": "BollyHub Telegram Cloud MTProto Streamer",
         "chat_id": CHAT_ID,
+        "storage_chat_id": STORAGE_CHAT_ID,
         "trailer_chat_id": TRAILER_CHAT_ID,
         "streaming_active": TG_STATE["connected"],
         "telegram_state": TG_STATE,
@@ -319,26 +348,29 @@ async def trigger_repair_audio_handler(request):
 # In-Memory Cache for Telegram Message Metadata (Avoids repeated slow Telegram RPC lookups)
 MSG_CACHE = {}
 
-async def get_cached_message(msg_id: int, is_trailer: bool = False):
-    cache_key = f"{'t:' if is_trailer else 'm:'}{msg_id}"
+async def get_cached_message(msg_id: int, channel_mode: str = "main"):
+    cache_key = f"{channel_mode}:{msg_id}"
     if cache_key in MSG_CACHE:
         return MSG_CACHE[cache_key]
 
-    target_chat = TRAILER_CHAT_ID if is_trailer else CHAT_ID
-    msg = None
-    try:
-        msg = await client.get_messages(target_chat, ids=msg_id)
-    except Exception as e:
-        print(f"Notice fetching msg {msg_id} from {target_chat}: {e}")
+    if channel_mode == "storage":
+        order = [STORAGE_CHAT_ID, CHAT_ID, TRAILER_CHAT_ID]
+    elif channel_mode == "trailer":
+        order = [TRAILER_CHAT_ID, STORAGE_CHAT_ID, CHAT_ID]
+    else:
+        order = [CHAT_ID, STORAGE_CHAT_ID, TRAILER_CHAT_ID]
 
-    # Fallback to the other channel if not found in primary
-    if (not msg or not msg.media) and not is_trailer and TRAILER_CHAT_ID:
+    msg = None
+    for target_chat in order:
+        if not target_chat:
+            continue
         try:
-            msg = await client.get_messages(TRAILER_CHAT_ID, ids=msg_id)
-            if msg and msg.media:
-                target_chat = TRAILER_CHAT_ID
-        except Exception:
-            pass
+            cand = await client.get_messages(target_chat, ids=msg_id)
+            if cand and cand.media:
+                msg = cand
+                break
+        except Exception as e:
+            print(f"Notice fetching msg {msg_id} from {target_chat}: {e}")
 
     if msg and msg.media:
         MSG_CACHE[cache_key] = msg
@@ -346,12 +378,16 @@ async def get_cached_message(msg_id: int, is_trailer: bool = False):
 
 async def stream_video(request):
     raw_id = request.match_info.get("msg_id", "").replace(".mp4", "").replace(".mkv", "")
-    is_trailer = False
+    channel_mode = "main"
     if raw_id.startswith("trailer_") or raw_id.startswith("t"):
-        is_trailer = True
+        channel_mode = "trailer"
         raw_id = re.sub(r'^(trailer_|t)', '', raw_id)
-    if request.query.get("chat") == "trailer":
-        is_trailer = True
+    elif raw_id.startswith("storage_") or raw_id.startswith("s"):
+        channel_mode = "storage"
+        raw_id = re.sub(r'^(storage_|s)', '', raw_id)
+    q_chat = request.query.get("chat")
+    if q_chat in ("trailer", "storage", "main"):
+        channel_mode = q_chat
 
     try:
         msg_id = int(raw_id)
@@ -360,8 +396,11 @@ async def stream_video(request):
 
     try:
         if not TG_READY_EVENT.is_set():
+            global TG_INIT_TASK
+            if TG_INIT_TASK is None or TG_INIT_TASK.done():
+                TG_INIT_TASK = asyncio.create_task(init_telegram_client())
             await asyncio.wait_for(TG_READY_EVENT.wait(), timeout=30)
-        msg = await get_cached_message(msg_id, is_trailer=is_trailer)
+        msg = await get_cached_message(msg_id, channel_mode=channel_mode)
         if not msg or not msg.media:
             return web.Response(text="Movie video media not found in Telegram channel", status=404)
 
@@ -419,26 +458,41 @@ async def stream_video(request):
         return web.Response(text=f"Streaming error: {e}", status=500)
 
 async def init_telegram_client():
-    while not TG_READY_EVENT.is_set():
-        try:
-            await client.start(bot_token=BOT_TOKEN)
-            TG_STATE["connected"] = True
-            TG_STATE["last_error"] = None
-            TG_READY_EVENT.set()
-            print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
-            return
-        except asyncio.CancelledError:
-            break
-        except Exception as e:
-            TG_STATE["last_error"] = str(e)[:200]
-            print(f"⚠️ Telegram connect retrying in 15s: {e}")
-            await asyncio.sleep(15)
+    async with TG_INIT_LOCK:
+        while not TG_READY_EVENT.is_set():
+            try:
+                await client.connect()
+                if not await client.is_user_authorized():
+                    await client.start(bot_token=BOT_TOKEN)
+                try:
+                    _save_cached_tg_session_str(StringSession.save(client.session))
+                except Exception:
+                    pass
+                TG_STATE["connected"] = True
+                TG_STATE["last_error"] = None
+                TG_READY_EVENT.set()
+                print("✅ Telegram Telethon Client Authenticated and Ready for Streaming!")
+                return
+            except asyncio.CancelledError:
+                break
+            except FloodWaitError as fw:
+                wait_s = min(int(getattr(fw, "seconds", 60)) + 15, 2400)
+                TG_STATE["last_error"] = f"FloodWait {wait_s}s"
+                print(f"⏳ Telegram connect FloodWait: sleeping {wait_s}s before retrying...")
+                await asyncio.sleep(wait_s)
+            except Exception as e:
+                TG_STATE["last_error"] = str(e)[:200]
+                print(f"⚠️ Telegram connect retrying in 30s: {e}")
+                await asyncio.sleep(30)
 
 async def run_subproc_live(cmd: list, cwd: Path, label: str, timeout_sec: int = 2400) -> int:
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     env["GIT_TERMINAL_PROMPT"] = "0"
+    cached_s = _load_cached_tg_session_str()
+    if cached_s and not env.get("TG_SHARED_STRING_SESSION"):
+        env["TG_SHARED_STRING_SESSION"] = cached_s
     proc = await asyncio.create_subprocess_exec(
         *cmd,
         cwd=str(cwd),
@@ -499,24 +553,27 @@ async def git_commit_and_push(dest: Path, files: list, msg: str, label: str):
         await asyncio.sleep(3)
     worker_log(f"[{label}] Warning: git push retries failed.")
 
-def bollyhub_quota_remaining(bh_dir: Path, daily_limit: int = 15) -> int:
+def bollyhub_quota_remaining(bh_dir: Path, main_limit: int = 5, storage_limit: int = 30) -> int:
     today_ist = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
     stats_file = bh_dir / "data" / "daily_upload_stats.json"
     if not stats_file.exists():
-        return daily_limit
+        return main_limit + storage_limit
     try:
         data = json.loads(stats_file.read_text(encoding="utf-8"))
         if data.get("date") == today_ist:
-            return max(0, daily_limit - int(data.get("auto_count", 0)))
+            main_done = int(data.get("main_count", min(main_limit, int(data.get("auto_count", 0)))))
+            storage_done = int(data.get("storage_count", max(0, int(data.get("auto_count", 0)) - main_done)))
+            return max(0, main_limit - main_done) + max(0, storage_limit - storage_done)
     except Exception:
         pass
-    return daily_limit
+    return main_limit + storage_limit
 
 async def run_one_direct_cycle():
     async with WORKER_LOCK:
         WORKER_STATE["active"] = True
         WORKER_STATE["last_error"] = None
         WORKER_STATE["last_cycle_at"] = datetime.now(timezone.utc).isoformat()
+        flood_cooldown_sec = 0
         try:
             metrics = get_system_metrics()
             if not metrics["git_installed"]:
@@ -540,28 +597,32 @@ async def run_one_direct_cycle():
             run_bolly = pref == "bolly" or (pref == "auto" and BOLLY_DIRECT_ENABLED)
             if run_bolly:
                 await ensure_repo_synced(GITHUB_REPO, bh_dir)
-                rem_quota = bollyhub_quota_remaining(bh_dir, 15)
+                rem_quota = bollyhub_quota_remaining(bh_dir, 5, 30)
                 tmp_free = get_system_metrics().get("tmp_free_gb") or 0
                 if rem_quota > 0 and tmp_free >= 2.2:
                     WORKER_STATE["current_job"] = "bollyhub_movie"
-                    worker_log(f"Starting BollyHub 1-movie upload on Render (Remaining today: {rem_quota}/15 | Free tmp: {tmp_free} GB)...")
+                    worker_log(f"Starting BollyHub 1-movie upload on Render (Remaining today: {rem_quota}/35 [5 Main + 30 Storage] | Free tmp: {tmp_free} GB)...")
                     await run_subproc_live(
-                        [sys.executable, "-u", "scripts/telegram_cloud_uploader.py", "--auto", "--limit", "1", "--scheduled"],
+                        [sys.executable, "-u", "scripts/telegram_cloud_uploader.py", "--auto", "--limit", "1", "--scheduled", "--main-limit", "5", "--storage-limit", "30", "--daily-limit", "35"],
                         bh_dir,
                         "BollyHub",
                         timeout_sec=2700,
                     )
                     WORKER_STATE["bollyhub_runs"] += 1
+                    recent_tail = "\n".join(list(WORKER_LOGS)[-12:])
+                    m_fw = re.search(r"FloodWait[^\d]*(\d+)s", recent_tail)
+                    if m_fw and not EXOTIC_DIRECT_ENABLED:
+                        flood_cooldown_sec = max(flood_cooldown_sec, min(int(m_fw.group(1)) + 15, 1800))
                     await git_commit_and_push(
                         bh_dir,
                         ["data/movies.json", "data/telegram_cloud_uploaded.json", "data/telegram_cloud_skipped.json", "data/daily_upload_stats.json"],
-                        "feat(website): Auto-sync uploaded movie from Render worker",
+                        "feat(website): Auto-sync uploaded movie from Render worker [skip render]",
                         "BollyHub",
                     )
                 elif rem_quota > 0:
                     worker_log(f"Skipping heavy BollyHub movie because /tmp free space is {tmp_free} GB (< 2.2 GB).")
                 else:
-                    worker_log("Today IST 15/15 BollyHub daily quota complete! Waiting cleanly for next day/manual trigger.")
+                    worker_log("Today IST 5 Main + 30 Storage (35/35) BollyHub daily quota complete!")
 
             # ExoticHub storage only runs on Render if explicitly enabled (EXOTIC_DIRECT_ENABLED=true or /trigger-direct-exotic)
             if run_exotic:
@@ -578,7 +639,7 @@ async def run_one_direct_cycle():
                 await git_commit_and_push(
                     ex_dir,
                     ["data/telegram_storage_map.json", "data/telegram_storage_skipped.json"],
-                    "chore(storage): archive web series episodes via Render worker",
+                    "chore(storage): archive web series episodes via Render worker [skip render]",
                     "ExoticHub",
                 )
         except Exception as e:
@@ -587,6 +648,7 @@ async def run_one_direct_cycle():
         finally:
             WORKER_STATE["current_job"] = "idle"
             WORKER_STATE["active"] = False
+        return flood_cooldown_sec
 
 async def direct_cloud_worker_loop():
     await asyncio.sleep(25)
@@ -594,10 +656,14 @@ async def direct_cloud_worker_loop():
         sleep_sec = 15
         try:
             if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
-                await run_one_direct_cycle()
-                bh_dir = DIRECT_WORK_ROOT / "BollyHub"
-                if (not BOLLY_DIRECT_ENABLED or bollyhub_quota_remaining(bh_dir, 15) == 0) and not EXOTIC_DIRECT_ENABLED:
-                    sleep_sec = 600
+                fw_sleep = await run_one_direct_cycle()
+                if fw_sleep:
+                    sleep_sec = fw_sleep
+                    worker_log(f"Respecting Telegram FloodWait cooldown: sleeping {sleep_sec}s before next upload cycle...")
+                else:
+                    bh_dir = DIRECT_WORK_ROOT / "BollyHub"
+                    if (not BOLLY_DIRECT_ENABLED or bollyhub_quota_remaining(bh_dir, 5, 30) == 0) and not EXOTIC_DIRECT_ENABLED:
+                        sleep_sec = 600
         except asyncio.CancelledError:
             break
         except Exception as e:
@@ -611,7 +677,14 @@ async def direct_cloud_worker_loop():
             pass
 
 async def on_startup(app):
-    app["tg_task"] = asyncio.create_task(init_telegram_client())
+    global TG_INIT_TASK
+    # Pure BollyHub worker instances (bollyhub-2) shouldn't make redundant eager bot logins on every boot;
+    # streaming server instances (BOLLY_DIRECT_ENABLED=false) connect immediately, while workers connect lazily only if /stream is called.
+    if not BOLLY_DIRECT_ENABLED or os.environ.get("FORCE_STREAM_CLIENT", "").lower() in ("1", "true", "yes"):
+        TG_INIT_TASK = asyncio.create_task(init_telegram_client())
+        app["tg_task"] = TG_INIT_TASK
+    else:
+        worker_log("Stream Telethon client deferred (worker-only mode -> avoids duplicate bot login FloodWait).")
     if DIRECT_UPLOAD_ENABLED and GITHUB_PAT and (BOLLY_DIRECT_ENABLED or EXOTIC_DIRECT_ENABLED):
         app["worker_task"] = asyncio.create_task(direct_cloud_worker_loop())
         worker_log(f"Render Direct Cloud Worker scheduled (Bolly={BOLLY_DIRECT_ENABLED}, Exotic={EXOTIC_DIRECT_ENABLED}, starts in 25s).")

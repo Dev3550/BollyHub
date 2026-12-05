@@ -13,6 +13,7 @@ import sys
 import json
 import time
 import re
+import gc
 import random
 import argparse
 import asyncio
@@ -28,6 +29,7 @@ from datetime import datetime, timezone, timedelta
 try:
     from telethon import TelegramClient, events
     from telethon.errors import FloodWaitError
+    from telethon.sessions import StringSession
     from telethon.tl.types import DocumentAttributeVideo, InputFileBig
     from telethon.tl.functions.upload import SaveBigFilePartRequest
 except ImportError:
@@ -52,6 +54,8 @@ API_HASH = os.environ.get("TELEGRAM_API_HASH") or "fcd9e2be074ba2e591fbf663f4cec
 BOT_TOKEN = os.environ.get("BOLLYHUB_TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "9096712179:AAF2t72UJJQUnW5P12MxDphEHFfWFJd1SV4"
 CHAT_ID = os.environ.get("BOLLYHUB_TELEGRAM_CHAT_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "-1004487173033"
 CHANNEL_LINK = os.environ.get("BOLLYHUB_TELEGRAM_CHANNEL") or "https://t.me/+mu3upENk3GFmZTFl"
+STORAGE_CHAT_ID = os.environ.get("BOLLYHUB_STORAGE_CHAT_ID") or "-1005967420430"
+STORAGE_CHANNEL_LINK = os.environ.get("BOLLYHUB_STORAGE_CHANNEL") or "https://t.me/+SQa3oZMjtbBmY2Vl"
 TRAILER_CHAT_ID = os.environ.get("BOLLYHUB_TRAILER_CHAT_ID") or "-1005650458513"
 TRAILER_CHANNEL_LINK = os.environ.get("BOLLYHUB_TRAILER_CHANNEL") or "https://t.me/c/5650458513"
 
@@ -77,15 +81,23 @@ def load_daily_stats():
                     data["auto_count"] = int(data.get("count", 0))
                 if "manual_count" not in data:
                     data["manual_count"] = 0
+                if "main_count" not in data:
+                    data["main_count"] = int(data["auto_count"])
+                if "storage_count" not in data:
+                    data["storage_count"] = 0
                 return data
         except Exception:
             pass
-    return {"date": today, "count": 0, "auto_count": 0, "manual_count": 0}
+    return {"date": today, "count": 0, "auto_count": 0, "manual_count": 0, "main_count": 0, "storage_count": 0}
 
-def increment_daily_stats(is_scheduled: bool = False):
+def increment_daily_stats(is_scheduled: bool = False, channel_role: str = "main"):
     stats = load_daily_stats()
     if is_scheduled:
-        stats["auto_count"] = int(stats.get("auto_count", 0)) + 1
+        if channel_role == "storage":
+            stats["storage_count"] = int(stats.get("storage_count", 0)) + 1
+        else:
+            stats["main_count"] = int(stats.get("main_count", 0)) + 1
+        stats["auto_count"] = int(stats.get("main_count", 0)) + int(stats.get("storage_count", 0))
     else:
         stats["manual_count"] = int(stats.get("manual_count", 0)) + 1
     stats["count"] = int(stats.get("auto_count", 0)) + int(stats.get("manual_count", 0))
@@ -133,7 +145,7 @@ def save_skipped(slug):
     with open(SKIPPED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(skipped), f, indent=2)
 
-def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, audio_streams=None):
+def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, audio_streams=None, channel_link_override=None, stream_prefix=""):
     """
     Automatically syncs newly posted Telegram movie/series to BollyHub website catalog (data/movies.json).
     Ensures that as soon as a movie is uploaded to Telegram, it instantly appears on the website homepage
@@ -152,11 +164,13 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
     if not slug:
         return
 
+    active_channel_link = channel_link_override or CHANNEL_LINK
+
     # Build direct Telegram post URL
     clean_chat = str(target_chat).replace("-100", "")
     tg_post_link = f"https://t.me/c/{clean_chat}/{msg_id}"
-    if CHANNEL_LINK and not CHANNEL_LINK.endswith("+") and "+" not in CHANNEL_LINK:
-        channel_user = CHANNEL_LINK.rstrip("/").split("/")[-1]
+    if active_channel_link and not active_channel_link.endswith("+") and "+" not in active_channel_link:
+        channel_user = active_channel_link.rstrip("/").split("/")[-1]
         tg_post_link = f"https://t.me/{channel_user}/{msg_id}"
 
     title = movie.get("title", "Movie")
@@ -173,7 +187,7 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
 
     fastdl = movie.get("fastdlUrl") or movie.get("fastdlPagesUrl")
 
-    tg_stream_url = f"https://bollyhub-streamer.onrender.com/stream/{msg_id}.mp4"
+    tg_stream_url = f"https://bollyhub-streamer.onrender.com/stream/{stream_prefix}{msg_id}.mp4"
 
     # Format movie entry for website
     movie_entry = {
@@ -198,7 +212,7 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
             "message_id": msg_id,
             "post_link": tg_post_link,
             "stream_url": tg_stream_url,
-            "channel_link": CHANNEL_LINK,
+            "channel_link": active_channel_link,
             "audio_streams": audio_streams or {}
         },
         "canplay": 1,
@@ -1635,13 +1649,22 @@ def search_dailymotion_trailer(title, year, is_hindi=False):
                         candidates.append(it)
                 if candidates:
                     if is_hindi:
-                        candidates.sort(key=lambda x: "hindi" in x.get("title", "").lower(), reverse=True)
-                    best = candidates[0]
-                    print(f"  🎬 Found Dailymotion trailer: {best['title']} ({best['url']})")
-                    return best["url"]
-        except Exception as e:
+                        candidates.sort(
+                            key=lambda x: (
+                                "hindi" in x.get("title", "").lower(),
+                                "trailer" in x.get("title", "").lower(),
+                            ),
+                            reverse=True,
+                        )
+                    else:
+                        candidates.sort(key=lambda x: "trailer" in x.get("title", "").lower(), reverse=True)
+                    top_urls = [c["url"] for c in candidates[:3] if c.get("url")]
+                    if top_urls:
+                        print(f"  🎬 Found {len(top_urls)} Dailymotion trailer(s): {candidates[0]['title']} ({top_urls[0]})")
+                        return top_urls
+        except Exception:
             pass
-    return None
+    return []
 
 def search_ddg_video_trailer(title, year, is_hindi=False):
     """Searches DuckDuckGo Video (multi-platform: YouTube, Dailymotion, Vimeo) for official trailer."""
@@ -1649,11 +1672,15 @@ def search_ddg_video_trailer(title, year, is_hindi=False):
     clean = re.split(r'\s+(?:Dual|Hindi|Audio|Movie|WEB-DL|HDRip|BluRay|HDTC|ESub)', clean, flags=re.IGNORECASE)[0].strip()
     q = f"{clean} {year} hindi trailer" if (is_hindi and year) else (f"{clean} hindi trailer" if is_hindi else f"{clean} {year} official trailer")
     try:
-        s = requests.Session()
-        s.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
-        })
-        res = s.get(f"https://duckduckgo.com/?q={urllib.parse.quote_plus(q)}", timeout=6)
+        try:
+            from curl_cffi import requests as cf_requests
+            s = cf_requests.Session(impersonate="chrome")
+        except Exception:
+            s = requests.Session()
+            s.headers.update({
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+            })
+        res = s.get(f"https://duckduckgo.com/?q={urllib.parse.quote_plus(q)}", timeout=4)
         m = re.search(r'vqd=[\'"]([0-9-]+)[\'"]', res.text)
         vqd = m.group(1) if m else None
         if not vqd:
@@ -1661,7 +1688,7 @@ def search_ddg_video_trailer(title, year, is_hindi=False):
             if m2: vqd = m2.group(1)
         if vqd:
             v_url = f"https://duckduckgo.com/v.js?l=us-en&o=json&q={urllib.parse.quote_plus(q)}&vqd={vqd}"
-            vr = s.get(v_url, timeout=6)
+            vr = s.get(v_url, timeout=4)
             if vr.status_code == 200:
                 results = vr.json().get('results', [])
                 candidates = []
@@ -1684,20 +1711,135 @@ def search_ddg_video_trailer(title, year, is_hindi=False):
         print(f"  ⚠️ Multi-platform video search notice: {e}")
     return []
 
+def download_dailymotion_m3u8_direct(dm_url, target_path):
+    """Extracts Dailymotion HLS manifest via curl_cffi player metadata API and saves MP4 via FFmpeg."""
+    ffmpeg_exe = resolve_ffmpeg_exe()
+    if not ffmpeg_exe:
+        return False
+    m = re.search(r'/video/([a-zA-Z0-9]+)', str(dm_url))
+    if not m:
+        return False
+    vid = m.group(1)
+    meta_url = f"https://www.dailymotion.com/player/metadata/video/{vid}"
+    try:
+        try:
+            from curl_cffi import requests as cf_requests
+            r = cf_requests.get(meta_url, impersonate="chrome", timeout=8)
+        except Exception:
+            r = requests.get(meta_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+        if r.status_code != 200:
+            return False
+        data = r.json()
+        if data.get("error"):
+            print(f"  ⚠️ Dailymotion API blocked/error for {vid}: {data.get('error')}")
+            return False
+        qualities = data.get("qualities", {})
+        stream_url = None
+        for key in ["720", "480", "380", "auto", "1080"]:
+            entries = qualities.get(key)
+            if isinstance(entries, list) and entries:
+                for entry in entries:
+                    if entry.get("url"):
+                        stream_url = entry["url"]
+                        break
+            if stream_url:
+                break
+        if not stream_url:
+            return False
+
+        # If master playlist is returned, select <=720p variant playlist when available
+        try:
+            if ".m3u8" in stream_url:
+                try:
+                    from curl_cffi import requests as cf_requests
+                    mr = cf_requests.get(stream_url, impersonate="chrome", timeout=8)
+                except Exception:
+                    mr = requests.get(stream_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+                if mr.status_code == 200 and "#EXT-X-STREAM-INF" in mr.text:
+                    lines = [ln.strip() for ln in mr.text.splitlines() if ln.strip()]
+                    best_variant = None
+                    best_res = 0
+                    for idx, ln in enumerate(lines):
+                        if ln.startswith("#EXT-X-STREAM-INF") and idx + 1 < len(lines) and not lines[idx + 1].startswith("#"):
+                            rm = re.search(r'RESOLUTION=\d+x(\d+)', ln)
+                            h_val = int(rm.group(1)) if rm else 480
+                            var_url = urllib.parse.urljoin(stream_url, lines[idx + 1])
+                            if h_val <= 720 and h_val >= best_res:
+                                best_res = h_val
+                                best_variant = var_url
+                    if best_variant:
+                        stream_url = best_variant
+        except Exception:
+            pass
+
+        cmd = [
+            ffmpeg_exe, "-nostdin", "-y", "-threads", "1",
+            "-user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "-i", stream_url,
+            "-t", "240",
+            "-c", "copy", "-bsf:a", "aac_adtstoasc",
+            "-movflags", "+faststart",
+            str(target_path),
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
+        if res.returncode == 0 and target_path.exists() and target_path.stat().st_size > 100 * 1024:
+            if target_path.stat().st_size <= 85 * 1024 * 1024:
+                return True
+        if target_path.exists():
+            try: target_path.unlink()
+            except Exception: pass
+    except Exception as e:
+        print(f"  ⚠️ Dailymotion direct HLS attempt failed ({vid}): {e}")
+    return False
+
+def extract_hd_preview_clip(source_video_path, target_path):
+    """Guaranteed fallback: extracts a crisp 45s 720p Stereo AAC preview clip directly from downloaded movie."""
+    if not source_video_path or not Path(source_video_path).exists():
+        return False
+    ffmpeg_exe = resolve_ffmpeg_exe()
+    if not ffmpeg_exe:
+        return False
+    try:
+        dur, _, _ = get_video_metadata(source_video_path)
+        start_sec = min(300, max(25, int(dur * 0.12))) if dur and dur > 90 else 10
+        cmd = [
+            ffmpeg_exe, "-nostdin", "-y", "-threads", "1",
+            "-ss", str(start_sec),
+            "-i", str(source_video_path),
+            "-t", "45",
+            "-map", "0:v:0", "-map", "0:a:0?",
+            "-vf", "scale='min(1280,iw)':-2",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+            "-movflags", "+faststart",
+            str(target_path),
+        ]
+        print(f"  🎬 Generating 45s HD Movie Preview Clip fallback (start={start_sec}s)...")
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
+        if res.returncode == 0 and target_path.exists() and target_path.stat().st_size > 150 * 1024:
+            size_mb = target_path.stat().st_size / (1024 * 1024)
+            print(f"  ✅ HD Preview Clip generated cleanly: {size_mb:.1f} MB")
+            return True
+        print(f"  ⚠️ Preview clip FFmpeg failed (rc={res.returncode}): {res.stderr[-200:]}")
+    except Exception as e:
+        print(f"  ⚠️ Preview clip extraction notice: {e}")
+    if target_path.exists():
+        try: target_path.unlink()
+        except Exception: pass
+    return False
+
 def download_official_trailer(movie, target_path):
     """
     Downloads official HD trailer across multiple platforms:
-    1. Dailymotion (zero bot check, fast cloud CDN)
-    2. DuckDuckGo Multi-Platform Video Search (YouTube, Dailymotion, Vimeo)
+    1. Dailymotion API + Direct curl_cffi HLS / yt-dlp
+    2. DuckDuckGo Multi-Platform Video Search via curl_cffi
     3. Cinemeta / IMDb Trailer metadata
-    4. YouTube direct search with cloud-friendly player clients (tv_embedded, tv, web_embedded)
-    Strictly prioritizes Hindi Dubbed trailer for Hollywood and South Indian movies.
+    4. YouTube search with android_vr / ios / mweb / tv_embedded player clients
     """
     try:
         import yt_dlp
     except ImportError:
-        print("  ⚠️ yt-dlp not installed, skipping official trailer download.")
-        return False
+        yt_dlp = None
 
     title = movie.get("title", "")
     raw_title = movie.get("raw_title", "")
@@ -1712,37 +1854,15 @@ def download_official_trailer(movie, target_path):
     is_south = "South" in category or any(w in raw_title.lower() for w in ["south", "telugu", "tamil", "kannada", "malayalam"])
     is_hindi_needed = is_hollywood or is_south
 
-    ydl_opts = {
-        'format': 'bestvideo[height<=720]+bestaudio/best[height<=720]/best',
-        'merge_output_format': 'mp4',
-        'outtmpl': str(target_path),
-        'max_filesize': 85 * 1024 * 1024,
-        'noplaylist': True,
-        'quiet': True,
-        'no_warnings': True,
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['tv_embedded', 'tv', 'web_embedded', 'web'],
-                'skip': ['dash', 'hls']
-            }
-        }
-    }
-
-    # Support optional YouTube cookies if passed via secret/file
-    cookie_file = Path("/tmp/youtube_cookies.txt")
-    if not cookie_file.exists():
-        cookie_file = Path("youtube_cookies.txt")
-    if cookie_file.exists() and cookie_file.stat().st_size > 50:
-        ydl_opts['cookiefile'] = str(cookie_file)
-
     sources = []
 
-    # 1. Dailymotion search (100% immune to YouTube's datacenter bot block)
-    dm_url = search_dailymotion_trailer(clean, year, is_hindi=is_hindi_needed)
-    if dm_url:
-        sources.append(dm_url)
+    # 1. Dailymotion multi-candidate search (API + curl_cffi HLS)
+    dm_urls = search_dailymotion_trailer(clean, year, is_hindi=is_hindi_needed)
+    for u in dm_urls:
+        if u not in sources:
+            sources.append(u)
 
-    # 2. Multi-platform video search (DuckDuckGo / Bing Video)
+    # 2. Multi-platform video search (DuckDuckGo via curl_cffi)
     ddg_urls = search_ddg_video_trailer(clean, year, is_hindi=is_hindi_needed)
     if ddg_urls:
         for u in ddg_urls:
@@ -1771,7 +1891,45 @@ def download_official_trailer(movie, target_path):
 
     lang_label = "Hindi Dubbed" if is_hindi_needed else "Official"
     print(f"  🎬 Searching & downloading {lang_label} HD trailer for: {clean} ({year})...")
+
+    ffmpeg_exe = resolve_ffmpeg_exe()
+    base_ydl_opts = {
+        'format': 'best[height<=720][ext=mp4]/bestvideo[height<=720]+bestaudio/best[height<=720]/best',
+        'merge_output_format': 'mp4',
+        'outtmpl': str(target_path),
+        'max_filesize': 85 * 1024 * 1024,
+        'noplaylist': True,
+        'quiet': True,
+        'no_warnings': True,
+        'socket_timeout': 10,
+    }
+    if ffmpeg_exe:
+        base_ydl_opts['ffmpeg_location'] = str(Path(ffmpeg_exe).parent)
+
+    cookie_file = Path("/tmp/youtube_cookies.txt")
+    if not cookie_file.exists():
+        cookie_file = Path("youtube_cookies.txt")
+    if cookie_file.exists() and cookie_file.stat().st_size > 50:
+        base_ydl_opts['cookiefile'] = str(cookie_file)
+
     for src in sources:
+        # Fast direct curl_cffi HLS route for Dailymotion before invoking yt-dlp
+        if "dailymotion.com" in src:
+            if download_dailymotion_m3u8_direct(src, target_path):
+                size_mb = target_path.stat().st_size / (1024 * 1024)
+                print(f"  ✅ {lang_label} trailer downloaded via Dailymotion HLS: {size_mb:.1f} MB ({src[:50]})")
+                return True
+
+        if not yt_dlp:
+            continue
+
+        ydl_opts = dict(base_ydl_opts)
+        if "youtube.com" in src or "youtu.be" in src or src.startswith("ytsearch"):
+            ydl_opts['extractor_args'] = {
+                'youtube': {
+                    'player_client': ['android_vr', 'ios', 'mweb', 'tv_embedded'],
+                }
+            }
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([src])
@@ -1792,7 +1950,7 @@ def download_official_trailer(movie, target_path):
                 except Exception: pass
     return False
 
-def format_trailer_caption(movie, main_post_link):
+def format_trailer_caption(movie, main_post_link, is_preview_clip=False):
     title = movie.get("title", "Movie")
     raw_title = movie.get("raw_title", "")
     year = movie.get("year", "2024")
@@ -1805,9 +1963,10 @@ def format_trailer_caption(movie, main_post_link):
     is_hollywood = "Hollywood" in category or any(w in raw_title.lower() for w in ["dual", "english", "hollywood"])
     is_south = "South" in category or any(w in raw_title.lower() for w in ["south", "telugu", "tamil", "kannada", "malayalam"])
     hdr_label = "Hindi Dubbed" if (is_hollywood or is_south) else "Official"
+    clip_heading = f"{hdr_label} HD Movie Preview Clip" if is_preview_clip else f"{hdr_label} HD Trailer"
 
     caption = (
-        f"🎬 <b>{hdr_label} HD Trailer: {title} ({year})</b>\n\n"
+        f"🎬 <b>{clip_heading}: {title} ({year})</b>\n\n"
         f"⭐ <b>IMDb:</b> ★ {rating}/10 | <b>Category:</b> {category}\n"
         f"🎭 <b>Genres:</b> {genres}\n"
     )
@@ -1823,8 +1982,8 @@ def format_trailer_caption(movie, main_post_link):
     )
     return caption
 
-async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_msg_id, movie, thumb_path, work_dir):
-    """Uploads the official movie trailer to the second (promo) channel with direct link to main movie post."""
+async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_msg_id, movie, thumb_path, work_dir, source_video_path=None):
+    """Uploads official trailer (or 45s HD movie preview clip fallback) to Promo Channel."""
     temp_trailer = work_dir / f"{movie['slug']}_official_trailer.mp4"
     try:
         # Calculate main post direct URL
@@ -1837,6 +1996,7 @@ async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_m
         else:
             main_post_link = CHANNEL_LINK
 
+        used_preview_clip = False
         success = download_official_trailer(movie, temp_trailer)
         found_trailer = temp_trailer if temp_trailer.exists() else None
         if not found_trailer:
@@ -1845,11 +2005,17 @@ async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_m
                     found_trailer = alt
                     break
 
+        if (not success or not found_trailer) and source_video_path:
+            if extract_hd_preview_clip(source_video_path, temp_trailer):
+                success = True
+                found_trailer = temp_trailer
+                used_preview_clip = True
+
         if not success or not found_trailer:
-            print(f"  ⚠️ Could not obtain official trailer for {movie['title']}. Skipping promo post.")
+            print(f"  ⚠️ Could not obtain official trailer or preview clip for {movie['title']}. Skipping promo post.")
             return None
 
-        caption = format_trailer_caption(movie, main_post_link)
+        caption = format_trailer_caption(movie, main_post_link, is_preview_clip=used_preview_clip)
         print(f"  📢 Posting official trailer to Promo Channel ({trailer_chat})...")
         
         t_dur, t_w, t_h = get_video_metadata(found_trailer)
@@ -1960,20 +2126,25 @@ async def main():
     parser.add_argument("--chat", help="Target channel ID (e.g. -100...) or @channel_username")
     parser.add_argument("--trailer-chat", help="Promo / Trailer channel ID (e.g. -100...)")
     parser.add_argument("--limit", type=int, default=1, help="Target number of SUCCESSFUL uploads (Default: 1)")
-    parser.add_argument("--scheduled", action="store_true", help="Enforce daily auto-pilot limit (default 15/day IST)")
-    parser.add_argument("--daily-limit", type=int, default=15, help="Max auto-scheduled uploads per day IST (Default: 15)")
+    parser.add_argument("--scheduled", action="store_true", help="Enforce daily dual-channel auto-pilot limits")
+    parser.add_argument("--daily-limit", type=int, default=35, help="Max total auto uploads per day IST (Default: 35 = 5 Main + 30 Storage)")
+    parser.add_argument("--main-limit", type=int, default=5, help="Max showcase uploads to Main Channel per day IST (Default: 5)")
+    parser.add_argument("--storage-limit", type=int, default=30, help="Max archive uploads to Storage Channel per day IST (Default: 30)")
     args = parser.parse_args()
 
     if args.scheduled and not args.slug:
         stats = load_daily_stats()
-        auto_done = int(stats.get("auto_count", 0))
-        if auto_done >= args.daily_limit:
-            print(f"✅ Daily auto-pilot limit reached for {stats['date']} ({auto_done}/{args.daily_limit} auto movies posted today). Manual runs still work anytime!")
+        main_done = int(stats.get("main_count", 0))
+        storage_done = int(stats.get("storage_count", 0))
+        rem_main = max(0, args.main_limit - main_done)
+        rem_storage = max(0, args.storage_limit - storage_done)
+        remaining_today = rem_main + rem_storage
+        if remaining_today <= 0:
+            print(f"✅ Daily quota complete for {stats['date']} (Main: {main_done}/{args.main_limit}, Storage: {storage_done}/{args.storage_limit}). Manual runs still work anytime!")
             return
-        remaining_today = args.daily_limit - auto_done
         if args.limit > remaining_today:
             args.limit = remaining_today
-        print(f"📅 Daily Auto-Pilot Quota ({stats['date']} IST): {auto_done}/{args.daily_limit} auto posted today | Target this run: {args.limit}")
+        print(f"📅 Daily Quota ({stats['date']} IST): Main {main_done}/{args.main_limit} | Storage {storage_done}/{args.storage_limit} | Target this run: {args.limit}")
 
     if not API_ID or not API_HASH:
         print("❌ Error: TELEGRAM_API_ID and TELEGRAM_API_HASH are required for MTProto 2GB uploads!")
@@ -2046,18 +2217,66 @@ async def main():
     print(f"📌 Target Channel: {target_chat}")
     print("===============================================================")
 
-    # Initialize Telethon Client with Bot Token over MTProto
-    session_file = Path(__file__).resolve().parent / "cloud_uploader_session"
-    client = TelegramClient(str(session_file), int(API_ID), API_HASH)
-    client.flood_sleep_threshold = 600
-    for auth_attempt in range(3):
+    # Initialize Telethon Client with persistent StringSession in /tmp (avoids repeated ImportBotAuthorizationRequest FloodWait)
+    sess_cache_paths = [
+        Path("/tmp/bollyhub_cloud_string_session.txt"),
+        Path("/tmp/bollyhub_tg_string_session.txt"),
+        Path(__file__).resolve().parent / ".cloud_uploader_string_session",
+    ]
+    cached_session_str = (
+        os.environ.get("BOLLY_TG_SESSION")
+        or os.environ.get("TG_SHARED_STRING_SESSION")
+        or ""
+    ).strip()
+    if not cached_session_str:
+        for sp in sess_cache_paths:
+            try:
+                if sp.exists():
+                    val = sp.read_text(encoding="utf-8").strip()
+                    if val:
+                        cached_session_str = val
+                        break
+            except Exception:
+                pass
+
+    client = TelegramClient(StringSession(cached_session_str), int(API_ID), API_HASH)
+    client.flood_sleep_threshold = 60
+    authed = False
+    try:
+        await client.connect()
+        if await client.is_user_authorized():
+            authed = True
+        else:
+            for auth_attempt in range(2):
+                try:
+                    await client.start(bot_token=BOT_TOKEN)
+                    authed = True
+                    break
+                except FloodWaitError as fw:
+                    wait_s = int(getattr(fw, "seconds", 60)) + 10
+                    if auth_attempt == 0 and wait_s <= 180:
+                        print(f"⏳ Telegram bot login FloodWait: waiting {wait_s}s before retrying...")
+                        await asyncio.sleep(wait_s)
+                    else:
+                        print(f"⏳ Telegram bot login FloodWait active ({wait_s}s remaining). Exiting cleanly instead of hammering login API.")
+                        await client.disconnect()
+                        return
+    except FloodWaitError as fw:
+        wait_s = int(getattr(fw, "seconds", 60)) + 10
+        print(f"⏳ Telegram FloodWait active ({wait_s}s). Exiting cleanly so cooldown finishes naturally.")
+        return
+
+    if authed:
         try:
-            await client.start(bot_token=BOT_TOKEN)
-            break
-        except FloodWaitError as fw:
-            wait_s = int(getattr(fw, "seconds", 60)) + 5
-            print(f"⏳ Telegram bot login FloodWait: waiting {wait_s}s before retrying...")
-            await asyncio.sleep(wait_s)
+            saved_s = StringSession.save(client.session)
+            if saved_s:
+                for sp in sess_cache_paths[:1]:
+                    try:
+                        sp.write_text(saved_s, encoding="utf-8")
+                    except Exception:
+                        pass
+        except Exception:
+            pass
     print("✅ Telegram MTProto Bot Client Authenticated!")
 
     work_dir = Path(__file__).resolve().parent / "temp_cloud_movies"
@@ -2221,44 +2440,68 @@ async def main():
             hindi_idx = 0
             sec_idx = 1
             sec_lang_key = "english"
-            if num_audio >= 2:
-                found_hin = None
-                found_eng = None
-                found_other = None
-                other_lang = "english"
+            ordered_tracks = []  # [(stream_idx, lang_key), ...]
+
+            def _map_lang_key(st, pos):
+                lang = (st.get("tags", {}).get("language") or "").lower()
+                st_title = (st.get("tags", {}).get("title") or "").lower()
+                if lang in ["hin", "hi"] or "hindi" in st_title:
+                    return "hindi"
+                if lang in ["eng", "en"] or "english" in st_title:
+                    return "english"
+                if lang in ["tam", "ta"] or "tamil" in st_title:
+                    return "tamil"
+                if lang in ["tel", "te"] or "telugu" in st_title:
+                    return "telugu"
+                if lang in ["mal", "ml"] or "malayalam" in st_title:
+                    return "malayalam"
+                if lang in ["kan", "kn"] or "kannada" in st_title:
+                    return "kannada"
+                if lang in ["kor", "ko"] or "korean" in st_title:
+                    return "korean"
+                if lang in ["jpn", "ja"] or "japanese" in st_title:
+                    return "japanese"
+                if pos == 0:
+                    return "hindi"
+                if "tamil" in title.lower(): return "tamil"
+                if "telugu" in title.lower(): return "telugu"
+                if "malayalam" in title.lower(): return "malayalam"
+                if "kannada" in title.lower(): return "kannada"
+                return f"audio{pos + 1}" if pos > 1 else "english"
+
+            if num_audio >= 1:
+                seen_langs = set()
+                mapped = []
                 for i, st in enumerate(audio_streams):
-                    lang = (st.get("tags", {}).get("language") or "").lower()
-                    st_title = (st.get("tags", {}).get("title") or "").lower()
-                    if lang in ["hin", "hi"] or "hindi" in st_title:
-                        if found_hin is None:
-                            found_hin = i
-                    elif lang in ["eng", "en"] or "english" in st_title:
-                        if found_eng is None:
-                            found_eng = i
-                    elif lang in ["tam", "ta"] or "tamil" in st_title:
-                        if found_other is None:
-                            found_other, other_lang = i, "tamil"
-                    elif lang in ["tel", "te"] or "telugu" in st_title:
-                        if found_other is None:
-                            found_other, other_lang = i, "telugu"
-                    elif lang in ["mal", "ml"] or "malayalam" in st_title:
-                        if found_other is None:
-                            found_other, other_lang = i, "malayalam"
-                if found_hin is not None:
-                    hindi_idx = found_hin
-                if found_eng is not None and found_eng != hindi_idx and ("english" in title.lower() or "hollywood" in category.lower() or found_other is None):
-                    sec_idx, sec_lang_key = found_eng, "english"
-                elif found_other is not None and found_other != hindi_idx:
-                    sec_idx, sec_lang_key = found_other, other_lang
-                elif found_eng is not None and found_eng != hindi_idx:
-                    sec_idx, sec_lang_key = found_eng, "english"
+                    lk = _map_lang_key(st, i)
+                    if lk in seen_langs:
+                        continue
+                    seen_langs.add(lk)
+                    mapped.append((i, lk))
+                # Ensure Hindi (if present) comes first as primary track
+                hin_pair = next((p for p in mapped if p[1] == "hindi"), None)
+                if hin_pair:
+                    hindi_idx = hin_pair[0]
+                    ordered_tracks = [hin_pair] + [p for p in mapped if p[0] != hindi_idx]
                 else:
-                    sec_idx = 1 if hindi_idx == 0 else 0
-                    # Infer secondary label from category/title if tags are missing ('und')
-                    if "tamil" in title.lower(): sec_lang_key = "tamil"
-                    elif "telugu" in title.lower(): sec_lang_key = "telugu"
-                    elif "malayalam" in title.lower(): sec_lang_key = "malayalam"
-                    else: sec_lang_key = "english"
+                    ordered_tracks = mapped
+                    hindi_idx = ordered_tracks[0][0] if ordered_tracks else 0
+                if len(ordered_tracks) >= 2:
+                    sec_idx, sec_lang_key = ordered_tracks[1]
+            primary_lang_key = ordered_tracks[0][1] if ordered_tracks else "hindi"
+
+            # Decide target channel for this movie (5/day Main Showcase + 30/day Bollyhub Private Storage)
+            active_role = "main"
+            active_primary_chat = target_chat
+            active_prefix = ""
+            active_ch_link = CHANNEL_LINK
+            if args.scheduled and not args.slug:
+                cur_stats = load_daily_stats()
+                if int(cur_stats.get("main_count", 0)) >= args.main_limit and STORAGE_CHAT_ID:
+                    active_role = "storage"
+                    active_primary_chat = int(STORAGE_CHAT_ID)
+                    active_prefix = "s"
+                    active_ch_link = STORAGE_CHANNEL_LINK
 
             # 4A. Optimize Hindi-Primary MP4 (use -c:a copy whenever track is already Stereo AAC -> 5s instead of 15m!)
             if ffmpeg_exe:
@@ -2270,7 +2513,7 @@ async def main():
                             print(f"  ⚡ Fast-Remuxing Dual-Audio MP4 (Track {hindi_idx} & {sec_idx} already Stereo AAC -> copy + FastStart)...")
                             audio_flags = ["-c:a", "copy"]
                         else:
-                            print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                            print(f"  ⚡ Optimizing {primary_lang_key.title()}-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
                             audio_flags = [
                                 "-c:a:0", "copy" if hindi_ok else "aac",
                                 *([] if hindi_ok else ["-b:a:0", "128k", "-ac:a:0", "2"]),
@@ -2278,7 +2521,7 @@ async def main():
                                 *([] if sec_ok else ["-b:a:1", "128k", "-ac:a:1", "2"]),
                             ]
                         cmd_hin = [
-                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
+                            ffmpeg_exe, "-nostdin", "-loglevel", "warning", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{hindi_idx}",
                             "-map", f"0:a:{sec_idx}",
@@ -2298,10 +2541,10 @@ async def main():
                             print("  ⚡ Fast-Remuxing single-track Stereo AAC MP4 (No audio re-encode -> copy + FastStart)...")
                             audio_flags = ["-c:a", "copy"]
                         else:
-                            print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                            print(f"  ⚡ Optimizing {primary_lang_key.title()}-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
                             audio_flags = ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
                         cmd_hin = [
-                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
+                            ffmpeg_exe, "-nostdin", "-loglevel", "warning", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0", "-map", "0:a?",
                             "-sn", "-dn",
                             "-c:v", "copy",
@@ -2312,17 +2555,18 @@ async def main():
                             "-f", "mp4",
                             str(web_hindi_video)
                         ]
+                    gc.collect()
                     res_hin = subprocess.run(cmd_hin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                     if res_hin.returncode == 0 and web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
                         upload_video_path = web_hindi_video
-                        print(f"  ✅ Hindi MP4 Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
+                        print(f"  ✅ {primary_lang_key.title()} MP4 Optimization complete! Size: {web_hindi_video.stat().st_size / (1024*1024):.1f} MB")
                     else:
-                        print(f"  ⚠️ Hindi FFmpeg stderr: {res_hin.stderr[-300:]}")
+                        print(f"  ⚠️ Primary FFmpeg stderr: {res_hin.stderr[-300:]}")
                 except Exception as fe:
-                    print(f"  ⚠️ Hindi audio optimization notice: {fe}")
+                    print(f"  ⚠️ Primary audio optimization notice: {fe}")
 
-            # 5. Upload Primary (Hindi) Video to Main Channel (target_chat)
-            msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
+            # 5. Upload Primary Video to Active Target Channel (Main Showcase 5/day OR Storage Channel 30/day)
+            msg_id = await upload_movie_to_telegram(client, active_primary_chat, movie, upload_video_path, thumb_path)
             if web_hindi_video.exists() and upload_video_path == web_hindi_video:
                 try:
                     web_hindi_video.unlink()
@@ -2330,72 +2574,82 @@ async def main():
                     pass
             if msg_id:
                 save_posted(slug)
-                auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug))
+                auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug), channel_role=active_role)
 
-                # 4B & 5B. Build & Upload Secondary-Only MP4 AFTER Hindi file is freed (saves ~1GB temp disk!)
-                sec_msg_id = None
-                if ffmpeg_exe and is_dual_audio and num_audio >= 2 and trailer_chat:
-                    try:
-                        sec_ok = num_audio > sec_idx and is_track_web_ready_aac(audio_streams[sec_idx])
-                        sec_audio_flags = ["-c:a", "copy"] if sec_ok else ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
-                        print(f"  ⚡ {'Fast-Remuxing' if sec_ok else 'Optimizing'} {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
-                        cmd_sec = [
-                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
-                            "-map", "0:v:0",
-                            "-map", f"0:a:{sec_idx}",
-                            "-sn", "-dn",
-                            "-c:v", "copy",
-                            *sec_audio_flags,
-                            "-disposition:a:0", "default",
-                            "-max_muxing_queue_size", "512",
-                            "-movflags", "+faststart",
-                            "-f", "mp4",
-                            str(web_sec_video)
-                        ]
-                        res_sec = subprocess.run(cmd_sec, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-                        if res_sec.returncode == 0 and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
-                            print(f"  ✅ {sec_lang_key.title()}-Only MP4 complete! Size: {web_sec_video.stat().st_size / (1024*1024):.1f} MB")
-                        else:
-                            print(f"  ⚠️ {sec_lang_key.title()} FFmpeg stderr: {res_sec.stderr[-300:]}")
-                    except Exception as fe:
-                        print(f"  ⚠️ Secondary audio optimization notice: {fe}")
-
-                if is_dual_audio and trailer_chat and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
-                    try:
-                        print(f"\n📢 Uploading {sec_lang_key.title()} Dual-Audio Stream to Trailer Channel ({trailer_chat})...")
-                        main_post_link = f"https://t.me/c/{str(target_chat)[4:]}/{msg_id}" if str(target_chat).startswith("-100") else CHANNEL_LINK
-                        sec_caption = (
-                            f"🎬 <b>{title}</b>\n"
-                            f"🎧 <b>Audio:</b> {sec_lang_key.title()} Dual-Audio Stream (Web Player Feed)\n"
-                            f"⚡ <b>Format:</b> 720p HD • Web-FastStart AAC Stereo\n\n"
-                            f"📥 <b>Main Channel Hindi Post & Download:</b> {main_post_link}"
-                        )
-                        sec_msg_id = await upload_movie_to_telegram(client, trailer_chat, movie, web_sec_video, thumb_path, caption=sec_caption)
-                        if sec_msg_id:
-                            print(f"  ✅ {sec_lang_key.title()} Stream successfully uploaded to Trailer Channel! Msg ID: {sec_msg_id}")
-                    except Exception as ue:
-                        print(f"  ⚠️ Secondary stream upload to trailer chat notice: {ue}")
-                    finally:
-                        if web_sec_video.exists():
-                            try:
-                                web_sec_video.unlink()
-                            except Exception:
-                                pass
-
-                # Construct Multi-Audio Streams Map for Website Web Player
                 audio_streams_map = {
-                    "hindi": f"https://bollyhub-streamer.onrender.com/stream/{msg_id}.mp4"
+                    primary_lang_key: f"https://bollyhub-streamer.onrender.com/stream/{active_prefix}{msg_id}.mp4"
                 }
-                if sec_msg_id:
-                    audio_streams_map[sec_lang_key] = f"https://bollyhub-streamer.onrender.com/stream/t{sec_msg_id}.mp4"
 
-                sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=direct_url, audio_streams=audio_streams_map)
+                # 4B & 5B. Upload EVERY additional language track (English/Tamil/Telugu/Kannada/etc.) as Single-Track MP4 into Storage Channel!
+                extra_target_chat = int(STORAGE_CHAT_ID) if STORAGE_CHAT_ID else trailer_chat
+                extra_prefix = "s" if STORAGE_CHAT_ID else "t"
+                extra_posted_notes = []
+                if ffmpeg_exe and len(ordered_tracks) >= 2 and extra_target_chat:
+                    main_post_link = f"https://t.me/c/{str(active_primary_chat)[4:]}/{msg_id}" if str(active_primary_chat).startswith("-100") else active_ch_link
+                    for extra_idx, extra_lang in ordered_tracks[1:]:
+                        extra_file = temp_video.with_suffix(f".web_{extra_lang}.mp4")
+                        try:
+                            ex_ok = num_audio > extra_idx and is_track_web_ready_aac(audio_streams[extra_idx])
+                            ex_audio_flags = ["-c:a", "copy"] if ex_ok else ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+                            print(f"  ⚡ {'Fast-Remuxing' if ex_ok else 'Optimizing'} {extra_lang.title()}-ONLY MP4 (Track {extra_idx} -> Single-Track Stereo AAC + FastStart)...")
+                            cmd_ex = [
+                                ffmpeg_exe, "-nostdin", "-loglevel", "warning", "-y", "-threads", "1", "-i", str(temp_video),
+                                "-map", "0:v:0",
+                                "-map", f"0:a:{extra_idx}",
+                                "-sn", "-dn",
+                                "-c:v", "copy",
+                                *ex_audio_flags,
+                                "-disposition:a:0", "default",
+                                "-max_muxing_queue_size", "512",
+                                "-movflags", "+faststart",
+                                "-f", "mp4",
+                                str(extra_file)
+                            ]
+                            gc.collect()
+                            res_ex = subprocess.run(cmd_ex, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                            if res_ex.returncode == 0 and extra_file.exists() and extra_file.stat().st_size > 1024*1024:
+                                print(f"  ✅ {extra_lang.title()}-Only MP4 complete! Size: {extra_file.stat().st_size / (1024*1024):.1f} MB")
+                                ex_caption = (
+                                    f"🎬 <b>{title}</b>\n"
+                                    f"🎧 <b>Audio:</b> {extra_lang.title()} Track (Cloud Multi-Audio Feed)\n"
+                                    f"⚡ <b>Format:</b> 720p HD • Web-FastStart AAC Stereo\n\n"
+                                    f"📥 <b>Primary Movie Post:</b> {main_post_link}"
+                                )
+                                ex_msg_id = await upload_movie_to_telegram(client, extra_target_chat, movie, extra_file, thumb_path, caption=ex_caption)
+                                if ex_msg_id:
+                                    audio_streams_map[extra_lang] = f"https://bollyhub-streamer.onrender.com/stream/{extra_prefix}{ex_msg_id}.mp4"
+                                    extra_posted_notes.append(f"{extra_lang.title()}: Msg {ex_msg_id}")
+                                    print(f"  ✅ {extra_lang.title()} Stream stored in Storage Channel ({extra_target_chat})! Msg ID: {ex_msg_id}")
+                            else:
+                                print(f"  ⚠️ {extra_lang.title()} FFmpeg stderr: {res_ex.stderr[-300:]}")
+                        except Exception as ue:
+                            print(f"  ⚠️ {extra_lang.title()} track upload notice: {ue}")
+                        finally:
+                            if extra_file.exists():
+                                try:
+                                    extra_file.unlink()
+                                except Exception:
+                                    pass
+
+                sync_movie_to_website_catalog(
+                    movie,
+                    msg_id,
+                    active_primary_chat,
+                    direct_url=direct_url,
+                    audio_streams=audio_streams_map,
+                    channel_link_override=active_ch_link,
+                    stream_prefix=active_prefix,
+                )
                 successful_uploads += 1
-                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} (Today IST Total: {today_total} | Main: Msg {msg_id}" + (f", Trailer/{sec_lang_key.title()}: Msg {sec_msg_id}" if sec_msg_id else "") + ")!")
+                notes_str = (", " + ", ".join(extra_posted_notes)) if extra_posted_notes else ""
+                print(f"  ⭐ Successfully posted [{successful_uploads}/{target_limit}] {title} -> {active_role.upper()} (Today IST Auto: {auto_total} | Primary Msg {msg_id}{notes_str})!")
 
-                # 5C. Post Official HD Trailer to Promo / Trailer Channel! (Only for Episode 1 or standalone movies)
-                if trailer_chat and (not movie.get("is_series") or movie.get("episode_num") == 1):
-                    await post_official_trailer_to_promo(client, trailer_chat, target_chat, msg_id, movie, thumb_path, work_dir)
+                # 5C. Post Official HD Trailer to Promo / Trailer Channel! (Only for Main Showcase or Episode 1)
+                if trailer_chat and active_role == "main" and (not movie.get("is_series") or movie.get("episode_num") == 1):
+                    await post_official_trailer_to_promo(
+                        client, trailer_chat, active_primary_chat, msg_id, movie, thumb_path, work_dir,
+                        source_video_path=temp_video,
+                    )
         except Exception as e:
             print(f"  ❌ Error processing {title}: {e}")
             save_skipped(slug)

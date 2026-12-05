@@ -94,6 +94,7 @@ function formatLangLabel(key: string) {
   if (k === 'tamil') return { name: 'Tamil', flag: '🎬', sub: 'Tamil Track' };
   if (k === 'telugu') return { name: 'Telugu', flag: '🎬', sub: 'Telugu Track' };
   if (k === 'malayalam') return { name: 'Malayalam', flag: '🎬', sub: 'Malayalam Track' };
+  if (k === 'kannada') return { name: 'Kannada', flag: '🎬', sub: 'Kannada Track' };
   return { name: key.charAt(0).toUpperCase() + key.slice(1), flag: '🔊', sub: `${key} Audio Track` };
 }
 const displayAudioKeys = audioStreamKeys.length > 1 ? audioStreamKeys : ['hindi', 'english'];
