@@ -1,5 +1,75 @@
 [
   {
+    "id": "harudu-2026-dual-audio-hindi-telugu-movie",
+    "title": "Harudu (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "harudu-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt33702400/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt33702400/img",
+    "imdb": {
+      "id": "tt1796484118",
+      "rating": "3.3",
+      "title": "Harudu (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Raj Thalluri",
+      "cast": [
+        "Venkat",
+        "Hebah Patel",
+        "Ali"
+      ],
+      "genres": "Action, Drama",
+      "summary": "A thrilling and intense story. A righteous protagonist (DCP Shankar), a cruel antagonist (Varadharaj), a group of unsuspecting thieves who get entangled in a murder case, and the complex web of corruption, revenge, and justice."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 13,
+      "post_link": "https://t.me/c/5967420430/13",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s14.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s14.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ZG5CRGJnSU0wcXNDUVFNZ0ZoRURaT0dXMWV2dWVCYnpYWFZXcmM2Mld4bHlsN0V2MitxZlM1Q2xIcUpYZzg3Tw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Harudu (2026) {Hindi-Telugu} 720p HEVC [760MB]",
+        "file_id": "harudu-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "harudu-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s13.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/13"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ZG5CRGJnSU0wcXNDUVFNZ0ZoRURaT0dXMWV2dWVCYnpYWFZXcmM2Mld4bHlsN0V2MitxZlM1Q2xIcUpYZzg3Tw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
     "title": "Korean Kanakaraju (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
