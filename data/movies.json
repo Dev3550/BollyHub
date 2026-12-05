@@ -1,5 +1,75 @@
 [
   {
+    "id": "dc-2026-dual-audio-hindi-telugu-movie",
+    "title": "DC (2026) Dual Audio {Hindi (Clean)-Telugu} Movie",
+    "slug": "dc-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt37501035/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt37501035/img",
+    "imdb": {
+      "id": "tt1796507644",
+      "rating": "7.5",
+      "title": "DC (2026) Dual Audio {Hindi (Clean)-Telugu} Movie",
+      "director": "Arun Matheswaran",
+      "cast": [
+        "Lokesh Kanagaraj",
+        "Wamiqa Gabbi",
+        "Sanjana"
+      ],
+      "genres": "Action, Crime, Drama",
+      "summary": "Watch DC (2026) Dual Audio {Hindi (Clean)-Telugu} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 35,
+      "post_link": "https://t.me/c/5967420430/35",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s36.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s36.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=bW9Ib2FXNXA4QXBSTTVLL0dFWUFwUUNQS2dpeHZ5S09zcjc3b0NNdUwvaEhrMnpXejZKa1NXUTErZWM2VkRZbQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "DC (2026) {Hindi (Clean)-Telugu} 720p HEVC [800MB]",
+        "file_id": "dc-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "dc-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s35.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/35"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=bW9Ib2FXNXA4QXBSTTVLL0dFWUFwUUNQS2dpeHZ5S09zcjc3b0NNdUwvaEhrMnpXejZKa1NXUTErZWM2VkRZbQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "maalik-2025-hindi-movie",
     "title": "Maalik (2025) Hindi Movie",
     "slug": "maalik-2025-hindi-movie",
