@@ -32,11 +32,12 @@ DISPATCH_INTERVAL_SEC = int(os.environ.get("DISPATCH_INTERVAL_SEC", "1800"))
 EXOTIC_DISPATCH_INTERVAL_SEC = int(os.environ.get("EXOTIC_DISPATCH_INTERVAL_SEC", "240"))
 DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 EXOTIC_DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
+BOT_TOKEN_ID = str(BOT_TOKEN).split(":")[0] if ":" in str(BOT_TOKEN) else "default"
 TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
 TG_INIT_LOCK = asyncio.Lock()
 TG_INIT_TASK = None
-TG_SESSION_CACHE_PATH = Path("/tmp/bollyhub_tg_string_session.txt")
+TG_SESSION_CACHE_PATH = Path(f"/tmp/bollyhub_tg_session_{BOT_TOKEN_ID}.txt")
 
 DIRECT_UPLOAD_ENABLED = os.environ.get("DIRECT_UPLOAD_ENABLED", "true").lower() in ("1", "true", "yes")
 BOLLY_DIRECT_ENABLED = os.environ.get("BOLLY_DIRECT_ENABLED", "true").lower() in ("1", "true", "yes")
@@ -96,9 +97,29 @@ def get_system_metrics():
         except Exception:
             ffmpeg_path = None
 
+    cgroup_used_mb, cgroup_limit_mb = None, None
+    try:
+        for cur_p, lim_p in (
+            ("/sys/fs/cgroup/memory.current", "/sys/fs/cgroup/memory.max"),
+            ("/sys/fs/cgroup/memory/memory.usage_in_bytes", "/sys/fs/cgroup/memory/memory.limit_in_bytes"),
+        ):
+            if os.path.exists(cur_p):
+                cgroup_used_mb = round(int(Path(cur_p).read_text().strip()) / (1024 * 1024), 1)
+                if os.path.exists(lim_p):
+                    raw_lim = Path(lim_p).read_text().strip()
+                    if raw_lim.isdigit():
+                        lim_val = int(raw_lim) / (1024 * 1024)
+                        if lim_val < 65536:
+                            cgroup_limit_mb = round(lim_val, 1)
+                break
+    except Exception:
+        pass
+
     return {
         "mem_total_mb": mem_total_mb,
         "mem_available_mb": mem_avail_mb,
+        "cgroup_used_mb": cgroup_used_mb,
+        "cgroup_limit_mb": cgroup_limit_mb,
         "tmp_free_gb": tmp_free_gb,
         "git_installed": bool(shutil.which("git")),
         "ffmpeg_path": ffmpeg_path,
@@ -109,7 +130,7 @@ def _load_cached_tg_session_str() -> str:
     env_s = (os.environ.get("BOLLY_TG_SESSION") or os.environ.get("TG_SHARED_STRING_SESSION") or "").strip()
     if env_s:
         return env_s
-    for p in (TG_SESSION_CACHE_PATH, Path("/tmp/bollyhub_cloud_string_session.txt")):
+    for p in (TG_SESSION_CACHE_PATH, Path(f"/tmp/bollyhub_cloud_session_{BOT_TOKEN_ID}.txt")):
         try:
             if p.exists():
                 val = p.read_text(encoding="utf-8").strip()

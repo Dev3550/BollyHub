@@ -59,6 +59,18 @@ STORAGE_CHANNEL_LINK = os.environ.get("BOLLYHUB_STORAGE_CHANNEL") or "https://t.
 TRAILER_CHAT_ID = os.environ.get("BOLLYHUB_TRAILER_CHAT_ID") or "-1005650458513"
 TRAILER_CHANNEL_LINK = os.environ.get("BOLLYHUB_TRAILER_CHANNEL") or "https://t.me/c/5650458513"
 
+BOT_TOKEN_ID = str(BOT_TOKEN).split(":")[0] if ":" in str(BOT_TOKEN) else "default"
+
+def free_unused_ram():
+    """Runs Python GC and returns unused glibc heap arenas to Linux kernel (prevents 512MB Render OOM)."""
+    gc.collect()
+    try:
+        if os.name == "posix":
+            import ctypes
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 MOVIES_FILE = DATA_DIR / "movies.json"
 LINKS_FILE = DATA_DIR / "bollyflix_categorized_download_links.json"
@@ -1013,6 +1025,16 @@ def load_all_categorized_movies():
                 }
                 categories[matched_cat].append(movie_obj)
 
+    # Free the 24MB raw JSON & lookup maps from RAM immediately!
+    try:
+        del data
+    except NameError:
+        pass
+    enrich_map.clear()
+    website_slugs.clear()
+    seen_slugs.clear()
+    free_unused_ram()
+
     # Sort each category: LATEST RELEASES FIRST (2026 -> 2025 -> 2024...)
     for cat in categories:
         categories[cat].sort(key=lambda m: m["year_num"], reverse=True)
@@ -1408,9 +1430,9 @@ def resolve_ffmpeg_exe():
         pass
     return None
 
-async def fast_upload_file(client, file_path, progress_callback=None, max_workers=4):
+async def fast_upload_file(client, file_path, progress_callback=None, max_workers=2):
     """
-    Memory-safe FastTelethon 4-worker Parallel Chunk Streaming Uploader (~4MB peak RAM).
+    Memory-safe FastTelethon Parallel Chunk Streaming Uploader (~2.5MB peak RAM).
     Uploads large video files to Telegram in 512KB chunks using bounded queue streaming.
     """
     file_size = os.path.getsize(file_path)
@@ -1424,7 +1446,7 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
     file_id = random.getrandbits(63)
     file_name = os.path.basename(file_path)
 
-    queue = asyncio.Queue(maxsize=max(4, max_workers * 2))
+    queue = asyncio.Queue(maxsize=max(2, max_workers + 1))
     uploaded_bytes = 0
     lock = asyncio.Lock()
 
@@ -1457,6 +1479,7 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
                         bytes=data
                     )
                     await client(req)
+                    del req
                     break
                 except Exception as e:
                     if attempt == 3:
@@ -1467,6 +1490,7 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
                 uploaded_bytes += len(data)
                 if progress_callback:
                     progress_callback(uploaded_bytes, file_size)
+            del data
             queue.task_done()
 
     prod_task = asyncio.create_task(producer())
@@ -1570,8 +1594,9 @@ def probe_audio_streams(file_path):
     return []
 
 async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path, caption=None):
-    """Uploads large video file up to 2GB via FastTelethon 4-worker parallel MTProto."""
-    print(f"\n🚀 Initiating FastTelethon 4-Worker High-Speed Upload to Telegram ({chat_target})...")
+    """Uploads large video file up to 2GB via memory-safe 2-worker parallel MTProto."""
+    print(f"\n🚀 Initiating FastTelethon 2-Worker Stream Upload to Telegram ({chat_target})...")
+    free_unused_ram()
     if caption is None:
         caption = format_caption(movie)
 
@@ -1584,7 +1609,7 @@ async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb
         if pct >= last_pct + 10:
             elapsed = time.time() - start_time
             speed = (current / (1024 * 1024)) / elapsed if elapsed > 0 else 0
-            print(f"  ⬆️ Uploading to Telegram (4-Worker Stream): {pct}% ({current / (1024*1024):.1f} MB / {total / (1024*1024):.1f} MB) @ {speed:.2f} MB/s")
+            print(f"  ⬆️ Uploading to Telegram (2-Worker Stream): {pct}% ({current / (1024*1024):.1f} MB / {total / (1024*1024):.1f} MB) @ {speed:.2f} MB/s")
             last_pct = pct
 
     # Native Telegram Video Attributes with real duration & resolution
@@ -1598,8 +1623,8 @@ async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb
         )
     ]
 
-    # Fast multi-worker parallel upload
-    input_file = await fast_upload_file(client, str(video_path), progress_callback=progress_callback, max_workers=4)
+    # Low-RAM 2-worker parallel upload (safe on 512MB Render containers)
+    input_file = await fast_upload_file(client, str(video_path), progress_callback=progress_callback, max_workers=2)
 
     # Send video file with supports_streaming=True so Telegram enables in-app instant video streaming
     msg = await client.send_file(
@@ -2211,17 +2236,27 @@ async def main():
         print("🎉 No pending candidates left to process!")
         return
 
+    max_attempts = max(args.limit * 80, 150)
+    if not args.slug and len(candidate_pool) > max_attempts:
+        candidate_pool = candidate_pool[:max_attempts]
+
+    # Drop large intermediate catalog lists & trim Linux heap before Telethon / downloads
+    del categorized_movies, bolly_all, south_all, holly_all, bolly_candidates, south_candidates, holly_candidates
+    if "all_movies" in locals():
+        del all_movies
+    free_unused_ram()
+
     print("===============================================================")
     print("🚀 BOLLYHUB TELEGRAM CLOUD MOVIE UPLOADER (MTPROTO 2GB)")
     print(f"🎯 Target Successful Uploads: {args.limit}")
     print(f"📌 Target Channel: {target_chat}")
     print("===============================================================")
 
-    # Initialize Telethon Client with persistent StringSession in /tmp (avoids repeated ImportBotAuthorizationRequest FloodWait)
+    # Initialize Telethon Client with bot-ID-keyed StringSession in /tmp
     sess_cache_paths = [
-        Path("/tmp/bollyhub_cloud_string_session.txt"),
-        Path("/tmp/bollyhub_tg_string_session.txt"),
-        Path(__file__).resolve().parent / ".cloud_uploader_string_session",
+        Path(f"/tmp/bollyhub_cloud_session_{BOT_TOKEN_ID}.txt"),
+        Path(f"/tmp/bollyhub_tg_session_{BOT_TOKEN_ID}.txt"),
+        Path(__file__).resolve().parent / f".cloud_uploader_session_{BOT_TOKEN_ID}",
     ]
     cached_session_str = (
         os.environ.get("BOLLY_TG_SESSION")
@@ -2555,7 +2590,7 @@ async def main():
                             "-f", "mp4",
                             str(web_hindi_video)
                         ]
-                    gc.collect()
+                    free_unused_ram()
                     res_hin = subprocess.run(cmd_hin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                     if res_hin.returncode == 0 and web_hindi_video.exists() and web_hindi_video.stat().st_size > 1024*1024:
                         upload_video_path = web_hindi_video
@@ -2605,7 +2640,7 @@ async def main():
                                 "-f", "mp4",
                                 str(extra_file)
                             ]
-                            gc.collect()
+                            free_unused_ram()
                             res_ex = subprocess.run(cmd_ex, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                             if res_ex.returncode == 0 and extra_file.exists() and extra_file.stat().st_size > 1024*1024:
                                 print(f"  ✅ {extra_lang.title()}-Only MP4 complete! Size: {extra_file.stat().st_size / (1024*1024):.1f} MB")
