@@ -1,5 +1,75 @@
 [
   {
+    "id": "monster-island-2025-dual-audio-hindi-english-movie",
+    "title": "Monster Island (2025) Dual Audio {Hindi-English} Movie",
+    "slug": "monster-island-2025-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt29262075/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt29262075/img",
+    "imdb": {
+      "id": "tt1796470835",
+      "rating": "5.2",
+      "title": "Monster Island (2025) Dual Audio {Hindi-English} Movie",
+      "director": "Mike Wiluan",
+      "cast": [
+        "Dean Fujioka",
+        "Callum Woodhouse",
+        "Alan Maxson"
+      ],
+      "genres": "Horror",
+      "summary": "Set in the Pacific, 1942. A Japanese soldier and a British prisoner of war are stranded on a deserted island, hunted by a deadly creature. Two mortal enemies must come together to survive the unknown."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 132,
+      "post_link": "https://t.me/c/4487173033/132",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/t117.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/t117.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=Z1YzTTFLYTY0RjhsVnN5SUlFcGJNWlZZVGZCWkJZUCtsRkt3dk9KdmVkaHVscTE5RTNHWVc4Sys1a2RRMGp1dQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Monster Island (2025) {Hindi-English} 720p (10bit) [580MB]",
+        "file_id": "monster-island-2025-dual-audio-hindi-english-movie",
+        "filecode": "monster-island-2025-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/132.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/132.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/132"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=Z1YzTTFLYTY0RjhsVnN5SUlFcGJNWlZZVGZCWkJZUCtsRkt3dk9KdmVkaHVscTE5RTNHWVc4Sys1a2RRMGp1dQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "kaafir-2025-hindi-movie",
     "title": "Kaafir (2025) Hindi Movie",
     "slug": "kaafir-2025-hindi-movie",
