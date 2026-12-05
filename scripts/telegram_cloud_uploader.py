@@ -95,7 +95,9 @@ MOVIES_FILE = DATA_DIR / "movies.json"
 LINKS_FILE = DATA_DIR / "bollyflix_categorized_download_links.json"
 POSTED_FILE = DATA_DIR / "telegram_cloud_uploaded.json"
 SKIPPED_FILE = DATA_DIR / "telegram_cloud_skipped.json"
+LARGE_DEFERRED_FILE = DATA_DIR / "telegram_large_deferred.json"
 DAILY_STATS_FILE = DATA_DIR / "daily_upload_stats.json"
+LAST_DOWNLOAD_DEFERRED = False
 DEFAULT_THUMB = DATA_DIR / "default_thumb.jpg"
 
 def get_today_ist():
@@ -175,6 +177,36 @@ def save_skipped(slug):
     SKIPPED_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(SKIPPED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(skipped), f, indent=2)
+
+def get_container_mem_limit_mb():
+    """Returns container cgroup memory limit in MB when running inside a low-RAM container (e.g. Render 512MB)."""
+    try:
+        for lim_p in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+            if os.path.exists(lim_p):
+                raw_lim = Path(lim_p).read_text().strip()
+                if raw_lim.isdigit():
+                    val_mb = int(raw_lim) / (1024 * 1024)
+                    if val_mb < 65536:
+                        return val_mb
+    except Exception:
+        pass
+    return 0
+
+def load_large_deferred():
+    if LARGE_DEFERRED_FILE.exists():
+        try:
+            with open(LARGE_DEFERRED_FILE, "r", encoding="utf-8") as f:
+                return set(json.load(f))
+        except Exception:
+            pass
+    return set()
+
+def save_large_deferred(slug):
+    deferred = load_large_deferred()
+    deferred.add(slug)
+    LARGE_DEFERRED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(LARGE_DEFERRED_FILE, "w", encoding="utf-8") as f:
+        json.dump(sorted(list(deferred)), f, indent=2)
 
 def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, audio_streams=None, channel_link_override=None, stream_prefix=""):
     """
@@ -1316,8 +1348,10 @@ def resolve_direct_link(start_url):
 def download_file(url, target_path):
     """
     High-speed stream download with progress reporting, HTTP error checking,
-    and 1950MB safety limit. Returns True if successful, False if link is broken/expired.
+    and container-RAM-aware size cap. Returns True if successful, False if broken or too large.
     """
+    global LAST_DOWNLOAD_DEFERRED
+    LAST_DOWNLOAD_DEFERRED = False
     print(f"⬇️ Downloading to {target_path.name}...")
     try:
         with requests.get(url, stream=True, headers=BROWSER_HEADERS, timeout=30) as r:
@@ -1328,10 +1362,16 @@ def download_file(url, target_path):
             r.raise_for_status()
             total_size = int(r.headers.get("content-length", 0))
 
-            # Telegram bot MTProto limit is 2000 MB (4000 parts of 512KB)
-            MAX_SAFE_BYTES = 1950 * 1024 * 1024
+            # Render 512MB Free container safely streams <=950MB movies; larger >1GB movies are deferred for high-RAM runners (<=1950MB)
+            mem_lim = get_container_mem_limit_mb()
+            is_low_ram = bool(mem_lim and mem_lim <= 600)
+            MAX_SAFE_BYTES = (950 if is_low_ram else 1950) * 1024 * 1024
             if total_size > MAX_SAFE_BYTES:
-                print(f"  ⚠️ Video size ({total_size / (1024*1024):.1f} MB) exceeds Telegram Bot MTProto limit (1950 MB). Skipping.")
+                if is_low_ram:
+                    LAST_DOWNLOAD_DEFERRED = True
+                    print(f"  ⚠️ Video size ({total_size / (1024*1024):.1f} MB) exceeds 950 MB safe limit for 512 MB Render container. Deferring for high-RAM runner & moving to next movie...")
+                else:
+                    print(f"  ⚠️ Video size ({total_size / (1024*1024):.1f} MB) exceeds Telegram Bot MTProto limit (1950 MB). Skipping.")
                 return False
 
             downloaded = 0
@@ -2209,6 +2249,10 @@ async def main():
 
         posted = load_posted()
         skipped = load_skipped()
+        mem_lim = get_container_mem_limit_mb()
+        if mem_lim and mem_lim <= 600:
+            deferred = load_large_deferred()
+            skipped |= deferred
         print(f"✅ Already uploaded: {len(posted)} movies | 🚫 Skipped dead links: {len(skipped)}")
 
         bolly_candidates = [m for m in bolly_all if m["slug"] not in posted and m["slug"] not in skipped]
@@ -2498,8 +2542,12 @@ async def main():
             # 3. High-Speed Download with HTTP Error Check
             download_success = download_file(direct_url, temp_video)
             if not download_success:
-                print(f"  ⚠️ Skipping dead link ({title}) & saving to skipped catalog. Auto-trying next movie...")
-                save_skipped(slug)
+                if LAST_DOWNLOAD_DEFERRED:
+                    print(f"  ⏭️ Deferred large movie ({title}) so 512 MB Render worker stays fast. Auto-trying next movie...")
+                    save_large_deferred(slug)
+                else:
+                    print(f"  ⚠️ Skipping dead link ({title}) & saving to skipped catalog. Auto-trying next movie...")
+                    save_skipped(slug)
                 continue
 
             # STRICT 720p HD VERIFICATION: Inspect actual video stream dimensions

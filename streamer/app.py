@@ -648,7 +648,7 @@ async def run_one_direct_cycle():
                         flood_cooldown_sec = max(flood_cooldown_sec, min(int(m_fw.group(1)) + 15, 1800))
                     await git_commit_and_push(
                         bh_dir,
-                        ["data/movies.json", "data/telegram_cloud_uploaded.json", "data/telegram_cloud_skipped.json", "data/daily_upload_stats.json"],
+                        ["data/movies.json", "data/telegram_cloud_uploaded.json", "data/telegram_cloud_skipped.json", "data/telegram_large_deferred.json", "data/daily_upload_stats.json"],
                         "feat(website): Auto-sync uploaded movie from Render worker [skip render]",
                         "BollyHub",
                     )
