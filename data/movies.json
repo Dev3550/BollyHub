@@ -1,5 +1,75 @@
 [
   {
+    "id": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
+    "title": "Korean Kanakaraju (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt32474264/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt32474264/img",
+    "imdb": {
+      "id": "tt1796480393",
+      "rating": "5.9",
+      "title": "Korean Kanakaraju (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Merlapaka Gandhi",
+      "cast": [
+        "Varun Tej",
+        "Ritika Nayak",
+        "Sunil Varma"
+      ],
+      "genres": "Comedy, Horror, Action",
+      "summary": "Possessed by a Korean spirit, Kanakaraju must navigate his new supernatural identity to protect his family and solve the spirit's murder."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 10,
+      "post_link": "https://t.me/c/5967420430/10",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s11.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s11.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ckFhTTczdVFpQlRSMVA3bEhYRkVxdW54VEZ5NytGWEg3T2l6QU1oNWoyajlmTWNhV1ZvanRqL2VQZExIWlVJZA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Korean Kanakaraju (2026) {Hindi-Telugu} 720p HEVC [930MB]",
+        "file_id": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "korean-kanakaraju-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s10.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/10"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ckFhTTczdVFpQlRSMVA3bEhYRkVxdW54VEZ5NytGWEg3T2l6QU1oNWoyajlmTWNhV1ZvanRqL2VQZExIWlVJZA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
     "title": "Anbe Diana (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
