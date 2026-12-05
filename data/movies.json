@@ -1,5 +1,75 @@
 [
   {
+    "id": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
+    "title": "Anbe Diana (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt39300072/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt39300072/img",
+    "imdb": {
+      "id": "tt1796479793",
+      "rating": "6.1",
+      "title": "Anbe Diana (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Pari Elavazhagan",
+      "cast": [
+        "Pari Elavazhagan",
+        "Ramya Ranganathan",
+        "Chetan"
+      ],
+      "genres": "Comedy, Drama",
+      "summary": "Set in Perambur, a local Telugu youth falls for an Anglo-Indian girl, sparking a chaotic and humorous clash of cultures between their families."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 8,
+      "post_link": "https://t.me/c/5967420430/8",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s9.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s9.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=cHZUV3RqMHA2RStDaUs2TFlsQUpGS3FOM1VqQXRHK3pqd1drYVIxZlZDelk3Yit1VWsyUzBCNm9TWkIrOVhrTw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Anbe Diana (2026) {Hindi-Telugu} 720p HEVC [800MB]",
+        "file_id": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "anbe-diana-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s8.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/8"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=cHZUV3RqMHA2RStDaUs2TFlsQUpGS3FOM1VqQXRHK3pqd1drYVIxZlZDelk3Yit1VWsyUzBCNm9TWkIrOVhrTw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "bhool-chuk-maaf-2025-hindi-movie",
     "title": "Bhool Chuk Maaf (2025) Hindi Movie",
     "slug": "bhool-chuk-maaf-2025-hindi-movie",
