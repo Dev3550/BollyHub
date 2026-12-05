@@ -1,5 +1,73 @@
 [
   {
+    "id": "kaalidhar-laapata-2025-hindi-movie",
+    "title": "Kaalidhar Laapata (2025) Hindi Movie",
+    "slug": "kaalidhar-laapata-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt27866781/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt27866781/img",
+    "imdb": {
+      "id": "tt1796501461",
+      "rating": "7.6",
+      "title": "Kaalidhar Laapata (2025) Hindi Movie",
+      "director": "Madhumita Sundararaman",
+      "cast": [
+        "Abhishek Bachchan",
+        "Daivik Baghela",
+        "Mohd. Zeeshan Ayyub"
+      ],
+      "genres": "Comedy, Drama",
+      "summary": "An elderly man flees upon learning his family plans to abandon him. His life changes after meeting Ballu, an orphaned eight-year-old boy whose zest for life reawakens his spirit."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 137,
+      "post_link": "https://t.me/c/4487173033/137",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/137.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/137.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/137.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/137.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/137.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=bTE0dVhxWnlZVDlMWnQ3dWI5OFl6WC8yb0lBeWtCbFdrTkVDaXljRkppcnFiTmxrV0t4OHhtaFhzQ0s5bm0vRQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Kaalidhar Laapata (2025) Hindi 720p [950MB]",
+        "file_id": "kaalidhar-laapata-2025-hindi-movie",
+        "filecode": "kaalidhar-laapata-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/137.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/137.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/137.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/137"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=bTE0dVhxWnlZVDlMWnQ3dWI5OFl6WC8yb0lBeWtCbFdrTkVDaXljRkppcnFiTmxrV0t4OHhtaFhzQ0s5bm0vRQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "raid-2-2025-hindi-movie",
     "title": "Raid 2 (2025) Hindi Movie",
     "slug": "raid-2-2025-hindi-movie",
