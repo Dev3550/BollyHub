@@ -1,5 +1,75 @@
 [
   {
+    "id": "maharaja-hostel-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Maharaja Hostel (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "maharaja-hostel-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt43665767/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt43665767/img",
+    "imdb": {
+      "id": "tt1796502144",
+      "rating": "4.3",
+      "title": "Maharaja Hostel (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Charu Wakan",
+      "cast": [
+        "Akhil Nrd",
+        "Akhil Sha",
+        "Ann Maria"
+      ],
+      "genres": "Horror, Comedy",
+      "summary": "A group of college students settle into what seems like an ordinary hostel, but things soon take a strange turn when a series of unexplained incidents begin to unfold. As their fun-filled hostel life descends into chaos, the students and their warden are forced to face the mysterious presence lurking within Maharaja Hostel."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 138,
+      "post_link": "https://t.me/c/4487173033/138",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+        "malayalam": "https://bollyhub-streamer.onrender.com/stream/s23.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+      "malayalam": "https://bollyhub-streamer.onrender.com/stream/s23.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=MnkveUtWWi9TNkR3Yk55WEZLbTkvanVjaFZHUmZ0RHIvVnRIYTNFTExxWkxqMjd4SDY3SUVJOEJhdjRYNzZ6Lw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Maharaja Hostel (2026) {Hindi-Malayalam} 720p HEVC [750MB]",
+        "file_id": "maharaja-hostel-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "maharaja-hostel-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/138.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/138.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/138"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=MnkveUtWWi9TNkR3Yk55WEZLbTkvanVjaFZHUmZ0RHIvVnRIYTNFTExxWkxqMjd4SDY3SUVJOEJhdjRYNzZ6Lw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "kaalidhar-laapata-2025-hindi-movie",
     "title": "Kaalidhar Laapata (2025) Hindi Movie",
     "slug": "kaalidhar-laapata-2025-hindi-movie",
