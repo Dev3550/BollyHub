@@ -1,5 +1,75 @@
 [
   {
+    "id": "anbe-diana-2026-dual-audio-hindi-tamil-movie",
+    "title": "Anbe Diana (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "anbe-diana-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt39300072/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt39300072/img",
+    "imdb": {
+      "id": "tt1796478386",
+      "rating": "6.1",
+      "title": "Anbe Diana (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "Pari Elavazhagan",
+      "cast": [
+        "Pari Elavazhagan",
+        "Ramya Ranganathan",
+        "Chetan"
+      ],
+      "genres": "Comedy, Drama",
+      "summary": "Set in Perambur, a local Telugu youth falls for an Anglo-Indian girl, sparking a chaotic and humorous clash of cultures between their families."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 3,
+      "post_link": "https://t.me/c/5967420430/3",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s4.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s4.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ZVNiYzRzbmZ4bmRVUWpuYkdEeTUzd1VXQnZ4WkxCd0s2WVFyUzRxQXo3TzZxNEQxVUttWkJkaGZVek9xL1J4Zw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Anbe Diana (2026) {Hindi-Tamil} 720p HEVC [500MB]",
+        "file_id": "anbe-diana-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "anbe-diana-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s3.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/3"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ZVNiYzRzbmZ4bmRVUWpuYkdEeTUzd1VXQnZ4WkxCd0s2WVFyUzRxQXo3TzZxNEQxVUttWkJkaGZVek9xL1J4Zw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
     "title": "The Wedding Banquet (2025) Dual Audio {Hindi-English} Movie",
     "slug": "the-wedding-banquet-2025-dual-audio-hindi-english-movie",
