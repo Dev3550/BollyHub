@@ -1500,9 +1500,9 @@ def resolve_ffmpeg_exe():
         pass
     return None
 
-async def fast_upload_file(client, file_path, progress_callback=None, max_workers=2):
+async def fast_upload_file(client, file_path, progress_callback=None, max_workers=4):
     """
-    Memory-safe FastTelethon Parallel Chunk Streaming Uploader (~2.5MB peak RAM).
+    Memory-safe FastTelethon 4-worker Parallel Chunk Streaming Uploader (~4MB peak RAM).
     Uploads large video files to Telegram in 512KB chunks using bounded queue streaming.
     """
     file_size = os.path.getsize(file_path)
@@ -1516,7 +1516,7 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
     file_id = random.getrandbits(63)
     file_name = os.path.basename(file_path)
 
-    queue = asyncio.Queue(maxsize=max(2, max_workers + 1))
+    queue = asyncio.Queue(maxsize=max(4, max_workers + 2))
     uploaded_bytes = 0
     lock = asyncio.Lock()
 
@@ -1671,8 +1671,8 @@ def probe_audio_streams(file_path):
     return []
 
 async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path, caption=None):
-    """Uploads large video file up to 2GB via memory-safe 2-worker parallel MTProto."""
-    print(f"\n🚀 Initiating FastTelethon 2-Worker Stream Upload to Telegram ({chat_target})...")
+    """Uploads large video file up to 2GB via memory-safe 4-worker parallel MTProto."""
+    print(f"\n🚀 Initiating FastTelethon 4-Worker Stream Upload to Telegram ({chat_target})...")
     free_unused_ram()
     if caption is None:
         caption = format_caption(movie)
@@ -1686,7 +1686,7 @@ async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb
         if pct >= last_pct + 10:
             elapsed = time.time() - start_time
             speed = (current / (1024 * 1024)) / elapsed if elapsed > 0 else 0
-            print(f"  ⬆️ Uploading to Telegram (2-Worker Stream): {pct}% ({current / (1024*1024):.1f} MB / {total / (1024*1024):.1f} MB) @ {speed:.2f} MB/s")
+            print(f"  ⬆️ Uploading to Telegram (4-Worker Stream): {pct}% ({current / (1024*1024):.1f} MB / {total / (1024*1024):.1f} MB) @ {speed:.2f} MB/s")
             last_pct = pct
 
     # Native Telegram Video Attributes with real duration & resolution
@@ -1700,8 +1700,8 @@ async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb
         )
     ]
 
-    # Low-RAM 2-worker parallel upload (safe on 512MB Render containers)
-    input_file = await fast_upload_file(client, str(video_path), progress_callback=progress_callback, max_workers=2)
+    # Memory-safe 4-worker parallel upload (bounds queue to 6 parts = 3MB)
+    input_file = await fast_upload_file(client, str(video_path), progress_callback=progress_callback, max_workers=4)
 
     # Send video file with supports_streaming=True so Telegram enables in-app instant video streaming
     msg = await client.send_file(
