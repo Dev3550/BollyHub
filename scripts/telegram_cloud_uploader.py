@@ -1503,6 +1503,13 @@ def get_video_metadata(file_path):
 
     return duration, w, h
 
+def is_track_web_ready_aac(stream_info):
+    if not stream_info:
+        return False
+    codec = (stream_info.get("codec_name") or "").lower()
+    channels = int(stream_info.get("channels") or 2)
+    return codec == "aac" and channels <= 2
+
 def probe_audio_streams(file_path):
     """
     Returns list of audio stream dicts with index, language, title, codec, channels via ffprobe or ffmpeg fallback.
@@ -2253,27 +2260,23 @@ async def main():
                     elif "malayalam" in title.lower(): sec_lang_key = "malayalam"
                     else: sec_lang_key = "english"
 
-            # 4A. Optimize Hindi-Primary MP4 (explicitly set Track 0 Hindi as default=1, Track 1 as default=0)
+            # 4A. Optimize Hindi-Primary MP4 (use -c:a copy whenever track is already Stereo AAC -> 5s instead of 15m!)
             if ffmpeg_exe:
                 try:
-                    is_single_aac_stereo = (
-                        num_audio == 1
-                        and not is_dual_audio
-                        and (audio_streams[0].get("codec_name") or "").lower() == "aac"
-                        and int(audio_streams[0].get("channels") or 2) <= 2
-                    )
-                    if is_single_aac_stereo:
-                        print("  ⚡ Fast-Remuxing single-track Stereo AAC MP4 (No audio re-encode, FastStart)...")
-                        cmd_hin = [
-                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
-                            "-map", "0:v:0", "-map", "0:a:0",
-                            "-sn", "-dn", "-c:v", "copy", "-c:a", "copy",
-                            "-disposition:a:0", "default",
-                            "-max_muxing_queue_size", "512",
-                            "-movflags", "+faststart", "-f", "mp4", str(web_hindi_video)
-                        ]
-                    elif num_audio >= 2:
-                        print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                    hindi_ok = num_audio > hindi_idx and is_track_web_ready_aac(audio_streams[hindi_idx])
+                    sec_ok = num_audio > sec_idx and is_track_web_ready_aac(audio_streams[sec_idx])
+                    if num_audio >= 2:
+                        if hindi_ok and sec_ok:
+                            print(f"  ⚡ Fast-Remuxing Dual-Audio MP4 (Track {hindi_idx} & {sec_idx} already Stereo AAC -> copy + FastStart)...")
+                            audio_flags = ["-c:a", "copy"]
+                        else:
+                            print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                            audio_flags = [
+                                "-c:a:0", "copy" if hindi_ok else "aac",
+                                *([] if hindi_ok else ["-b:a:0", "128k", "-ac:a:0", "2"]),
+                                "-c:a:1", "copy" if sec_ok else "aac",
+                                *([] if sec_ok else ["-b:a:1", "128k", "-ac:a:1", "2"]),
+                            ]
                         cmd_hin = [
                             ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0",
@@ -2281,7 +2284,7 @@ async def main():
                             "-map", f"0:a:{sec_idx}",
                             "-sn", "-dn",
                             "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            *audio_flags,
                             "-disposition:a:0", "default",
                             "-disposition:a:1", "0",
                             "-max_muxing_queue_size", "512",
@@ -2290,13 +2293,19 @@ async def main():
                             str(web_hindi_video)
                         ]
                     else:
-                        print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                        single_ok = num_audio >= 1 and is_track_web_ready_aac(audio_streams[0])
+                        if single_ok:
+                            print("  ⚡ Fast-Remuxing single-track Stereo AAC MP4 (No audio re-encode -> copy + FastStart)...")
+                            audio_flags = ["-c:a", "copy"]
+                        else:
+                            print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                            audio_flags = ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
                         cmd_hin = [
                             ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0", "-map", "0:a?",
                             "-sn", "-dn",
                             "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            *audio_flags,
                             "-disposition:a:0", "default",
                             "-max_muxing_queue_size", "512",
                             "-movflags", "+faststart",
@@ -2327,14 +2336,16 @@ async def main():
                 sec_msg_id = None
                 if ffmpeg_exe and is_dual_audio and num_audio >= 2 and trailer_chat:
                     try:
-                        print(f"  ⚡ Optimizing {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
+                        sec_ok = num_audio > sec_idx and is_track_web_ready_aac(audio_streams[sec_idx])
+                        sec_audio_flags = ["-c:a", "copy"] if sec_ok else ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+                        print(f"  ⚡ {'Fast-Remuxing' if sec_ok else 'Optimizing'} {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
                         cmd_sec = [
                             ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{sec_idx}",
                             "-sn", "-dn",
                             "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+                            *sec_audio_flags,
                             "-disposition:a:0", "default",
                             "-max_muxing_queue_size", "512",
                             "-movflags", "+faststart",

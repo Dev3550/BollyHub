@@ -33,6 +33,7 @@ TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
 
 DIRECT_UPLOAD_ENABLED = os.environ.get("DIRECT_UPLOAD_ENABLED", "true").lower() in ("1", "true", "yes")
+BOLLY_DIRECT_ENABLED = os.environ.get("BOLLY_DIRECT_ENABLED", "true").lower() in ("1", "true", "yes")
 EXOTIC_DIRECT_ENABLED = os.environ.get("EXOTIC_DIRECT_ENABLED", "false").lower() in ("1", "true", "yes")
 DIRECT_WORK_ROOT = Path(os.environ.get("DIRECT_WORK_ROOT", "/tmp/render_upload_work"))
 WORKER_LOGS = deque(maxlen=60)
@@ -219,6 +220,8 @@ async def health_check(request):
         "telegram_state": TG_STATE,
         "github_scheduler_configured": bool(GITHUB_PAT),
         "direct_upload_enabled": DIRECT_UPLOAD_ENABLED,
+        "bolly_direct_enabled": BOLLY_DIRECT_ENABLED,
+        "exotic_direct_enabled": EXOTIC_DIRECT_ENABLED,
         "worker_state": WORKER_STATE,
     }, headers={"Access-Control-Allow-Origin": "*"})
 
@@ -534,7 +537,7 @@ async def run_one_direct_cycle():
             ex_dir = DIRECT_WORK_ROOT / "Exotic-Clean"
 
             run_exotic = pref == "exotic" or (pref == "auto" and EXOTIC_DIRECT_ENABLED)
-            run_bolly = pref in ("auto", "bolly")
+            run_bolly = pref == "bolly" or (pref == "auto" and BOLLY_DIRECT_ENABLED)
             if run_bolly:
                 await ensure_repo_synced(GITHUB_REPO, bh_dir)
                 rem_quota = bollyhub_quota_remaining(bh_dir, 15)
@@ -593,7 +596,7 @@ async def direct_cloud_worker_loop():
             if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
                 await run_one_direct_cycle()
                 bh_dir = DIRECT_WORK_ROOT / "BollyHub"
-                if bollyhub_quota_remaining(bh_dir, 15) == 0 and not EXOTIC_DIRECT_ENABLED:
+                if (not BOLLY_DIRECT_ENABLED or bollyhub_quota_remaining(bh_dir, 15) == 0) and not EXOTIC_DIRECT_ENABLED:
                     sleep_sec = 600
         except asyncio.CancelledError:
             break
@@ -609,9 +612,9 @@ async def direct_cloud_worker_loop():
 
 async def on_startup(app):
     app["tg_task"] = asyncio.create_task(init_telegram_client())
-    if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
+    if DIRECT_UPLOAD_ENABLED and GITHUB_PAT and (BOLLY_DIRECT_ENABLED or EXOTIC_DIRECT_ENABLED):
         app["worker_task"] = asyncio.create_task(direct_cloud_worker_loop())
-        worker_log("Render Direct Cloud Worker scheduled (BollyHub-only mode, starts in 25s after boot).")
+        worker_log(f"Render Direct Cloud Worker scheduled (Bolly={BOLLY_DIRECT_ENABLED}, Exotic={EXOTIC_DIRECT_ENABLED}, starts in 25s).")
     else:
         worker_log(f"Direct Cloud Worker inactive (enabled={DIRECT_UPLOAD_ENABLED}, pat={bool(GITHUB_PAT)}).")
 
