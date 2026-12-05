@@ -1,5 +1,72 @@
 [
   {
+    "id": "kaafir-2025-hindi-movie",
+    "title": "Kaafir (2025) Hindi Movie",
+    "slug": "kaafir-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://live.metahub.space/poster/medium/tt36451978/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt36451978/img",
+    "imdb": {
+      "id": "tt1796465289",
+      "rating": "6.2",
+      "title": "Kaafir (2025) Hindi Movie",
+      "director": "N/A",
+      "cast": [
+        "Dia Mirza",
+        "Mohit Raina"
+      ],
+      "genres": "Drama, Thriller",
+      "summary": "Kainaaz, a woman from Pakistan, accidentally crosses the border and is presumed to be a militant. A few years later, Vedant, an Indian journalist, seeks justice for her."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 131,
+      "post_link": "https://t.me/c/4487173033/131",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/131.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/131.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/131.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/131.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/131.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=NUJwUnlqUzZOem90d3g3aDJCQ0NqKzE0dFZqdmcya3FyWm8xV0lPQ1B3YUt0OGVKZ3FQcFA2d0gzN2MwMWc4cg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Kaafir (2025) Hindi 720p (10bit) [740MB]",
+        "file_id": "kaafir-2025-hindi-movie",
+        "filecode": "kaafir-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/131.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/131.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/131.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/131"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=NUJwUnlqUzZOem90d3g3aDJCQ0NqKzE0dFZqdmcya3FyWm8xV0lPQ1B3YUt0OGVKZ3FQcFA2d0gzN2MwMWc4cg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "kapkapiii-2025-hindi-movie",
     "title": "Kapkapiii (2025) Hindi Movie",
     "slug": "kapkapiii-2025-hindi-movie",
