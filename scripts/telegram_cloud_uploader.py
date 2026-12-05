@@ -1109,10 +1109,31 @@ def resolve_fast_dl_one(url, session=None):
 
     return None
 
+def _cf_safe_get(session, url, referer=None, allow_redirects=False, timeout=20):
+    headers = {**BROWSER_HEADERS}
+    if referer:
+        headers["Referer"] = referer
+    res = session.get(url, headers=headers, allow_redirects=allow_redirects, timeout=timeout)
+    if res.status_code in (403, 429, 503) or (res.status_code == 200 and ("Just a moment" in res.text or "cf-browser-verification" in res.text)):
+        try:
+            from curl_cffi import requests as cf_requests
+            cf_res = cf_requests.get(
+                url,
+                headers=headers,
+                impersonate="chrome",
+                allow_redirects=allow_redirects,
+                timeout=timeout,
+            )
+            if cf_res.status_code < 400 or cf_res.status_code != res.status_code:
+                return cf_res
+        except Exception:
+            pass
+    return res
+
 def resolve_single_chain(start_url, session):
     """
     Follows redirects through fastdl, gdflix, instadl, and pages.dev to obtain direct Google CDN URL.
-    Uses requests.Session to maintain cookies across Cloudflare-protected domains.
+    Uses requests.Session + curl_cffi Chrome TLS fallback for Cloudflare-protected domains.
     """
     curr = start_url
     for hop in range(8):
@@ -1121,7 +1142,7 @@ def resolve_single_chain(start_url, session):
                 direct = resolve_fast_dl_one(curr, session)
                 if direct:
                     return direct
-            res = session.get(curr, headers={**BROWSER_HEADERS, "Referer": curr}, allow_redirects=False, timeout=20)
+            res = _cf_safe_get(session, curr, referer=curr, allow_redirects=False, timeout=20)
             
             if res.status_code in (301, 302, 307, 308):
                 loc = res.headers.get("Location")
@@ -1156,7 +1177,7 @@ def resolve_single_chain(start_url, session):
                 match = re.search(r'href=[\'"]([^\'"]*instadl\.rest[^\'"]*)[\'"]', html)
                 if match:
                     inst_url = match.group(1)
-                    dl_res = session.get(inst_url, headers={**BROWSER_HEADERS, "Referer": curr}, allow_redirects=False, timeout=20)
+                    dl_res = _cf_safe_get(session, inst_url, referer=curr, allow_redirects=False, timeout=20)
                     dl_loc = dl_res.headers.get("Location")
                     if dl_loc:
                         if "url=" in dl_loc:
@@ -1183,6 +1204,7 @@ def resolve_single_chain(start_url, session):
                     continue
                 break
             else:
+                print(f"      ⚠️ Hop HTTP {res.status_code} on {curr[:55]}")
                 break
         except Exception as e:
             print(f"      ⚠️ Hop error on {curr[:45]}: {e}")
