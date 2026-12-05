@@ -1,5 +1,75 @@
 [
   {
+    "id": "unmadham-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Unmadham (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "unmadham-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt38286171/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt38286171/img",
+    "imdb": {
+      "id": "tt1796506762",
+      "rating": "7.5",
+      "title": "Unmadham (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Kiran Das",
+      "cast": [
+        "Kunchacko Boban",
+        "Siddique",
+        "Sudheesh"
+      ],
+      "genres": "Crime, Mystery, Thriller",
+      "summary": "Follows a police constable who reopens a long-forgotten case and experiences an unsettling world where he must determine if the events he's chasing are truly supernatural or something else."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 32,
+      "post_link": "https://t.me/c/5967420430/32",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+        "malayalam": "https://bollyhub-streamer.onrender.com/stream/s33.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+      "malayalam": "https://bollyhub-streamer.onrender.com/stream/s33.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=QVM0blRGRk9EeWlXL2pabGVwZmUrejU3cWd5aklxUkZjTkVjd3ZiNEJ2TGpMNU5rRmdPT2ZaT1hjaUFWa0FhNA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Unmadham (2026) {Hindi-Malayalam} 720p HEVC [800MB]",
+        "file_id": "unmadham-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "unmadham-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s32.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/32"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=QVM0blRGRk9EeWlXL2pabGVwZmUrejU3cWd5aklxUkZjTkVjd3ZiNEJ2TGpMNU5rRmdPT2ZaT1hjaUFWa0FhNA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "maa-2025-hindi-movie",
     "title": "Maa (2025) Hindi Movie",
     "slug": "maa-2025-hindi-movie",
