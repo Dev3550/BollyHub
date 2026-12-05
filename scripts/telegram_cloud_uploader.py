@@ -1353,11 +1353,23 @@ def format_caption(movie):
     )
     return caption
 
+def resolve_ffmpeg_exe():
+    exe = shutil.which("ffmpeg") or (r"d:\BollyHub\bin\ffmpeg.exe" if os.path.exists(r"d:\BollyHub\bin\ffmpeg.exe") else None)
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        cand = imageio_ffmpeg.get_ffmpeg_exe()
+        if cand and os.path.exists(cand):
+            return cand
+    except Exception:
+        pass
+    return None
+
 async def fast_upload_file(client, file_path, progress_callback=None, max_workers=4):
     """
-    FastTelethon 4-worker Parallel Chunk Streaming Uploader.
-    Uploads large video files to Telegram in 512KB chunks using 4 parallel workers.
-    Safely achieves 3x-5x speed with 0 flood wait risk.
+    Memory-safe FastTelethon 4-worker Parallel Chunk Streaming Uploader (~4MB peak RAM).
+    Uploads large video files to Telegram in 512KB chunks using bounded queue streaming.
     """
     file_size = os.path.getsize(file_path)
     part_size = 512 * 1024  # 512KB per Telegram part
@@ -1370,36 +1382,54 @@ async def fast_upload_file(client, file_path, progress_callback=None, max_worker
     file_id = random.getrandbits(63)
     file_name = os.path.basename(file_path)
 
-    sem = asyncio.Semaphore(max_workers)
+    queue = asyncio.Queue(maxsize=max(4, max_workers * 2))
     uploaded_bytes = 0
     lock = asyncio.Lock()
 
-    async def upload_worker(part_index, data):
+    async def producer():
+        with open(file_path, "rb") as f:
+            part_idx = 0
+            while True:
+                chunk = f.read(part_size)
+                if not chunk:
+                    break
+                await queue.put((part_idx, chunk))
+                part_idx += 1
+        for _ in range(max_workers):
+            await queue.put(None)
+
+    async def upload_worker():
         nonlocal uploaded_bytes
-        async with sem:
-            req = SaveBigFilePartRequest(
-                file_id=file_id,
-                file_part=part_index,
-                file_total_parts=total_parts,
-                bytes=data
-            )
-            await client(req)
+        while True:
+            item = await queue.get()
+            if item is None:
+                queue.task_done()
+                break
+            part_index, data = item
+            for attempt in range(4):
+                try:
+                    req = SaveBigFilePartRequest(
+                        file_id=file_id,
+                        file_part=part_index,
+                        file_total_parts=total_parts,
+                        bytes=data
+                    )
+                    await client(req)
+                    break
+                except Exception as e:
+                    if attempt == 3:
+                        queue.task_done()
+                        raise e
+                    await asyncio.sleep(2 * (attempt + 1))
             async with lock:
                 uploaded_bytes += len(data)
                 if progress_callback:
                     progress_callback(uploaded_bytes, file_size)
+            queue.task_done()
 
-    tasks = []
-    with open(file_path, "rb") as f:
-        part_idx = 0
-        while True:
-            chunk = f.read(part_size)
-            if not chunk:
-                break
-            tasks.append(upload_worker(part_idx, chunk))
-            part_idx += 1
-
-    await asyncio.gather(*tasks)
+    prod_task = asyncio.create_task(producer())
+    workers = [asyncio.create_task(upload_worker()) for _ in range(max_workers)]
+    await asyncio.gather(prod_task, *workers)
     return InputFileBig(id=file_id, parts=total_parts, name=file_name)
 
 def get_video_metadata(file_path):
@@ -1447,26 +1477,47 @@ def get_video_metadata(file_path):
 
 def probe_audio_streams(file_path):
     """
-    Returns list of audio stream dicts with index, language, title, codec via ffprobe.
+    Returns list of audio stream dicts with index, language, title, codec, channels via ffprobe or ffmpeg fallback.
     """
     ffprobe_exe = shutil.which("ffprobe") or (r"d:\BollyHub\bin\ffprobe.exe" if os.path.exists(r"d:\BollyHub\bin\ffprobe.exe") else None)
-    if not ffprobe_exe:
+    if ffprobe_exe:
+        try:
+            cmd = [
+                ffprobe_exe, "-v", "error",
+                "-select_streams", "a",
+                "-show_entries", "stream=index,codec_name,channels:stream_tags=language,title",
+                "-of", "json",
+                str(file_path)
+            ]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=12)
+            if res.returncode == 0:
+                data = json.loads(res.stdout)
+                return data.get("streams", [])
+        except Exception as e:
+            print(f"  ⚠️ Audio probe notice: {e}")
+
+    ffmpeg_exe = resolve_ffmpeg_exe()
+    if not ffmpeg_exe:
         return []
     try:
-        import subprocess
-        cmd = [
-            ffprobe_exe, "-v", "error",
-            "-select_streams", "a",
-            "-show_entries", "stream=index,codec_name:stream_tags=language,title",
-            "-of", "json",
-            str(file_path)
-        ]
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=12)
-        if res.returncode == 0:
-            data = json.loads(res.stdout)
-            return data.get("streams", [])
+        res = subprocess.run([ffmpeg_exe, "-i", str(file_path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=12)
+        streams = []
+        for idx, line in enumerate(res.stderr.splitlines()):
+            m = re.search(r"Stream #\d+:\d+(?:\(([^)]+)\))?[^:]*:\s*Audio:\s*([a-zA-Z0-9_]+)(?:,\s*[^,]+,\s*([^,]+))?", line)
+            if m:
+                lang = (m.group(1) or "").strip()
+                codec = (m.group(2) or "").lower().strip()
+                ch_str = (m.group(3) or "").lower()
+                channels = 2 if ("stereo" in ch_str or "mono" in ch_str) else (6 if "5.1" in ch_str else 2)
+                streams.append({
+                    "index": idx,
+                    "codec_name": codec,
+                    "channels": channels,
+                    "tags": {"language": lang, "title": ""}
+                })
+        return streams
     except Exception as e:
-        print(f"  ⚠️ Audio probe notice: {e}")
+        print(f"  ⚠️ FFmpeg audio probe fallback notice: {e}")
     return []
 
 async def upload_movie_to_telegram(client, chat_target, movie, video_path, thumb_path, caption=None):
@@ -2108,7 +2159,7 @@ async def main():
             # - Primary Hindi stream is uploaded to Main Channel (target_chat)
             # - Secondary Language stream is uploaded to Trailer Channel (trailer_chat)
             # - Website player receives both streams for seamless language switching!
-            ffmpeg_exe = shutil.which("ffmpeg") or (r"d:\BollyHub\bin\ffmpeg.exe" if os.path.exists(r"d:\BollyHub\bin\ffmpeg.exe") else None)
+            ffmpeg_exe = resolve_ffmpeg_exe()
             audio_streams = probe_audio_streams(temp_video)
             num_audio = len(audio_streams)
             is_dual_audio = num_audio >= 2 or "dual" in title.lower() or "dual" in category.lower()
@@ -2162,12 +2213,28 @@ async def main():
                     else: sec_lang_key = "english"
 
             # 4A. Optimize Hindi-Primary MP4 (explicitly set Track 0 Hindi as default=1, Track 1 as default=0)
-            if ffmpeg_exe and (shutil.which("ffmpeg") or os.path.exists(ffmpeg_exe)):
+            if ffmpeg_exe:
                 try:
-                    print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
-                    if num_audio >= 2:
+                    is_single_aac_stereo = (
+                        num_audio == 1
+                        and not is_dual_audio
+                        and (audio_streams[0].get("codec_name") or "").lower() == "aac"
+                        and int(audio_streams[0].get("channels") or 2) <= 2
+                    )
+                    if is_single_aac_stereo:
+                        print("  ⚡ Fast-Remuxing single-track Stereo AAC MP4 (No audio re-encode, FastStart)...")
                         cmd_hin = [
-                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
+                            "-map", "0:v:0", "-map", "0:a:0",
+                            "-sn", "-dn", "-c:v", "copy", "-c:a", "copy",
+                            "-disposition:a:0", "default",
+                            "-max_muxing_queue_size", "512",
+                            "-movflags", "+faststart", "-f", "mp4", str(web_hindi_video)
+                        ]
+                    elif num_audio >= 2:
+                        print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
+                        cmd_hin = [
+                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{hindi_idx}",
                             "-map", f"0:a:{sec_idx}",
@@ -2176,20 +2243,21 @@ async def main():
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
                             "-disposition:a:0", "default",
                             "-disposition:a:1", "0",
-                            "-max_muxing_queue_size", "1024",
+                            "-max_muxing_queue_size", "512",
                             "-movflags", "+faststart",
                             "-f", "mp4",
                             str(web_hindi_video)
                         ]
                     else:
+                        print(f"  ⚡ Optimizing Hindi-Primary MP4 (Track {hindi_idx} -> Web Stereo AAC + FastStart)...")
                         cmd_hin = [
-                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0", "-map", "0:a?",
                             "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
                             "-disposition:a:0", "default",
-                            "-max_muxing_queue_size", "1024",
+                            "-max_muxing_queue_size", "512",
                             "-movflags", "+faststart",
                             "-f", "mp4",
                             str(web_hindi_video)
@@ -2203,19 +2271,31 @@ async def main():
                 except Exception as fe:
                     print(f"  ⚠️ Hindi audio optimization notice: {fe}")
 
-                # 4B. If Dual Audio, Optimize SINGLE-TRACK Secondary-Only MP4 (ONLY English/Tamil track, ZERO Hindi track!)
-                if is_dual_audio and num_audio >= 2 and trailer_chat:
+            # 5. Upload Primary (Hindi) Video to Main Channel (target_chat)
+            msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
+            if web_hindi_video.exists() and upload_video_path == web_hindi_video:
+                try:
+                    web_hindi_video.unlink()
+                except Exception:
+                    pass
+            if msg_id:
+                save_posted(slug)
+                auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug))
+
+                # 4B & 5B. Build & Upload Secondary-Only MP4 AFTER Hindi file is freed (saves ~1GB temp disk!)
+                sec_msg_id = None
+                if ffmpeg_exe and is_dual_audio and num_audio >= 2 and trailer_chat:
                     try:
                         print(f"  ⚡ Optimizing {sec_lang_key.title()}-ONLY MP4 (Track {sec_idx} -> Single-Track Stereo AAC + FastStart)...")
                         cmd_sec = [
-                            ffmpeg_exe, "-y", "-i", str(temp_video),
+                            ffmpeg_exe, "-nostdin", "-y", "-threads", "1", "-i", str(temp_video),
                             "-map", "0:v:0",
                             "-map", f"0:a:{sec_idx}",
                             "-sn", "-dn",
                             "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-ac", "2",
                             "-disposition:a:0", "default",
-                            "-max_muxing_queue_size", "1024",
+                            "-max_muxing_queue_size", "512",
                             "-movflags", "+faststart",
                             "-f", "mp4",
                             str(web_sec_video)
@@ -2228,14 +2308,6 @@ async def main():
                     except Exception as fe:
                         print(f"  ⚠️ Secondary audio optimization notice: {fe}")
 
-            # 5. Upload Primary (Hindi) Video to Main Channel (target_chat)
-            msg_id = await upload_movie_to_telegram(client, target_chat, movie, upload_video_path, thumb_path)
-            if msg_id:
-                save_posted(slug)
-                auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug))
-
-                # 5B. If Dual Audio, Upload Secondary-Primary Video to Trailer/Promo Channel (trailer_chat)
-                sec_msg_id = None
                 if is_dual_audio and trailer_chat and web_sec_video.exists() and web_sec_video.stat().st_size > 1024*1024:
                     try:
                         print(f"\n📢 Uploading {sec_lang_key.title()} Dual-Audio Stream to Trailer Channel ({trailer_chat})...")
@@ -2251,6 +2323,12 @@ async def main():
                             print(f"  ✅ {sec_lang_key.title()} Stream successfully uploaded to Trailer Channel! Msg ID: {sec_msg_id}")
                     except Exception as ue:
                         print(f"  ⚠️ Secondary stream upload to trailer chat notice: {ue}")
+                    finally:
+                        if web_sec_video.exists():
+                            try:
+                                web_sec_video.unlink()
+                            except Exception:
+                                pass
 
                 # Construct Multi-Audio Streams Map for Website Web Player
                 audio_streams_map = {

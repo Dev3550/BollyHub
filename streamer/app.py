@@ -1,9 +1,14 @@
 import os
 import re
+import sys
+import json
 import time
+import shutil
 import asyncio
 import aiohttp
-from datetime import datetime, timezone
+from collections import deque
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
 from aiohttp import web
 from telethon import TelegramClient
 
@@ -26,6 +31,70 @@ DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatche
 EXOTIC_DISPATCH_STATE = {"last_dispatch_ts": 0, "last_status": "idle", "total_dispatched": 0}
 TG_STATE = {"connected": False, "last_error": None}
 TG_READY_EVENT = asyncio.Event()
+
+DIRECT_UPLOAD_ENABLED = os.environ.get("DIRECT_UPLOAD_ENABLED", "true").lower() in ("1", "true", "yes")
+DIRECT_WORK_ROOT = Path(os.environ.get("DIRECT_WORK_ROOT", "/tmp/render_upload_work"))
+WORKER_LOGS = deque(maxlen=60)
+WORKER_LOCK = asyncio.Lock()
+WORKER_WAKE = asyncio.Event()
+WORKER_STATE = {
+    "enabled": DIRECT_UPLOAD_ENABLED,
+    "active": False,
+    "current_job": "idle",
+    "last_cycle_at": None,
+    "last_error": None,
+    "bollyhub_runs": 0,
+    "exotic_runs": 0,
+    "mode_preference": "auto",  # auto | bolly | exotic
+}
+
+def worker_log(msg: str):
+    line = f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}"
+    if GITHUB_PAT:
+        line = line.replace(GITHUB_PAT, "***")
+    WORKER_LOGS.append(line)
+    print(line, flush=True)
+
+def get_system_metrics():
+    mem_total_mb, mem_avail_mb = None, None
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            info = {}
+            for line in f:
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    nums = re.findall(r"\d+", v)
+                    if nums:
+                        info[k.strip()] = int(nums[0])
+            if "MemTotal" in info:
+                mem_total_mb = round(info["MemTotal"] / 1024, 1)
+            if "MemAvailable" in info:
+                mem_avail_mb = round(info["MemAvailable"] / 1024, 1)
+    except Exception:
+        pass
+
+    tmp_free_gb = None
+    try:
+        du = shutil.disk_usage("/tmp" if os.path.exists("/tmp") else ".")
+        tmp_free_gb = round(du.free / (1024 ** 3), 2)
+    except Exception:
+        pass
+
+    ffmpeg_path = shutil.which("ffmpeg")
+    if not ffmpeg_path:
+        try:
+            import imageio_ffmpeg
+            ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            ffmpeg_path = None
+
+    return {
+        "mem_total_mb": mem_total_mb,
+        "mem_available_mb": mem_avail_mb,
+        "tmp_free_gb": tmp_free_gb,
+        "git_installed": bool(shutil.which("git")),
+        "ffmpeg_path": ffmpeg_path,
+    }
 
 # Initialize Telethon Client
 client = TelegramClient("bollyhub_streamer_session", API_ID, API_HASH)
@@ -148,11 +217,51 @@ async def health_check(request):
         "streaming_active": TG_STATE["connected"],
         "telegram_state": TG_STATE,
         "github_scheduler_configured": bool(GITHUB_PAT),
-        "dispatch_interval_sec": DISPATCH_INTERVAL_SEC,
-        "exotic_dispatch_interval_sec": EXOTIC_DISPATCH_INTERVAL_SEC,
-        "dispatch_state": DISPATCH_STATE,
-        "exotic_dispatch_state": EXOTIC_DISPATCH_STATE
+        "direct_upload_enabled": DIRECT_UPLOAD_ENABLED,
+        "worker_state": WORKER_STATE,
     }, headers={"Access-Control-Allow-Origin": "*"})
+
+async def worker_status_handler(request):
+    metrics = get_system_metrics()
+    bh_stats = None
+    ex_summary = None
+    bh_stats_file = DIRECT_WORK_ROOT / "BollyHub" / "data" / "daily_upload_stats.json"
+    if bh_stats_file.exists():
+        try:
+            bh_stats = json.loads(bh_stats_file.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    ex_map_file = DIRECT_WORK_ROOT / "Exotic-Clean" / "data" / "telegram_storage_map.json"
+    if ex_map_file.exists():
+        try:
+            ex_map = json.loads(ex_map_file.read_text(encoding="utf-8"))
+            ex_summary = {
+                "shows_started": len(ex_map),
+                "episodes_stored": sum(len(v.get("episodes", {})) for v in ex_map.values() if isinstance(v, dict)),
+            }
+        except Exception:
+            pass
+    return web.json_response({
+        "worker_state": WORKER_STATE,
+        "system": metrics,
+        "bollyhub_daily_stats": bh_stats,
+        "exotic_storage_summary": ex_summary,
+        "recent_logs": list(WORKER_LOGS),
+    }, headers={"Access-Control-Allow-Origin": "*"})
+
+async def trigger_direct_bolly_handler(request):
+    if not GITHUB_PAT:
+        return web.json_response({"ok": False, "error": "GITHUB_PAT missing"}, status=400)
+    WORKER_STATE["mode_preference"] = "bolly"
+    WORKER_WAKE.set()
+    return web.json_response({"ok": True, "queued": "bollyhub", "worker_state": WORKER_STATE}, headers={"Access-Control-Allow-Origin": "*"})
+
+async def trigger_direct_exotic_handler(request):
+    if not GITHUB_PAT:
+        return web.json_response({"ok": False, "error": "GITHUB_PAT missing"}, status=400)
+    WORKER_STATE["mode_preference"] = "exotic"
+    WORKER_WAKE.set()
+    return web.json_response({"ok": True, "queued": "exotic", "worker_state": WORKER_STATE}, headers={"Access-Control-Allow-Origin": "*"})
 
 async def trigger_upload_handler(request):
     force = request.query.get("force") == "1"
@@ -168,12 +277,21 @@ async def trigger_upload_handler(request):
     else:
         bolly_res = await dispatch_github_upload(scheduled=not force, force=force)
     exotic_res = await dispatch_exotic_storage(force=False)
-    return web.json_response({"bollyhub": bolly_res, "exotichub_storage": exotic_res}, status=200 if bolly_res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
+    if DIRECT_UPLOAD_ENABLED and (not bolly_res.get("ok") or not exotic_res.get("ok")):
+        WORKER_WAKE.set()
+    return web.json_response({
+        "bollyhub": bolly_res,
+        "exotichub_storage": exotic_res,
+        "render_direct_worker": WORKER_STATE,
+    }, status=200 if (bolly_res.get("ok") or DIRECT_UPLOAD_ENABLED) else 400, headers={"Access-Control-Allow-Origin": "*"})
 
 async def trigger_exotic_storage_handler(request):
     force = request.query.get("force") == "1"
     res = await dispatch_exotic_storage(force=force)
-    return web.json_response(res, status=200 if res.get("ok") else 400, headers={"Access-Control-Allow-Origin": "*"})
+    if DIRECT_UPLOAD_ENABLED and not res.get("ok"):
+        WORKER_STATE["mode_preference"] = "exotic"
+        WORKER_WAKE.set()
+    return web.json_response({"github_dispatch": res, "render_direct_worker": WORKER_STATE}, status=200 if (res.get("ok") or DIRECT_UPLOAD_ENABLED) else 400, headers={"Access-Control-Allow-Origin": "*"})
 
 async def trigger_repair_audio_handler(request):
     if not GITHUB_PAT:
@@ -312,39 +430,184 @@ async def init_telegram_client():
             print(f"⚠️ Telegram connect retrying in 15s: {e}")
             await asyncio.sleep(15)
 
-async def auto_dispatch_loop():
-    await asyncio.sleep(10)
-    while True:
-        try:
-            if GITHUB_PAT:
-                await dispatch_github_upload(scheduled=True)
-        except asyncio.CancelledError:
-            break
-        except Exception as e:
-            print(f"⚠️ Auto-dispatch loop error: {e}")
-        await asyncio.sleep(DISPATCH_INTERVAL_SEC)
+async def run_subproc_live(cmd: list, cwd: Path, label: str, timeout_sec: int = 2400) -> int:
+    env = os.environ.copy()
+    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        cwd=str(cwd),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
+        env=env,
+    )
+    async def _pump():
+        assert proc.stdout is not None
+        while True:
+            raw = await proc.stdout.readline()
+            if not raw:
+                break
+            txt = raw.decode("utf-8", errors="replace").rstrip()
+            if txt:
+                worker_log(f"[{label}] {txt[:220]}")
+    try:
+        await asyncio.wait_for(_pump(), timeout=timeout_sec)
+        return await proc.wait()
+    except asyncio.TimeoutError:
+        worker_log(f"[{label}] Timeout after {timeout_sec}s; terminating cleanly")
+        proc.kill()
+        await proc.wait()
+        return 124
 
-async def exotic_auto_dispatch_loop():
-    await asyncio.sleep(15)
+async def ensure_repo_synced(repo_slug: str, dest: Path):
+    DIRECT_WORK_ROOT.mkdir(parents=True, exist_ok=True)
+    url = f"https://x-access-token:{GITHUB_PAT}@github.com/{repo_slug}.git"
+    if not (dest / ".git").exists():
+        if dest.exists():
+            shutil.rmtree(dest, ignore_errors=True)
+        rc = await run_subproc_live(["git", "clone", "--depth", "1", url, str(dest)], DIRECT_WORK_ROOT, repo_slug.split("/")[-1], timeout_sec=120)
+        if rc != 0:
+            raise RuntimeError(f"git clone failed ({rc}) for {repo_slug}")
+    else:
+        await run_subproc_live(["git", "-C", str(dest), "remote", "set-url", "origin", url], dest, repo_slug.split("/")[-1], timeout_sec=30)
+        await run_subproc_live(["git", "-C", str(dest), "fetch", "origin", "main", "--depth", "1"], dest, repo_slug.split("/")[-1], timeout_sec=60)
+        await run_subproc_live(["git", "-C", str(dest), "reset", "--hard", "origin/main"], dest, repo_slug.split("/")[-1], timeout_sec=30)
+    await run_subproc_live(["git", "-C", str(dest), "config", "user.name", "BollyHub Render Worker"], dest, repo_slug.split("/")[-1], timeout_sec=20)
+    await run_subproc_live(["git", "-C", str(dest), "config", "user.email", "render-worker@users.noreply.github.com"], dest, repo_slug.split("/")[-1], timeout_sec=20)
+
+async def git_commit_and_push(dest: Path, files: list, msg: str, label: str):
+    existing = [f for f in files if (dest / f).exists()]
+    if not existing:
+        return
+    await run_subproc_live(["git", "-C", str(dest), "add"] + existing, dest, label, timeout_sec=30)
+    diff_rc = await run_subproc_live(["git", "-C", str(dest), "diff", "--staged", "--quiet"], dest, label, timeout_sec=20)
+    if diff_rc == 0:
+        worker_log(f"[{label}] No new file changes to push.")
+        return
+    await run_subproc_live(["git", "-C", str(dest), "commit", "-m", msg], dest, label, timeout_sec=30)
+    for _ in range(3):
+        await run_subproc_live(["git", "-C", str(dest), "pull", "--rebase", "origin", "main"], dest, label, timeout_sec=60)
+        rc = await run_subproc_live(["git", "-C", str(dest), "push", "origin", "main"], dest, label, timeout_sec=60)
+        if rc == 0:
+            worker_log(f"[{label}] GitHub pushed successfully!")
+            return
+        await asyncio.sleep(3)
+    worker_log(f"[{label}] Warning: git push retries failed.")
+
+def bollyhub_quota_remaining(bh_dir: Path, daily_limit: int = 15) -> int:
+    today_ist = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+    stats_file = bh_dir / "data" / "daily_upload_stats.json"
+    if not stats_file.exists():
+        return daily_limit
+    try:
+        data = json.loads(stats_file.read_text(encoding="utf-8"))
+        if data.get("date") == today_ist:
+            return max(0, daily_limit - int(data.get("auto_count", 0)))
+    except Exception:
+        pass
+    return daily_limit
+
+async def run_one_direct_cycle():
+    async with WORKER_LOCK:
+        WORKER_STATE["active"] = True
+        WORKER_STATE["last_error"] = None
+        WORKER_STATE["last_cycle_at"] = datetime.now(timezone.utc).isoformat()
+        try:
+            metrics = get_system_metrics()
+            if not metrics["git_installed"]:
+                raise RuntimeError("git binary is not installed in Render container")
+
+            pref = WORKER_STATE.get("mode_preference", "auto")
+            WORKER_STATE["mode_preference"] = "auto"
+
+            # Clean stray temp files first
+            for leftover in (
+                DIRECT_WORK_ROOT / "BollyHub" / "scripts" / "temp_cloud_movies",
+                DIRECT_WORK_ROOT / "Exotic-Clean" / "scripts" / "temp_storage_episodes",
+            ):
+                if leftover.exists():
+                    shutil.rmtree(leftover, ignore_errors=True)
+
+            bh_dir = DIRECT_WORK_ROOT / "BollyHub"
+            ex_dir = DIRECT_WORK_ROOT / "Exotic-Clean"
+
+            run_bolly = pref in ("auto", "bolly")
+            if run_bolly:
+                await ensure_repo_synced(GITHUB_REPO, bh_dir)
+                rem_quota = bollyhub_quota_remaining(bh_dir, 15)
+                tmp_free = get_system_metrics().get("tmp_free_gb") or 0
+                if rem_quota > 0 and tmp_free >= 2.2:
+                    WORKER_STATE["current_job"] = "bollyhub_movie"
+                    worker_log(f"Starting BollyHub 1-movie upload on Render (Remaining today: {rem_quota}/15 | Free tmp: {tmp_free} GB)...")
+                    await run_subproc_live(
+                        [sys.executable, "-u", "scripts/telegram_cloud_uploader.py", "--auto", "--limit", "1", "--scheduled"],
+                        bh_dir,
+                        "BollyHub",
+                        timeout_sec=2700,
+                    )
+                    WORKER_STATE["bollyhub_runs"] += 1
+                    await git_commit_and_push(
+                        bh_dir,
+                        ["data/movies.json", "data/telegram_cloud_uploaded.json", "data/telegram_cloud_skipped.json", "data/daily_upload_stats.json"],
+                        "feat(website): Auto-sync uploaded movie from Render worker",
+                        "BollyHub",
+                    )
+                elif rem_quota > 0:
+                    worker_log(f"Skipping heavy BollyHub movie because /tmp free space is {tmp_free} GB (< 2.2 GB).")
+
+            # Run 2-episode ExoticHub storage mini-batch (lightweight, fast checkpoint!)
+            if pref in ("auto", "exotic"):
+                await ensure_repo_synced(EXOTIC_REPO, ex_dir)
+                WORKER_STATE["current_job"] = "exotichub_storage"
+                worker_log("Starting ExoticHub 2-episode mini-batch on Render...")
+                await run_subproc_live(
+                    [sys.executable, "-u", "scripts/telegram_storage_uploader.py", "--max-episodes", "2", "--max-minutes", "10", "--delay", "6"],
+                    ex_dir,
+                    "ExoticHub",
+                    timeout_sec=900,
+                )
+                WORKER_STATE["exotic_runs"] += 1
+                await git_commit_and_push(
+                    ex_dir,
+                    ["data/telegram_storage_map.json", "data/telegram_storage_skipped.json"],
+                    "chore(storage): archive web series episodes via Render worker",
+                    "ExoticHub",
+                )
+        except Exception as e:
+            WORKER_STATE["last_error"] = str(e)[:240]
+            worker_log(f"Worker cycle error: {WORKER_STATE['last_error']}")
+        finally:
+            WORKER_STATE["current_job"] = "idle"
+            WORKER_STATE["active"] = False
+
+async def direct_cloud_worker_loop():
+    await asyncio.sleep(35)
     while True:
         try:
-            if GITHUB_PAT:
-                await dispatch_exotic_storage(force=False)
+            if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
+                await run_one_direct_cycle()
         except asyncio.CancelledError:
             break
         except Exception as e:
-            print(f"⚠️ Exotic 4-min loop error: {e}")
-        await asyncio.sleep(EXOTIC_DISPATCH_INTERVAL_SEC)
+            WORKER_STATE["last_error"] = str(e)[:240]
+            worker_log(f"Direct worker loop notice: {WORKER_STATE['last_error']}")
+        WORKER_WAKE.clear()
+        try:
+            await asyncio.wait_for(WORKER_WAKE.wait(), timeout=25)
+        except asyncio.TimeoutError:
+            pass
 
 async def on_startup(app):
     app["tg_task"] = asyncio.create_task(init_telegram_client())
-    if GITHUB_PAT:
-        app["dispatch_task"] = asyncio.create_task(auto_dispatch_loop())
-        app["exotic_task"] = asyncio.create_task(exotic_auto_dispatch_loop())
-        print(f"⏰ BollyHub Scheduler: {DISPATCH_INTERVAL_SEC}s | ExoticHub Storage Scheduler: {EXOTIC_DISPATCH_INTERVAL_SEC}s")
+    if DIRECT_UPLOAD_ENABLED and GITHUB_PAT:
+        app["worker_task"] = asyncio.create_task(direct_cloud_worker_loop())
+        worker_log("Render Direct Cloud Worker scheduled (starts in 35s after boot).")
+    else:
+        worker_log(f"Direct Cloud Worker inactive (enabled={DIRECT_UPLOAD_ENABLED}, pat={bool(GITHUB_PAT)}).")
 
 async def on_cleanup(app):
-    for key in ("tg_task", "dispatch_task", "exotic_task"):
+    for key in ("tg_task", "worker_task"):
         task = app.get(key)
         if task:
             task.cancel()
@@ -358,8 +621,11 @@ async def on_cleanup(app):
 def create_app():
     app = web.Application()
     app.router.add_get("/", health_check)
+    app.router.add_get("/worker-status", worker_status_handler)
     app.router.add_get("/trigger-upload", trigger_upload_handler)
     app.router.add_get("/trigger-exotic-storage", trigger_exotic_storage_handler)
+    app.router.add_get("/trigger-direct-bolly", trigger_direct_bolly_handler)
+    app.router.add_get("/trigger-direct-exotic", trigger_direct_exotic_handler)
     app.router.add_get("/trigger-repair-audio", trigger_repair_audio_handler)
     app.router.add_get("/stream/{msg_id}", stream_video)
     app.on_startup.append(on_startup)
