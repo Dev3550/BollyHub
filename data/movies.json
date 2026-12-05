@@ -1,5 +1,73 @@
 [
   {
+    "id": "bhool-chuk-maaf-2025-hindi-movie",
+    "title": "Bhool Chuk Maaf (2025) Hindi Movie",
+    "slug": "bhool-chuk-maaf-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt32058735/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt32058735/img",
+    "imdb": {
+      "id": "tt1796479246",
+      "rating": "5.8",
+      "title": "Bhool Chuk Maaf (2025) Hindi Movie",
+      "director": "Karan Sharma",
+      "cast": [
+        "Rajkummar Rao",
+        "Wamiqa Gabbi",
+        "Sanjay Mishra"
+      ],
+      "genres": "Comedy, Fantasy, Romance",
+      "summary": "Ranjan, a small-town romantic boy from Banaras, lands a government job to marry Titli but forgets his vow to Lord Shiva-only to be trapped until he fulfills his promise. A hilarious tale of love, fate, and redemption unfolds."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 7,
+      "post_link": "https://t.me/c/5967420430/7",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s7.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s7.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=S0x2d0hZU0pkM1BxWG1HaTEzd3FsZGNJN213R2dJQldqRlhMcWxnNGU5eTAyRFBZdXoxZThESlkyTnVkSlJzRA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Bhool Chuk Maaf (2025) Hindi 720p (10bit) [830MB]",
+        "file_id": "bhool-chuk-maaf-2025-hindi-movie",
+        "filecode": "bhool-chuk-maaf-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s7.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/7"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=S0x2d0hZU0pkM1BxWG1HaTEzd3FsZGNJN213R2dJQldqRlhMcWxnNGU5eTAyRFBZdXoxZThESlkyTnVkSlJzRA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "newtons-3rd-law-2026-dual-audio-hindi-telugu-movie",
     "title": "Newton’s 3rd Law (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "newtons-3rd-law-2026-dual-audio-hindi-telugu-movie",
