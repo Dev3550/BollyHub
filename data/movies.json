@@ -1,5 +1,75 @@
 [
   {
+    "id": "karmakhya-2026-dual-audio-hindi-telugu-movie",
+    "title": "Karmakhya (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "karmakhya-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt43056433/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt43056433/img",
+    "imdb": {
+      "id": "tt1796518142",
+      "rating": "6.6",
+      "title": "Karmakhya (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Abhinaya Krishna",
+      "cast": [
+        "Samaira Sri",
+        "Samuthirakani",
+        "Abhirami"
+      ],
+      "genres": "Thriller, Mystery, Horror",
+      "summary": "A mysterious visit to a grieving family pulls a young woman into a terrifying world of secrets, black magic, and haunting illusions. As disturbing events begin to blur the line between reality and nightmare, Kaamakhya finds herself trapped in a chilling chain of events rooted in a dark past that refuses to stay buried."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 55,
+      "post_link": "https://t.me/c/5967420430/55",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s56.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s56.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=V1Y0UnA2WldFb0tCYld4UmNNTUs2OHp2VHZzWnV2MUxRVTFyNEMvbFZMUGdva05jQ0NMaUlZcTY3YXFGQlJuOQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Karmakhya (2026) {Hindi-Telugu} 720p HEVC [720MB]",
+        "file_id": "karmakhya-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "karmakhya-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s55.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/55"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=V1Y0UnA2WldFb0tCYld4UmNNTUs2OHp2VHZzWnV2MUxRVTFyNEMvbFZMUGdva05jQ0NMaUlZcTY3YXFGQlJuOQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
     "title": "Modha Rathiri (2026) Dual Audio {Hindi-Tamil} Movie",
     "slug": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
