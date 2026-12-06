@@ -1,5 +1,75 @@
 [
   {
+    "id": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
+    "title": "Modha Rathiri (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt42262473/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt42262473/img",
+    "imdb": {
+      "id": "tt1796517647",
+      "rating": "8.9",
+      "title": "Modha Rathiri (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "Raja Karupasammy",
+      "cast": [
+        "Anishma Anilkumar",
+        "Sangetha Balan",
+        "Banupriya"
+      ],
+      "genres": "Comedy, Drama",
+      "summary": "Follows two strangers brought together at an unusual wedding where, in one night, too many surprises unfold and several lies are told, spiraling into chaos that changes everything."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 53,
+      "post_link": "https://t.me/c/5967420430/53",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s54.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s54.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=RXh3d3BkVXU4ZEk2SUNqd2RtaVlhQ3FxcjJvcUVmblJvRkQrZkVuTEhzdlkzOG5JaFZ5NGE2Sm5ISTc1QU1TdQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Modha Rathiri (2026) {Hindi-Tamil} 720p HEVC [840MB]",
+        "file_id": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "modha-rathiri-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s53.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/53"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=RXh3d3BkVXU4ZEk2SUNqd2RtaVlhQ3FxcjJvcUVmblJvRkQrZkVuTEhzdlkzOG5JaFZ5NGE2Sm5ISTc1QU1TdQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "vash-level-2-2025-hindi-movie",
     "title": "Vash Level 2 (2025) Hindi Movie",
     "slug": "vash-level-2-2025-hindi-movie",
