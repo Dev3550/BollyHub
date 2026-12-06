@@ -1,5 +1,75 @@
 [
   {
+    "id": "the-silent-planet-2024-dual-audio-hindi-english-movie",
+    "title": "The Silent Planet (2024) Dual Audio {Hindi-English} Movie",
+    "slug": "the-silent-planet-2024-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt28239875/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt28239875/img",
+    "imdb": {
+      "id": "tt1796521293",
+      "rating": "7.5",
+      "title": "The Silent Planet (2024) Dual Audio {Hindi-English} Movie",
+      "director": "Jeffrey St. Jules",
+      "cast": [
+        "Elias Koteas",
+        "Briana Middleton",
+        "Justin Nurse"
+      ],
+      "genres": "Sci-Fi, Thriller",
+      "summary": "Follows two inmates in the near future who are sentenced to a lifetime of hard labor on a distant planet. As things unravel, they become increasingly paranoid and start to lose a sense of who they are and their past lives."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 58,
+      "post_link": "https://t.me/c/5967420430/58",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s59.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s59.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=SXNTeElEOWlZNUhydFQySkg4cGNFZlV1ZWpFOEtpYzVYOWh4S1ZpNDJMbHowSm9mR1U5OFh0U1MvaW45eitZMw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "The Silent Planet (2024) {Hindi-English} 720p HEVC [670MB]",
+        "file_id": "the-silent-planet-2024-dual-audio-hindi-english-movie",
+        "filecode": "the-silent-planet-2024-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s58.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/58"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=SXNTeElEOWlZNUhydFQySkg4cGNFZlV1ZWpFOEtpYzVYOWh4S1ZpNDJMbHowSm9mR1U5OFh0U1MvaW45eitZMw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "karmakhya-2026-dual-audio-hindi-telugu-movie",
     "title": "Karmakhya (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "karmakhya-2026-dual-audio-hindi-telugu-movie",
