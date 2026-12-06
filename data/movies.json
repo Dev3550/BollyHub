@@ -1,5 +1,75 @@
 [
   {
+    "id": "battle-2026-dual-audio-hindi-tamil-movie",
+    "title": "Battle (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "battle-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt38890924/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt38890924/img",
+    "imdb": {
+      "id": "tt1796525230",
+      "rating": "5.9",
+      "title": "Battle (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "Narayanan",
+      "cast": [
+        "Arjun Anbudan",
+        "Aradhya",
+        "Subramaniam Siva"
+      ],
+      "genres": "Drama, Romance",
+      "summary": "Born mute until the age of ten, a boy rises to fame as a celebrated Rap singer, but the trials of love, fame, and social conflict lead him into turmoil and push him to the edge, until he discovers the true soul and purpose of his art."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 63,
+      "post_link": "https://t.me/c/5967420430/63",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s64.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s64.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=N3h1Sk80dnhHNm9lWUtPSFh2R1l1K3JLWG1qdzNhcnRJenBFc2RBdDgyZjB1aG13YVcxSCtqb0g3Z0hrN2hQZw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Battle (2026) {Hindi-Tamil} 720p HEVC [800MB]",
+        "file_id": "battle-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "battle-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s63.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/63"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=N3h1Sk80dnhHNm9lWUtPSFh2R1l1K3JLWG1qdzNhcnRJenBFc2RBdDgyZjB1aG13YVcxSCtqb0g3Z0hrN2hQZw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "aroopi-2026-dual-audio-hindi-malayalam-movie",
     "title": "Aroopi (2026) Dual Audio {Hindi-Malayalam} Movie",
     "slug": "aroopi-2026-dual-audio-hindi-malayalam-movie",
