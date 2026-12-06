@@ -1,5 +1,75 @@
 [
   {
+    "id": "kattalan-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Kattalan (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "kattalan-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt35668756/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt35668756/img",
+    "imdb": {
+      "id": "tt1796516721",
+      "rating": "6.5",
+      "title": "Kattalan (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Paul George",
+      "cast": [
+        "Antony Varghese",
+        "Sunil Varma",
+        "Dushara Vijayan"
+      ],
+      "genres": "Action, Thriller",
+      "summary": "Power-hungry forces clash in the Ivory cartel war-a fierce story of control, vengeance, and survival where compassion vanishes and only the ruthless endure."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 50,
+      "post_link": "https://t.me/c/5967420430/50",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+        "malayalam": "https://bollyhub-streamer.onrender.com/stream/s51.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+      "malayalam": "https://bollyhub-streamer.onrender.com/stream/s51.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=S0FmTnFFL0d3L3RlNXAwNDV5OWM0RzlaTERtcDR5UmRFY3JlWkgrRzhsWThSTXdYZFFRYWVHQUM5SCt0cCtjNw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Kattalan (2026) {Hindi-Malayalam} 720p HEVC [700MB]",
+        "file_id": "kattalan-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "kattalan-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s50.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/50"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=S0FmTnFFL0d3L3RlNXAwNDV5OWM0RzlaTERtcDR5UmRFY3JlWkgrRzhsWThSTXdYZFFRYWVHQUM5SCt0cCtjNw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "the-bhootnii-2025-hindi-movie",
     "title": "The Bhootnii (2025) Hindi Movie",
     "slug": "the-bhootnii-2025-hindi-movie",
