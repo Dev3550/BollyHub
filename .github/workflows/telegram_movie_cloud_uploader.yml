@@ -2,7 +2,7 @@ name: Telegram Cloud Movie Uploader (0% User Net / 0% PC)
 
 on:
   schedule:
-    # 100% Automated Auto-Pilot (runs every 30 minutes across all categories, max 15/day IST)
+    # 100% Automated Auto-Pilot (runs every 30 minutes across Main 5/day + Storage 30/day = 35/day)
     - cron: '*/30 * * * *'
 
   workflow_dispatch:
@@ -26,38 +26,56 @@ on:
         required: false
         default: '1'
       scheduled:
-        description: 'Enforce daily 15-movie auto limit? (Keep unchecked for manual upload anytime)'
+        description: 'Enforce daily 35-movie (5 Main + 30 Storage) auto limit? (Keep unchecked for manual upload anytime)'
         required: false
         default: false
         type: boolean
 
+concurrency:
+  group: bollyhub-cloud-uploader
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 jobs:
   cloud-upload-to-telegram:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
 
     steps:
       - name: Checkout BollyHub Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
 
       - name: Set up High-Performance Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install Telethon & Ultra-Fast Cryptg Engine
+      - name: Install Telethon, Cryptg, Pyaes & FFmpeg
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install telethon cryptg requests beautifulsoup4 pillow yt-dlp curl-cffi
+          pip install telethon cryptg pyaes requests beautifulsoup4 pillow yt-dlp curl-cffi imageio-ffmpeg
           if [ -n "${{ secrets.YOUTUBE_COOKIES }}" ]; then
             echo "${{ secrets.YOUTUBE_COOKIES }}" > /tmp/youtube_cookies.txt
           fi
+
+      - name: Cache Telethon Bot StringSession (Anti-FloodWait)
+        uses: actions/cache@v4
+        with:
+          path: /tmp/bollyhub_cloud_session_*.txt
+          key: bollyhub-tg-sess-${{ github.run_id }}
+          restore-keys: |
+            bollyhub-tg-sess-
 
       - name: Run Telegram Cloud Movie Uploader
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           SLUG="${{ github.event.inputs.movie_slug }}"
-          LIMIT="${{ github.event.inputs.limit || '1' }}"
+          LIMIT="${{ github.event.inputs.limit || '2' }}"
           IS_SCHEDULED="false"
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.scheduled }}" = "true" ]; then
             IS_SCHEDULED="true"
@@ -65,37 +83,45 @@ jobs:
 
           SCHED_FLAGS=""
           if [ "$IS_SCHEDULED" = "true" ] && [ -z "$SLUG" ]; then
-            SCHED_FLAGS="--scheduled --daily-limit 15"
+            SCHED_FLAGS="--scheduled --main-limit 5 --storage-limit 30 --daily-limit 35"
           fi
-          
+
           # SMART DISPATCH: If any movie slug, name, or URL is entered, prioritize it immediately!
           if [ -n "$SLUG" ]; then
             echo "🎯 Custom Movie / Search Query Requested: $SLUG"
-            python scripts/telegram_cloud_uploader.py --slug "$SLUG"
+            python -u scripts/telegram_cloud_uploader.py --slug "$SLUG"
           elif [ "$MODE" = "all" ]; then
-            python scripts/telegram_cloud_uploader.py --all
+            python -u scripts/telegram_cloud_uploader.py --all
           elif [ "$MODE" = "latest" ]; then
-            python scripts/telegram_cloud_uploader.py --latest --limit "$LIMIT" $SCHED_FLAGS
+            python -u scripts/telegram_cloud_uploader.py --latest --limit "$LIMIT" $SCHED_FLAGS
           else
-            python scripts/telegram_cloud_uploader.py --auto --limit "$LIMIT" $SCHED_FLAGS
+            python -u scripts/telegram_cloud_uploader.py --auto --limit "$LIMIT" $SCHED_FLAGS
           fi
         env:
+          PYTHONUNBUFFERED: '1'
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '37457570' }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH || 'fcd9e2be074ba2e591fbf663f4cec898' }}
           BOLLYHUB_TELEGRAM_BOT_TOKEN: ${{ secrets.BOLLYHUB_TELEGRAM_BOT_TOKEN || '9096712179:AAF2t72UJJQUnW5P12MxDphEHFfWFJd1SV4' }}
+          BOLLY_TG_SESSION: ${{ secrets.BOLLY_TG_SESSION }}
           BOLLYHUB_TELEGRAM_CHAT_ID: ${{ secrets.BOLLYHUB_TELEGRAM_CHAT_ID || '-1004487173033' }}
           BOLLYHUB_TELEGRAM_CHANNEL: ${{ secrets.BOLLYHUB_TELEGRAM_CHANNEL || 'https://t.me/+mu3upENk3GFmZTFl' }}
+          BOLLYHUB_STORAGE_CHAT_ID: ${{ secrets.BOLLYHUB_STORAGE_CHAT_ID || '-1005967420430' }}
+          BOLLYHUB_STORAGE_CHANNEL: ${{ secrets.BOLLYHUB_STORAGE_CHANNEL || 'https://t.me/+SQa3oZMjtbBmY2Vl' }}
           BOLLYHUB_TRAILER_CHAT_ID: ${{ secrets.BOLLYHUB_TRAILER_CHAT_ID || '-1005650458513' }}
           BOLLYHUB_TRAILER_CHANNEL: ${{ secrets.BOLLYHUB_TRAILER_CHANNEL || 'https://t.me/c/5650458513' }}
 
       - name: Save Uploaded & Skipped State & Sync to Website
+        if: always()
         run: |
           git config --global user.name "BollyHub Cloud Bot"
           git config --global user.email "cloudbot@bollyhub.app"
+          git fetch origin main --depth=20 || true
           git pull --rebase origin main || true
-          git add data/movies.json data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json data/daily_upload_stats.json
+          for f in data/movies.json data/telegram_cloud_uploaded.json data/telegram_cloud_skipped.json data/telegram_large_deferred.json data/daily_upload_stats.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           if ! git diff --cached --quiet; then
-            git commit -m "feat(website): Auto-sync uploaded Telegram movie to website catalog"
+            git commit -m "feat(website): Auto-sync uploaded Telegram movie to website catalog [skip render]"
             git push origin main || (git pull --rebase origin main && git push origin main) || echo "Push skipped (concurrent commit)"
           else
             echo "No changes to commit."

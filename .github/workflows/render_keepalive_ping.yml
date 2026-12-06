@@ -1,9 +1,6 @@
 name: Render Streamer Keep-Alive & 30m Upload Ping
 
 on:
-  schedule:
-    # Pings Render every 5 minutes to keep alive & trigger ExoticHub (4m) + BollyHub (30m)
-    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
