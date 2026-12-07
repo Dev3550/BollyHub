@@ -1,5 +1,75 @@
 [
   {
+    "id": "argylle-2024-dual-audio-hindi-english-movie",
+    "title": "Argylle (2024) Dual Audio {Hindi-English} Movie",
+    "slug": "argylle-2024-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt15009428/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt15009428/img",
+    "imdb": {
+      "id": "tt1796608775",
+      "rating": "5.6",
+      "title": "Argylle (2024) Dual Audio {Hindi-English} Movie",
+      "director": "Matthew Vaughn",
+      "cast": [
+        "Henry Cavill",
+        "Bryce Dallas Howard",
+        "Sam Rockwell"
+      ],
+      "genres": "Action, Adventure, Comedy",
+      "summary": "A reclusive author who writes espionage novels about a secret agent and a global spy syndicate realizes that the plot of the new book she's writing starts to mirror real-world events in real time."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 144,
+      "post_link": "https://t.me/c/4487173033/144",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s73.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s73.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=QnlQMWtXVmoyT3ZSNklMc1BGQlhPWUVIWXdOZXczRlBhT2x6bHRlakpIeWRid2ZHZXE2MWtBSTdId3N6aU14ZA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Argylle (2024) Dual Audio {Hindi-English} 720p (10bit) [1GB]",
+        "file_id": "argylle-2024-dual-audio-hindi-english-movie",
+        "filecode": "argylle-2024-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/144.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/144.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/144"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=QnlQMWtXVmoyT3ZSNklMc1BGQlhPWUVIWXdOZXczRlBhT2x6bHRlakpIeWRid2ZHZXE2MWtBSTdId3N6aU14ZA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
     "title": "Aap Jaisa Koi (2025) Multi Audio [Hindi-English-Tamil-Telugu] Movie",
     "slug": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
