@@ -1044,28 +1044,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
       <div class="video-aspect-ratio" id="player-container" data-audio-streams={audioStreamsJson} data-imdb-id={realImdbId}>
-        <!-- Floating Quick Audio & Subtitle Switchers (Only shown when Dual Audio or Subtitles exist) -->
-        {(hasDualAudio || hasSubtitles) && (
-          <div class="player-overlay-pills">
-            {hasDualAudio && (
-              <button
-                type="button"
-                class="player-pill-btn"
-                id="overlay-audio-toggle"
-                title="Change Audio Track / Language"
-                style={audioStreamKeys.length > 1 ? '' : 'display:none;'}
-              >
-                <span class="pill-icon">🔊</span> <span id="overlay-audio-txt">{formatLangLabel(displayAudioKeys[0]).name}</span>
-              </button>
-            )}
-            {hasSubtitles && (
-              <button type="button" class="player-pill-btn" id="overlay-sub-toggle" title="Turn Subtitles On / Off">
-                <span class="pill-icon">💬</span> <span id="overlay-sub-txt">Subtitles</span>
-              </button>
-            )}
-          </div>
-        )}
-
         <!-- Floating Player Toast Notification -->
         <div id="player-toast" class="player-toast"></div>
 
@@ -1165,67 +1143,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <!-- Cinema Toolbar -->
     <div class="cinema-toolbar">
       <div class="toolbar-left">
-        <!-- Audio Track Dropdown (Only shown if Dual Audio available) -->
-        {hasDualAudio && (
-          <div class="tool-dropdown-box" id="audio-dropdown-box" style={audioStreamKeys.length > 1 ? '' : 'display:none;'}>
-            <button type="button" class="tool-btn dropdown-btn" id="btn-audio-menu">
-              <span>🔊</span> <span id="toolbar-audio-txt">Audio: {formatLangLabel(displayAudioKeys[0]).name}</span> <span class="caret">▾</span>
-            </button>
-            <div class="tool-dropdown-menu" id="audio-menu">
-              <div class="menu-head">Audio Language</div>
-              {displayAudioKeys.map((key: string, idx: number) => {
-                const info = formatLangLabel(key);
-                return (
-                  <button type="button" class={`menu-opt ${idx === 0 ? 'active' : ''}`} data-lang={info.name} data-lang-key={key.toLowerCase()} data-track-idx={idx}>
-                    <span class="opt-flag">{info.flag}</span>
-                    <div class="opt-desc">
-                      <strong>{info.name}</strong>
-                      <small>{info.sub}</small>
-                    </div>
-                    <span class="opt-check">✓</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <!-- Subtitles Dropdown (Only shown if Subtitles available) -->
-        {hasSubtitles && (
-          <div class="tool-dropdown-box" id="sub-dropdown-box">
-            <button type="button" class="tool-btn dropdown-btn" id="btn-sub-menu">
-              <span>💬</span> <span id="toolbar-sub-txt">Subtitles: Off</span> <span class="caret">▾</span>
-            </button>
-            <div class="tool-dropdown-menu" id="sub-menu">
-              <div class="menu-head">Subtitles & Captions</div>
-              <button type="button" class="menu-opt active" data-sub="off">
-                <span class="opt-flag">🚫</span>
-                <div class="opt-desc">
-                  <strong>Off</strong>
-                  <small>No Subtitles</small>
-                </div>
-                <span class="opt-check">✓</span>
-              </button>
-              <button type="button" class="menu-opt" data-sub="en">
-                <span class="opt-flag">🇬🇧</span>
-                <div class="opt-desc">
-                  <strong>English CC</strong>
-                  <small>Full Subtitles</small>
-                </div>
-                <span class="opt-check">✓</span>
-              </button>
-              <button type="button" class="menu-opt" data-sub="hi">
-                <span class="opt-flag">🇮🇳</span>
-                <div class="opt-desc">
-                  <strong>Hindi Subtitles</strong>
-                  <small>हिंदी सबटाइटल्स</small>
-                </div>
-                <span class="opt-check">✓</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         <button class="tool-btn" id="btn-theater">
           <span>⛶</span> Theater Mode
         </button>
