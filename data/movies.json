@@ -1,5 +1,75 @@
 [
   {
+    "id": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
+    "title": "Jana Nayagan (2026) Dual Audio {Hindi-Tamil} Movie",
+    "slug": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt33379543/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt33379543/img",
+    "imdb": {
+      "id": "tt1796613274",
+      "rating": "7.5",
+      "title": "Jana Nayagan (2026) Dual Audio {Hindi-Tamil} Movie",
+      "director": "H. Vinoth",
+      "cast": [
+        "Joseph Vijay",
+        "Pooja Hegde",
+        "Bobby Deol"
+      ],
+      "genres": "Action, Thriller",
+      "summary": "Thalapthy Vijay is adamant about getting even with a powerful businessman who cost him money. He is prepared to square off against the formidable foe and resolve their issues amicably."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 81,
+      "post_link": "https://t.me/c/5967420430/81",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s82.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s82.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=clcyZ1JtQ3VWaDVSTE9XZzNabTNZaHN3OG1sM29IVExJYjBDbVlzV2NDY0g4aWFDY0pweklwdG91WWN4czZQOA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Jana Nayagan (2026) {Hindi-Tamil} 720p HEVC [1GB]",
+        "file_id": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
+        "filecode": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s81.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/81"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=clcyZ1JtQ3VWaDVSTE9XZzNabTNZaHN3OG1sM29IVExJYjBDbVlzV2NDY0g4aWFDY0pweklwdG91WWN4czZQOA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
     "title": "Nagabandham: The Secret Treasure (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
