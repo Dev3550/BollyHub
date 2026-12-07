@@ -1,5 +1,79 @@
 [
   {
+    "id": "inspector-zende-2025-multi-audio-hindi-english-tamil-telugu-movie",
+    "title": "Inspector Zende (2025) Multi Audio [Hindi-English-Tamil-Telugu] Movie",
+    "slug": "inspector-zende-2025-multi-audio-hindi-english-tamil-telugu-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt35076553/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt35076553/img",
+    "imdb": {
+      "id": "tt1796627277",
+      "rating": "5.8",
+      "title": "Inspector Zende (2025) Multi Audio [Hindi-English-Tamil-Telugu] Movie",
+      "director": "Chinmay Mandlekar",
+      "cast": [
+        "Manoj Bajpayee",
+        "Jim Sarbh",
+        "Sachin Khedekar"
+      ],
+      "genres": "Comedy, Crime",
+      "summary": "After escaping prison, serial killer Carl Bhojraj returns to Mumbai, where Inspector Zende pursues him to capture the elusive criminal again."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 92,
+      "post_link": "https://t.me/c/5967420430/92",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s93.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s94.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s95.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s93.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s94.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s95.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=cmtHZFJ5dlRibWkvS2U0RlFWT3laUGs1Z0dnaDFIK1ZpbEJMUzZoOVMzd0FHQkVOdk9pdWtwY3pIdWlYMHpXYQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Inspector Zende (2025) [Hindi-English-Tamil-Telugu] 720p [1.3GB]",
+        "file_id": "inspector-zende-2025-multi-audio-hindi-english-tamil-telugu-movie",
+        "filecode": "inspector-zende-2025-multi-audio-hindi-english-tamil-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s92.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/92"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=cmtHZFJ5dlRibWkvS2U0RlFWT3laUGs1Z0dnaDFIK1ZpbEJMUzZoOVMzd0FHQkVOdk9pdWtwY3pIdWlYMHpXYQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
     "title": "Sardar 2 (2026) Multi Audio {Hindi-Tamil-Telugu-Kannada-Malayalam} Movie",
     "slug": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
