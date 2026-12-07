@@ -1067,37 +1067,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
-    <!-- Web Series Episodes Bar (If Series) -->
-    {isSeries && episodes.length > 0 && (
-      <div class="episodes-container">
-        <div class="episodes-top-bar">
-          <div class="episodes-title-left">
-            <span class="ep-badge-glow">{movie.season_num ? `SEASON ${movie.season_num}` : (cleanTitle.match(/Season\s*\d+/i)?.[0]?.toUpperCase() || 'WEB SERIES')}</span>
-            <span class="ep-bar-title">Episodes (1 - {episodes.length}):</span>
-            <span class="ep-now-playing" id="ep-now-playing">Playing: {activeEp ? activeEp.title : 'Episode 01'}</span>
-          </div>
-          <span class="ep-status-pill">⚡ Instant In-Player Switching</span>
-        </div>
-        <div class="episodes-chips-wrap">
-          {episodes.map((ep: any) => (
-            <button
-              type="button"
-              class={`ep-chip-btn ${ep.episode_num === (activeEp ? activeEp.episode_num : 1) ? 'active' : ''}`}
-              data-ep-num={ep.episode_num}
-              data-stream-url={ep.stream_url}
-              data-tg-post={ep.post_link || ep.fastdl_url || ''}
-              data-ep-title={ep.title || `Episode ${ep.episode_num}`}
-              data-audio-streams={ep.audio_streams ? JSON.stringify(ep.audio_streams) : ''}
-            >
-              <span class="ep-chip-num">EP {ep.episode_num}</span>
-              <span class="ep-chip-title">{ep.title || `Episode ${ep.episode_num}`}</span>
-              <span class="ep-chip-dot"></span>
-            </button>
-          ))}
-        </div>
-      </div>
-    )}
-
     <!-- Cinema Toolbar -->
     <div class="cinema-toolbar">
       <div class="toolbar-left">

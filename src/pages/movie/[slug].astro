@@ -107,33 +107,6 @@ const pageDescription = `Download ${cleanTitle} in 480p, 720p, 1080p Full HD wit
           <strong>Storyline:</strong> {cleanText(movie.imdb?.summary) || 'No storyline summary available.'}
         </div>
 
-        <!-- Series Episodes Selector (if series) -->
-        {isSeries && episodes.length > 0 && (
-          <div style="margin: 22px 0; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--glass-border); border-radius: 14px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px;">{movie.season_num ? `SEASON ${movie.season_num}` : (cleanTitle.match(/Season\s*\d+/i)?.[0]?.toUpperCase() || 'WEB SERIES')}</span>
-                <h3 style="font-size: 17px; font-weight: 700; color: #fff; margin: 0;">Episodes ({episodes.length} Available)</h3>
-              </div>
-              <span style="font-size: 12px; color: #94a3b8;">Click any episode to start streaming</span>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;">
-              {episodes.map((ep: any) => (
-                <a
-                  href={`/watch/${slug}/?ep=${ep.episode_num}`}
-                  style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: #fff; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;"
-                >
-                  <div style="display: flex; flex-direction: column;">
-                    <span style="font-weight: 800; font-size: 13px; color: #f8fafc;">{ep.title || `Episode ${ep.episode_num}`}</span>
-                    <span style="font-size: 11px; color: #10b981; margin-top: 2px;">⚡ 720p HD Stream</span>
-                  </div>
-                  <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px;">▶ Watch</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-
         <!-- Online Streaming CTA Banner -->
         <div style="margin: 22px 0; padding: 20px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.16)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
           <div>
