@@ -1,5 +1,73 @@
 [
   {
+    "id": "arthur-the-king-2024-hindi-fan-dub-movie",
+    "title": "Arthur the King (2024) Hindi (Fan Dub) Movie",
+    "slug": "arthur-the-king-2024-hindi-fan-dub-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt10720352/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt10720352/img",
+    "imdb": {
+      "id": "tt1796614700",
+      "rating": "7.0",
+      "title": "Arthur the King (2024) Hindi (Fan Dub) Movie",
+      "director": "Simon Cellan Jones",
+      "cast": [
+        "Mark Wahlberg",
+        "Simu Liu",
+        "Juliet Rylance"
+      ],
+      "genres": "Adventure, Drama, Sport",
+      "summary": "An adventure racer adopts a stray dog named Arthur to join him in an epic endurance race."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 89,
+      "post_link": "https://t.me/c/5967420430/89",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s89.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s89.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=WjFUVEhGWnltTTU4c2k5bzdibUlzQmJ4MGt0Mk43ekJvcDkwRjZmRjBZeFZpb2Q5L29wZHZ3aVV5bjdmSm1vNA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Arthur the King (2024) Hindi (Fan Dub) 720p [1GB]",
+        "file_id": "arthur-the-king-2024-hindi-fan-dub-movie",
+        "filecode": "arthur-the-king-2024-hindi-fan-dub-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s89.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/89"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=WjFUVEhGWnltTTU4c2k5bzdibUlzQmJ4MGt0Mk43ekJvcDkwRjZmRjBZeFZpb2Q5L29wZHZ3aVV5bjdmSm1vNA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "sant-tukaram-2025-hindi-movie",
     "title": "Sant Tukaram (2025) Hindi Movie",
     "slug": "sant-tukaram-2025-hindi-movie",
