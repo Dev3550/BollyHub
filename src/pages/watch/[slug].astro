@@ -1068,7 +1068,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
                 </a>
               )}
             </div>
-            <p class="stream-note" style="margin-top: 10px;">Tip: Try Server 2 (IndStream Cloud) or use Telegram / FastDL links above.</p>
+            <p class="stream-note" style="margin-top: 10px;">Cloud stream is unavailable for this title — watch or download directly via Telegram below.</p>
           </div>
         </div>
       </div>
@@ -1236,8 +1236,9 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       fetch(ifr.src, { referrerPolicy: 'no-referrer' })
         .then((res) => {
           if (res.status === 404 && indWrap && indWrap.classList.contains('active')) {
+            if (btnPlayInPage) btnPlayInPage.style.display = 'none';
             switchServer('cinema');
-            showToast('📥', 'HDVB mirror unavailable for this title — use Telegram / FastDL below');
+            showToast('📥', 'Cloud stream unavailable for this title — use Telegram below');
           }
         })
         .catch(() => {});
