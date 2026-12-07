@@ -1,5 +1,79 @@
 [
   {
+    "id": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
+    "title": "Aap Jaisa Koi (2025) Multi Audio [Hindi-English-Tamil-Telugu] Movie",
+    "slug": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt33888131/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt33888131/img",
+    "imdb": {
+      "id": "tt1796607254",
+      "rating": "5.8",
+      "title": "Aap Jaisa Koi (2025) Multi Audio [Hindi-English-Tamil-Telugu] Movie",
+      "director": "Vivek Soni",
+      "cast": [
+        "Madhavan",
+        "Fatima Sana Shaikh",
+        "Manish Chaudhari"
+      ],
+      "genres": "Drama, Romance",
+      "summary": "Lives of two unique individuals, Shrirenu Tripathi and Madhu Bose. Embark on a journey full of unexpected twists, heartfelt moments and plenty of fun."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 143,
+      "post_link": "https://t.me/c/4487173033/143",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s70.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s71.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s72.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s70.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s71.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s72.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=TXMxb25FMEppOXZ6eHhhOW01cE5MSDNPNkwrSDlNYWVzbGZkN2J2MktQb1RKQ1lPTWlsOWh1SFBqeCtXM2ExTQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Aap Jaisa Koi (2025) [Hindi-English-Tamil-Telugu] 720p [1.3GB]",
+        "file_id": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
+        "filecode": "aap-jaisa-koi-2025-multi-audio-hindi-english-tamil-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/143.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/143.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/143"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=TXMxb25FMEppOXZ6eHhhOW01cE5MSDNPNkwrSDlNYWVzbGZkN2J2MktQb1RKQ1lPTWlsOWh1SFBqeCtXM2ExTQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "madame-web-2024-dual-audio-hindi-english-movie",
     "title": "Madame Web (2024) Dual Audio [Hindi-English] Movie",
     "slug": "madame-web-2024-dual-audio-hindi-english-movie",
