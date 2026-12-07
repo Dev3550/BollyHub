@@ -1,5 +1,75 @@
 [
   {
+    "id": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
+    "title": "Nagabandham: The Secret Treasure (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt32065777/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt32065777/img",
+    "imdb": {
+      "id": "tt1796612844",
+      "rating": "6.5",
+      "title": "Nagabandham: The Secret Treasure (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Abhishek Nama",
+      "cast": [
+        "Virat Karrna",
+        "Nabha Natesh",
+        "Daksha Nagarkar"
+      ],
+      "genres": "Drama, Fantasy, Action",
+      "summary": "A chosen warrior protects a mystical, serpent-bound Himalayan temple from those seeking to steal the power of the Brahma Kamalam, a divine relic."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 79,
+      "post_link": "https://t.me/c/5967420430/79",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s80.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s80.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=eS9hU2pLVW9oRTMzTDZOWGl1V3VvNkRaR1pQWmxqL1ZZYW5JQWI2d2JpcUx4TWtIRUNWWXVFdkVjSEs0cmV2eQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Nagabandham: The Secret Treasure (2026) {Hindi-Telugu} 720p HEVC [1GB]",
+        "file_id": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "nagabandham-the-secret-treasure-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s79.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/79"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=eS9hU2pLVW9oRTMzTDZOWGl1V3VvNkRaR1pQWmxqL1ZZYW5JQWI2d2JpcUx4TWtIRUNWWXVFdkVjSEs0cmV2eQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "sitaare-zameen-par-2025-hindi-movie",
     "title": "Sitaare Zameen Par (2025) Hindi Movie",
     "slug": "sitaare-zameen-par-2025-hindi-movie",
