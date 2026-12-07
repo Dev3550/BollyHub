@@ -1,8 +1,9 @@
-"""Fast HDVB-verified movie & series poster for BollyHub.
+"""Fast HDVB-verified movie & web series poster for BollyHub.
 
-Scrapes latest releases from Vegamovies and BollyFlix, verifies live
-playability on HDVBPlayer (geffe448mik.com) before adding, enriches metadata
-from Cinemeta/Metahub, and syncs both data/movies.json and public/data/movies.json.
+Crawls Vegamovies and BollyFlix across Bollywood, Hollywood, South Dubbed,
+and Web Series categories, verifies live playability + exact available seasons
+on HDVBPlayer (geffe448mik.com), enriches metadata via Cinemeta/Metahub,
+and updates both data/movies.json and public/data/movies.json.
 """
 
 import argparse
@@ -10,7 +11,6 @@ import html
 import json
 import os
 import re
-import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import quote_plus
 
@@ -34,23 +34,38 @@ def slugify(text: str) -> str:
     return re.sub(r"-{2,}", "-", s)[:90].strip("-")
 
 
-def clean_post_title(raw: str) -> tuple[str, str, bool]:
-    """Return (clean_title, year, is_series) from Vegamovies/BollyFlix <title>."""
+def clean_post_title(raw: str, url: str = "") -> tuple[str, str, bool]:
+    """Return (clean_title, year, is_series) cleanly formatted without scraper clutter."""
     t = html.unescape(raw or "").strip()
     t = re.sub(r"^\s*Download\s+", "", t, flags=re.I)
     t = re.sub(r"\s*[-|]\s*(Vegamovies|BollyFlix).*$", "", t, flags=re.I)
     t = re.sub(
-        r"\b(480p|720p|1080p|2160p|4K|WEB-?DL|WEBRip|HDRip|BluRay|HQ\s*HDTC|HDTC|ESub|ESubs|x264|x265|HEVC)\b",
+        r"\b(480p|720p|1080p|2160p|576p|540p|4K|WEB-?DL|WEBRip|HDRip|BluRay|HQ\s*HDTC|HDTC|CAMRip|PreDVD|Uncut|ESub|ESubs|x264|x265|HEVC|10Bit|60fps)\b",
         "",
         t,
         flags=re.I,
     )
+    t = re.sub(
+        r"\b(EP|Episode)\s*[-–:]?\s*\d+(?:\s*[-–to]+\s*\d+)?\s*(?:Added)?\b",
+        "",
+        t,
+        flags=re.I,
+    )
+    t = re.sub(r"\bALL\s+EPiSODES\b", "", t, flags=re.I)
+    t = re.sub(r"\|\s*(PrimeVideo|NetFlix|Netflix|Disney\+|JioHotStar|Hotstar|Paramount\+|Apple TV\+|Hulu|SonyLIV|Zee5)\s*(?:Series|Original)?", "", t, flags=re.I)
+    t = re.sub(r"\b(PrimeVideo|NetFlix|Disney\+|JioHotStar|Paramount\+|TV-Show)\s*(?:Series|Original)?\b", "", t, flags=re.I)
+    t = re.sub(r"[\[\(]\s*[\]\)]", "", t)
+    t = re.sub(r"(\s*[-–|]\s*){2,}", " ", t)
     t = re.sub(r"\s*[-–|]+\s*$", "", t)
     t = re.sub(r"\s{2,}", " ", t).strip(" -|")
 
     year_m = re.search(r"\b(19\d{2}|20\d{2})\b", t)
     year = year_m.group(1) if year_m else "2026"
-    is_series = bool(re.search(r"\b(season\s*\d+|s\d{1,2}|web\s*series|episode|all\s*episodes)\b", t, flags=re.I))
+    is_series = bool(
+        re.search(r"\b(season\s*\d+|s\d{1,2}|web\s*series|tv-show|series)\b", f"{t} {url}", flags=re.I)
+        or "/tv-shows/" in url.lower()
+        or "/web-series/" in url.lower()
+    )
 
     if year_m and f"({year})" not in t:
         t = re.sub(rf"\b{year}\b", f"({year})", t, count=1)
@@ -67,7 +82,7 @@ def infer_categories(text: str, is_series: bool) -> list[str]:
         cats.append("WEB SERIES")
     if any(k in low for k in ("tamil", "telugu", "malayalam", "kannada", "south")):
         cats.append("SOUTH HINDI DUBBED")
-    elif any(k in low for k in ("dual audio", "english", "spanish", "korean", "japanese", "chinese")):
+    elif any(k in low for k in ("dual audio", "english", "hollywood", "spanish", "korean", "japanese", "chinese", "finnish")):
         cats.append("HOLLYWOOD")
     else:
         cats.append("BOLLYWOOD")
@@ -97,7 +112,12 @@ def fetch_cinemeta(tt_id: str, is_series: bool) -> dict:
 def resolve_tt_from_cinemeta(title: str, year: str, is_series: bool) -> str:
     """Look up IMDb tt ID via Cinemeta catalog search when page lacks one."""
     base_name = re.sub(r"\(\d{4}\).*$", "", title).strip()
-    base_name = re.sub(r"\b(Hindi|Tamil|Telugu|Malayalam|Kannada|English|Dual Audio|Multi Audio|Movie|Full)\b.*$", "", base_name, flags=re.I).strip()
+    base_name = re.sub(
+        r"\b(Hindi|Tamil|Telugu|Malayalam|Kannada|English|Dual Audio|Multi Audio|Movie|Full)\b.*$",
+        "",
+        base_name,
+        flags=re.I,
+    ).strip()
     if len(base_name) < 2:
         return ""
     kind = "series" if is_series else "movie"
@@ -126,7 +146,7 @@ def resolve_tt_from_cinemeta(title: str, year: str, is_series: bool) -> str:
 
 
 def verify_hdvb_playable(tt_id: str) -> tuple[bool, list[str]]:
-    """Verify title returns HTTP 200 + HDVBPlayer on geffe448mik.com (no Referer)."""
+    """Verify title returns HTTP 200 + HDVBPlayer + live playlist on geffe448mik.com."""
     if not re.match(r"^tt\d{7,8}$", tt_id or ""):
         return False, []
     try:
@@ -175,37 +195,66 @@ def pick_best_poster(tt_id: str, fallback_img: str) -> tuple[str, str]:
     return poster, metahub_bg
 
 
-def collect_vegamovies_links(max_pages: int = 8) -> list[str]:
-    urls = []
-    for p in range(1, max_pages + 1):
-        page_url = "https://vegamovies25.co.in/" if p == 1 else f"https://vegamovies25.co.in/page/{p}/"
-        try:
-            r = requests.get(page_url, headers=HEADERS, timeout=10)
-            if r.status_code != 200:
-                continue
-            found = re.findall(r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html', r.text)
-            urls.extend(found)
-        except Exception:
-            continue
-    return list(dict.fromkeys(urls))
+def fetch_page_links(page_url: str, pattern: str) -> list[str]:
+    try:
+        r = requests.get(page_url, headers=HEADERS, timeout=10)
+        if r.status_code == 200:
+            return re.findall(pattern, r.text)
+    except Exception:
+        pass
+    return []
 
 
-def collect_bollyflix_links(max_pages: int = 5) -> list[str]:
-    urls = []
-    for p in range(1, max_pages + 1):
-        page_url = "https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/"
-        try:
-            r = requests.get(page_url, headers=HEADERS, timeout=10)
-            if r.status_code != 200:
-                continue
-            found = re.findall(
-                r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series)[^"\'\s<>]*/',
-                r.text,
-            )
-            urls.extend(found)
-        except Exception:
-            continue
-    return list(dict.fromkeys(urls))
+def collect_all_candidates() -> tuple[list[str], list[str]]:
+    """Collect diverse web series and movie candidate URLs from Vegamovies and BollyFlix."""
+    vm_pat = r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html'
+    bf_pat = r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series|season)[^"\'\s<>]*/'
+
+    series_pages = (
+        ["https://vegamovies25.co.in/tv-shows/web-series-hindi/"]
+        + [f"https://vegamovies25.co.in/tv-shows/web-series-hindi/page/{p}/" for p in range(2, 7)]
+        + ["https://vegamovies25.co.in/tv-shows/hindi-dubbed-tv-shows/"]
+        + [f"https://vegamovies25.co.in/tv-shows/hindi-dubbed-tv-shows/page/{p}/" for p in range(2, 7)]
+        + ["https://vegamovies25.co.in/tv-shows/"]
+        + [f"https://vegamovies25.co.in/tv-shows/page/{p}/" for p in range(2, 5)]
+    )
+    bf_series_pages = [
+        f"https://new1.bollyflix.tours/web-series/{cat}/" + (f"page/{p}/" if p > 1 else "")
+        for cat in ("netflix", "amazon-prime-video", "hotstar", "hindi-dubbed-web-series")
+        for p in range(1, 5)
+    ]
+
+    movie_pages = (
+        ["https://vegamovies25.co.in/"]
+        + [f"https://vegamovies25.co.in/page/{p}/" for p in range(2, 14)]
+        + [f"https://vegamovies25.co.in/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
+        + [f"https://vegamovies25.co.in/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
+        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 7)]
+    )
+    bf_movie_pages = [
+        "https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/"
+        for p in range(1, 10)
+    ]
+
+    series_urls = []
+    movie_urls = [
+        # Explicit Part 1 request from user
+        "https://vegamovies25.co.in/9510-mookuthi-amman-2020-hindi-tamil-dual-audio-uncut-hdrip-720p-480p.html",
+        "https://new1.bollyflix.tours/mookuthi-amman-2020-dual-audio-hindi-tamil-movie/",
+    ]
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        s_futs = [pool.submit(fetch_page_links, u, vm_pat) for u in series_pages]
+        s_futs += [pool.submit(fetch_page_links, u, bf_pat) for u in bf_series_pages]
+        m_futs = [pool.submit(fetch_page_links, u, vm_pat) for u in movie_pages]
+        m_futs += [pool.submit(fetch_page_links, u, bf_pat) for u in bf_movie_pages]
+
+        for fut in as_completed(s_futs):
+            series_urls.extend(fut.result())
+        for fut in as_completed(m_futs):
+            movie_urls.extend(fut.result())
+
+    return list(dict.fromkeys(series_urls)), list(dict.fromkeys(movie_urls))
 
 
 def scrape_and_verify_candidate(url: str) -> dict | None:
@@ -221,12 +270,8 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
     title_m = re.search(r"<title>(.*?)</title>", html_text, flags=re.S | re.I)
     if not title_m:
         return None
-    clean_title, year, is_series = clean_post_title(title_m.group(1))
+    clean_title, year, is_series = clean_post_title(title_m.group(1), url)
     if not clean_title or len(clean_title) < 4:
-        return None
-
-    # Skip incomplete single-episode posts from listing spam unless full movie/series
-    if re.search(r"\bep[- ]?\d+\s*added\b", url, flags=re.I) and "all-episodes" not in url.lower():
         return None
 
     tt_m = re.search(r"""src:\s*['"](tt\d{7,8})['"]""", html_text)
@@ -240,20 +285,25 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
     if not playable:
         return None
 
+    # Treat anything that returns Season playlists on HDVB as WEB SERIES
+    if hdvb_seasons:
+        is_series = True
+
     og_m = re.search(r'property="og:image"\s+content="([^"]+)"', html_text)
     og_img = og_m.group(1) if og_m else ""
     poster_url, backdrop_url = pick_best_poster(tt_id, og_img)
     meta = fetch_cinemeta(tt_id, is_series)
 
     if is_series and hdvb_seasons:
-        clean_title = re.sub(r"\(Season[^)]*\)|Season\s*\d+", "", clean_title, flags=re.I).strip()
-        clean_title = f"{clean_title} ({', '.join(hdvb_seasons)})"
+        base_title = re.sub(r"\(Season[^)]*\)|Season\s*\d+(?:\s*[-–to]+\s*\d+)?", "", clean_title, flags=re.I).strip(" -|")
+        base_title = re.sub(r"\bMovie\b$", "", base_title, flags=re.I).strip()
+        clean_title = f"{base_title} ({', '.join(hdvb_seasons)})"
 
     slug_base = slugify(clean_title.replace(f"({year})", f"{year}"))
     if not slug_base:
         return None
 
-    fastdl_m = re.search(r'https://dl\.fastdlserver\.site/\?id=[A-Za-z0-9_-]+', html_text)
+    fastdl_m = re.search(r"https://dl\.fastdlserver\.site/\?id=[A-Za-z0-9_-]+", html_text)
     fastdl_url = fastdl_m.group(0) if fastdl_m else ""
 
     rating = str(meta.get("imdbRating") or "7.8")
@@ -264,7 +314,7 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
     summary = meta.get("description") or f"Watch {clean_title} online in HD on BollyHub."
     cats = infer_categories(f"{clean_title} {url}", is_series)
 
-    entry = {
+    return {
         "id": slug_base,
         "title": clean_title,
         "slug": slug_base,
@@ -273,7 +323,7 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
         "poster_url": poster_url,
         "backdrop_url": meta.get("background") or backdrop_url,
         "poster": poster_url,
-        "is_series": False,  # HDVBPlayer handles episodes internally when seasons exist
+        "is_series": False,
         "imdb": {
             "id": tt_id,
             "rating": rating,
@@ -315,14 +365,39 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
             }
         ],
     }
-    return entry
+
+
+def process_pool(urls: list[str], target: int, seen_tt: set[str], seen_slug: set[str], label: str) -> list[dict]:
+    added = []
+    batch_size = 24
+    idx = 0
+    while len(added) < target and idx < len(urls):
+        batch = urls[idx : idx + batch_size]
+        idx += batch_size
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            futures = [pool.submit(scrape_and_verify_candidate, u) for u in batch]
+            for fut in as_completed(futures):
+                if len(added) >= target:
+                    break
+                res = fut.result()
+                if not res:
+                    continue
+                tt_id = res["imdb"]["id"]
+                slug = res["slug"]
+                if tt_id in seen_tt or slug in seen_slug:
+                    continue
+                seen_tt.add(tt_id)
+                seen_slug.add(slug)
+                added.append(res)
+                print(f"  [{label} {len(added)}/{target}] OK {tt_id} -> {res['title']} ({res['categories'][0]})")
+    return added
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fast HDVB-verified movie poster for BollyHub")
-    parser.add_argument("--count", type=int, default=50, help="Number of new verified movies to add")
-    parser.add_argument("--source", choices=["both", "vegamovies", "bollyflix"], default="both")
-    parser.add_argument("--dry-run", action="store_true", help="Verify without saving movies.json")
+    parser = argparse.ArgumentParser(description="Fast HDVB-verified movie & web series poster for BollyHub")
+    parser.add_argument("--series-count", type=int, default=60, help="Target new Bollywood/Hollywood web series")
+    parser.add_argument("--movies-count", type=int, default=160, help="Target new Bollywood/Hollywood movies")
+    parser.add_argument("--dry-run", action="store_true", help="Verify without writing files")
     args = parser.parse_args()
 
     with open(MOVIES_FILE, "r", encoding="utf-8") as f:
@@ -339,53 +414,36 @@ def main():
             if mm:
                 existing_imdb.add(mm.group(1))
 
-    candidate_urls = []
-    if args.source in ("both", "vegamovies"):
-        vm = collect_vegamovies_links(max_pages=9)
-        print(f"Collected {len(vm)} Vegamovies candidate URLs")
-        candidate_urls.extend(vm)
-    if args.source in ("both", "bollyflix"):
-        bf = collect_bollyflix_links(max_pages=5)
-        print(f"Collected {len(bf)} BollyFlix candidate URLs")
-        candidate_urls.extend(bf)
+    print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, Web Series)...")
+    series_urls, movie_urls = collect_all_candidates()
+    print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} movie candidates!")
 
-    added = []
     seen_tt = set(existing_imdb)
     seen_slug = set(existing_slugs)
 
-    print(f"Verifying candidates against HDVBPlayer (target: {args.count} new movies)...")
-    batch_size = 16
-    idx = 0
-    while len(added) < args.count and idx < len(candidate_urls):
-        batch = candidate_urls[idx : idx + batch_size]
-        idx += batch_size
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            futures = [pool.submit(scrape_and_verify_candidate, u) for u in batch]
-            for fut in as_completed(futures):
-                if len(added) >= args.count:
-                    break
-                res = fut.result()
-                if not res:
-                    continue
-                tt_id = res["imdb"]["id"]
-                slug = res["slug"]
-                if tt_id in seen_tt or slug in seen_slug:
-                    continue
-                seen_tt.add(tt_id)
-                seen_slug.add(slug)
-                added.append(res)
-                print(f"  [{len(added)}/{args.count}] OK {tt_id} -> {res['title']} ({res['categories'][0]})")
+    # First ensure Mookuthi Amman (Part 1, 2020) is checked upfront
+    added_movies = process_pool(movie_urls[:2], 2, seen_tt, seen_slug, "PART1")
+    added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES")
+    remaining_movie_urls = [u for u in movie_urls[2:] if u not in set(series_urls)]
+    added_movies += process_pool(
+        remaining_movie_urls,
+        max(0, args.movies_count - len(added_movies)),
+        seen_tt,
+        seen_slug,
+        "MOVIE",
+    )
 
-    print(f"\nVerified new playable movies: {len(added)}")
-    if not added or args.dry_run:
+    total_added = added_movies[:2] + added_series + added_movies[2:]
+    print(f"\nVerified total new playable posts: {len(total_added)} (Series: {len(added_series)}, Movies: {len(added_movies)})")
+    if not total_added or args.dry_run:
         return
 
-    updated = added + existing_movies
+    updated = total_added + existing_movies
     for p in (MOVIES_FILE, PUBLIC_MOVIES_FILE):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
             json.dump(updated, f, indent=2, ensure_ascii=False)
-    print(f"Saved {len(updated)} total movies to movies.json and public/data/movies.json!")
+    print(f"Saved {len(updated)} total titles to movies.json and public/data/movies.json!")
 
 
 if __name__ == "__main__":
