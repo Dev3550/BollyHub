@@ -263,11 +263,7 @@ def collect_all_candidates() -> tuple[list[str], list[str]]:
     ]
 
     series_urls = []
-    movie_urls = [
-        # Explicit Part 1 request from user
-        "https://vegamovies25.co.in/9510-mookuthi-amman-2020-hindi-tamil-dual-audio-uncut-hdrip-720p-480p.html",
-        "https://new1.bollyflix.tours/mookuthi-amman-2020-dual-audio-hindi-tamil-movie/",
-    ]
+    movie_urls = []
 
     with ThreadPoolExecutor(max_workers=10) as pool:
         s_futs = [pool.submit(fetch_page_links, u, vm_pat) for u in series_pages]
@@ -457,16 +453,48 @@ def reclassify_existing_catalog(dry_run: bool = False):
         print("Saved corrected categories to movies.json and public/data/movies.json!")
 
 
+def search_manual_candidates(query: str) -> list[str]:
+    """Search Vegamovies and BollyFlix by movie/series name."""
+    q = quote_plus((query or "").strip())
+    urls = []
+    vm_pat = r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html'
+    bf_pat = r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series|season)[^"\'\s<>]*/'
+    urls.extend(fetch_page_links(f"https://vegamovies25.co.in/index.php?do=search&subaction=search&story={q}", vm_pat)[:6])
+    urls.extend(fetch_page_links(f"https://new1.bollyflix.tours/?s={q}", bf_pat)[:6])
+    return list(dict.fromkeys(urls))
+
+
+def deploy_website():
+    """Rebuild Astro static site and deploy directly to Cloudflare Workers."""
+    import subprocess
+    env = os.environ.copy()
+    env["ASTRO_TELEMETRY_DISABLED"] = "1"
+    print("\nBuilding Astro static site...")
+    subprocess.run(["npm", "run", "build"], cwd=ROOT_DIR, env=env, check=True, shell=(os.name == "nt"))
+    print("Deploying to Cloudflare Workers...")
+    subprocess.run(
+        ["npx", "wrangler", "deploy", "--config", os.path.join(ROOT_DIR, "wrangler.jsonc")],
+        cwd=ROOT_DIR,
+        check=True,
+        shell=(os.name == "nt"),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fast HDVB-verified movie & web series poster for BollyHub")
     parser.add_argument("--series-count", type=int, default=60, help="Target new Bollywood/Hollywood web series")
     parser.add_argument("--movies-count", type=int, default=160, help="Target new Bollywood/Hollywood movies")
+    parser.add_argument("--url", nargs="+", help="One or more direct Vegamovies/BollyFlix movie/series URLs to post")
+    parser.add_argument("--name", nargs="+", help="One or more movie/series names to search and post")
     parser.add_argument("--reclassify", action="store_true", help="Fix categories across existing movies.json using Cinemeta country/language")
+    parser.add_argument("--deploy", action="store_true", help="Rebuild Astro and deploy to Cloudflare Workers after saving")
     parser.add_argument("--dry-run", action="store_true", help="Verify without writing files")
     args = parser.parse_args()
 
     if args.reclassify:
         reclassify_existing_catalog(dry_run=args.dry_run)
+        if args.deploy and not args.dry_run:
+            deploy_website()
         return
 
     with open(MOVIES_FILE, "r", encoding="utf-8") as f:
@@ -483,27 +511,30 @@ def main():
             if mm:
                 existing_imdb.add(mm.group(1))
 
-    print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, Web Series)...")
-    series_urls, movie_urls = collect_all_candidates()
-    print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} movie candidates!")
-
     seen_tt = set(existing_imdb)
     seen_slug = set(existing_slugs)
 
-    # First ensure Mookuthi Amman (Part 1, 2020) is checked upfront
-    added_movies = process_pool(movie_urls[:2], 2, seen_tt, seen_slug, "PART1")
-    added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES")
-    remaining_movie_urls = [u for u in movie_urls[2:] if u not in set(series_urls)]
-    added_movies += process_pool(
-        remaining_movie_urls,
-        max(0, args.movies_count - len(added_movies)),
-        seen_tt,
-        seen_slug,
-        "MOVIE",
-    )
+    if args.url or args.name:
+        manual_urls = list(args.url or [])
+        for q in (args.name or []):
+            print(f"Searching Vegamovies + BollyFlix for: {q}")
+            manual_urls.extend(search_manual_candidates(q))
+        manual_urls = list(dict.fromkeys(manual_urls))
+        if not manual_urls:
+            print("No matching movie/series URLs found.")
+            return
+        print(f"Checking {len(manual_urls)} candidate link(s) on HDVBPlayer...")
+        total_added = process_pool(manual_urls, len(manual_urls), seen_tt, seen_slug, "MANUAL")
+    else:
+        print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, Web Series)...")
+        series_urls, movie_urls = collect_all_candidates()
+        print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} movie candidates!")
+        added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES")
+        remaining_movie_urls = [u for u in movie_urls if u not in set(series_urls)]
+        added_movies = process_pool(remaining_movie_urls, args.movies_count, seen_tt, seen_slug, "MOVIE")
+        total_added = added_series + added_movies
 
-    total_added = added_movies[:2] + added_series + added_movies[2:]
-    print(f"\nVerified total new playable posts: {len(total_added)} (Series: {len(added_series)}, Movies: {len(added_movies)})")
+    print(f"\nVerified total new playable posts: {len(total_added)}")
     if not total_added or args.dry_run:
         return
 
@@ -513,6 +544,9 @@ def main():
         with open(p, "w", encoding="utf-8") as f:
             json.dump(updated, f, indent=2, ensure_ascii=False)
     print(f"Saved {len(updated)} total titles to movies.json and public/data/movies.json!")
+
+    if args.deploy:
+        deploy_website()
 
 
 if __name__ == "__main__":
