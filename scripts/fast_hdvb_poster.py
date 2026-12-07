@@ -75,17 +75,43 @@ def clean_post_title(raw: str, url: str = "") -> tuple[str, str, bool]:
     return t, year, is_series
 
 
-def infer_categories(text: str, is_series: bool) -> list[str]:
+def infer_categories(text: str, is_series: bool, meta: dict | None = None, page_html: str = "") -> list[str]:
     low = (text or "").lower()
+    meta = meta or {}
+    country = str(meta.get("country") or "").lower()
+    meta_lang = str(meta.get("language") or "").lower()
+    primary_lang = meta_lang.split(",")[0].strip() if meta_lang else ""
+    primary_country = country.split(",")[0].strip() if country else ""
+
+    page_low = (page_html or "").lower()
+    is_vm_bollywood = "/bollywood-movies/" in page_low or "bollywood movies" in page_low[:8000]
+    is_vm_south = "/south-indian-" in page_low or "south indian hindi dubbed" in page_low[:8000]
+
     cats = []
-    if is_series:
+    if is_series or re.search(r"\b(season\s*\d+|web\s*series|tv-show)\b", low):
         cats.append("WEB SERIES")
-    if any(k in low for k in ("tamil", "telugu", "malayalam", "kannada", "south")):
+
+    is_foreign_primary = primary_country in ("united states", "usa", "united kingdom", "uk", "canada", "australia", "france", "spain", "germany", "south korea", "korea", "japan", "china", "indonesia", "netherlands", "finland", "turkey", "czech republic", "italy")
+    south_langs = ("tamil", "telugu", "malayalam", "kannada")
+
+    if primary_lang in south_langs or (not primary_lang and any(k in low for k in south_langs)) or is_vm_south:
         cats.append("SOUTH HINDI DUBBED")
-    elif any(k in low for k in ("dual audio", "english", "hollywood", "spanish", "korean", "japanese", "chinese", "finnish")):
+    elif is_foreign_primary and primary_lang not in south_langs and primary_lang not in ("hindi", "punjabi", "marathi", "bengali", "gujarati"):
+        cats.append("HOLLYWOOD")
+    elif "india" in country:
+        cats.append("BOLLYWOOD")
+    elif any(k in low for k in ("punjabi", "marathi", "bengali", "gujarati", "bhojpuri", "urdu", "hindi audio", "bollywood")) or is_vm_bollywood:
+        if any(f in low for f in ("english", "korean", "k-drama", "japanese", "chinese", "spanish", "french", "turkish", "finnish", "arabic")):
+            cats.append("HOLLYWOOD")
+        else:
+            cats.append("BOLLYWOOD")
+    elif any(k in f"{low} {meta_lang}" for k in ("english", "hollywood", "korean", "k-drama", "japanese", "anime", "chinese", "spanish", "french", "turkish", "finnish", "arabic", "german", "russian", "italian")):
+        cats.append("HOLLYWOOD")
+    elif country and not any(c in country for c in ("india", "pakistan", "bangladesh")):
         cats.append("HOLLYWOOD")
     else:
         cats.append("BOLLYWOOD")
+
     cats.append("HD MOVIES")
     return list(dict.fromkeys(cats))
 
@@ -312,7 +338,7 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
     director = director_list[0] if isinstance(director_list, list) and director_list else "N/A"
     genres = ", ".join(meta.get("genres") or []) or "Action, Drama"
     summary = meta.get("description") or f"Watch {clean_title} online in HD on BollyHub."
-    cats = infer_categories(f"{clean_title} {url}", is_series)
+    cats = infer_categories(f"{clean_title} {url}", is_series, meta=meta, page_html=html_text)
 
     return {
         "id": slug_base,
@@ -393,12 +419,55 @@ def process_pool(urls: list[str], target: int, seen_tt: set[str], seen_slug: set
     return added
 
 
+def reclassify_existing_catalog(dry_run: bool = False):
+    """Audit all existing catalog entries via Cinemeta country/language and fix miscategorized titles."""
+    with open(MOVIES_FILE, "r", encoding="utf-8") as f:
+        movies = json.load(f)
+
+    def fix_one(idx_movie):
+        idx, m = idx_movie
+        title = m.get("title") or ""
+        slug = m.get("slug") or ""
+        old_cats = m.get("categories") or []
+        is_series = "WEB SERIES" in old_cats or bool(m.get("is_series"))
+        iid = str((m.get("imdb") or {}).get("id") or "")
+        if not re.match(r"^tt\d{7,8}$", iid) or iid.startswith("tt179"):
+            for fld in (m.get("poster_url") or "", m.get("backdrop_url") or ""):
+                mm = re.search(r"\b(tt\d{7,8})\b", fld)
+                if mm:
+                    iid = mm.group(1)
+                    break
+        meta = fetch_cinemeta(iid, is_series) if re.match(r"^tt\d{7,8}$", iid) and not iid.startswith("tt179") else {}
+        new_cats = infer_categories(f"{title} {slug}", is_series, meta=meta)
+        return idx, title, old_cats, new_cats, str(meta.get("country") or "")
+
+    changed = 0
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for idx, title, old_cats, new_cats, country in pool.map(fix_one, enumerate(movies)):
+            if old_cats != new_cats:
+                changed += 1
+                print(f"  [FIXED] {title} ({country or 'N/A'}): {old_cats} -> {new_cats}")
+                movies[idx]["categories"] = new_cats
+
+    print(f"\nReclassified {changed} / {len(movies)} entries cleanly!")
+    if changed and not dry_run:
+        for p in (MOVIES_FILE, PUBLIC_MOVIES_FILE):
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(movies, f, indent=2, ensure_ascii=False)
+        print("Saved corrected categories to movies.json and public/data/movies.json!")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fast HDVB-verified movie & web series poster for BollyHub")
     parser.add_argument("--series-count", type=int, default=60, help="Target new Bollywood/Hollywood web series")
     parser.add_argument("--movies-count", type=int, default=160, help="Target new Bollywood/Hollywood movies")
+    parser.add_argument("--reclassify", action="store_true", help="Fix categories across existing movies.json using Cinemeta country/language")
     parser.add_argument("--dry-run", action="store_true", help="Verify without writing files")
     args = parser.parse_args()
+
+    if args.reclassify:
+        reclassify_existing_catalog(dry_run=args.dry_run)
+        return
 
     with open(MOVIES_FILE, "r", encoding="utf-8") as f:
         existing_movies = json.load(f)
