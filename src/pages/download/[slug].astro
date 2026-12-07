@@ -24,13 +24,6 @@ export async function getStaticPaths() {
           params: { slug: `${movie.slug}-ep${ep.episode_num}` },
           props: { movie }
         });
-        if (movie.slug === 'the-boys-season-5') {
-          const padded = String(ep.episode_num).padStart(2, '0');
-          paths.push({
-            params: { slug: `the-boys-2026-season-5-episode-${padded}-2026-ep${padded}` },
-            props: { movie }
-          });
-        }
       }
     }
   }
@@ -56,7 +49,7 @@ const cleanTitle = cleanText(movie.title);
 const fastPoster = getFastPosterUrl(movie.poster_url);
 const category = movie.categories && movie.categories[0] ? movie.categories[0] : 'Bollywood';
 const slug = movie.slug || movie.id;
-const tgPostUrl = movie.telegram?.post_link || '';
+const tgPostUrl = movie.telegram?.post_link || movie.fastdl_url || '';
 const instantDlUrl = tgPostUrl || '#';
 const cloudUrl = tgPostUrl || '#';
 

@@ -24,13 +24,6 @@ export async function getStaticPaths() {
           params: { slug: `${movie.slug}-ep${ep.episode_num}` },
           props: { movie, currentEpisodeNum: ep.episode_num }
         });
-        if (movie.slug === 'the-boys-season-5') {
-          const padded = String(ep.episode_num).padStart(2, '0');
-          paths.push({
-            params: { slug: `the-boys-2026-season-5-episode-${padded}-2026-ep${padded}` },
-            props: { movie, currentEpisodeNum: ep.episode_num }
-          });
-        }
       }
     }
   }
@@ -107,7 +100,7 @@ const realImdbId = (posterBackdropMatch && posterBackdropMatch[1]) || validRawIm
 const hasIndStream = Boolean(realImdbId);
 
 // Download & Telegram URLs
-const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
+const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || activeEp?.fastdl_url || movie.fastdl_url || '';
 const fastdlUrl = activeEp?.fastdl_url || movie.fastdl_url || (movie.qualities && movie.qualities[0] && movie.qualities[0].fastdl_url) || '';
 const directDlUrl = tgPostUrl || fastdlUrl || directVideoUrl || '#';
 const hasDirectStream = Boolean(directVideoUrl);
@@ -1079,7 +1072,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       <div class="episodes-container">
         <div class="episodes-top-bar">
           <div class="episodes-title-left">
-            <span class="ep-badge-glow">SEASON 5</span>
+            <span class="ep-badge-glow">{movie.season_num ? `SEASON ${movie.season_num}` : (cleanTitle.match(/Season\s*\d+/i)?.[0]?.toUpperCase() || 'WEB SERIES')}</span>
             <span class="ep-bar-title">Episodes (1 - {episodes.length}):</span>
             <span class="ep-now-playing" id="ep-now-playing">Playing: {activeEp ? activeEp.title : 'Episode 01'}</span>
           </div>
@@ -1092,7 +1085,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
               class={`ep-chip-btn ${ep.episode_num === (activeEp ? activeEp.episode_num : 1) ? 'active' : ''}`}
               data-ep-num={ep.episode_num}
               data-stream-url={ep.stream_url}
-              data-tg-post={ep.post_link}
+              data-tg-post={ep.post_link || ep.fastdl_url || ''}
               data-ep-title={ep.title || `Episode ${ep.episode_num}`}
               data-audio-streams={ep.audio_streams ? JSON.stringify(ep.audio_streams) : ''}
             >
