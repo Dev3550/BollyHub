@@ -529,11 +529,13 @@ def detect_link_quality(a_tag):
         has_720 = "720p" in t
         has_480 = "480p" in t
         has_1080 = "1080p" in t
-        count = sum([has_720, has_480, has_1080])
+        has_2160 = "2160p" in t
+        count = sum([has_720, has_480, has_1080, has_2160])
         if count == 1:
             if has_720: return "720p"
             if has_1080: return "1080p"
             if has_480: return "480p"
+            if has_2160: return "2160p"
 
     # Fallback to size indication in anchor or parent text e.g. [350MB], [800MB], [1.2GB]
     size_txt = txt + " " + (parent.get_text().strip().lower() if parent else "")
@@ -585,7 +587,7 @@ def extract_from_bollyflix_html(html, page_url):
         href = a["href"].strip()
         if href in seen_urls:
             continue
-        if any(k in href.lower() for k in ["fastdlserver", "fast-dl", "gdflix", "instadl", "linksmod", "nexdrive", "drive"]):
+        if any(k in href.lower() for k in ["fastdlserver", "fast-dl", "fxlinks", "gdflix", "instadl", "linksmod", "nexdrive", "drive"]):
             q = detect_link_quality(a)
             seen_urls.add(href)
             qualities.append({
@@ -659,8 +661,8 @@ def expand_series_episodes(base_movie, referer=""):
     # Check if this could be a series / season
     is_series_title = any(k in raw_title for k in ["season", "episode", "ep-", "ep ", "series", "s0", "s1", "s2", "s3", "s4", "s5", "tv shows"]) or "series" in cat
 
-    # Only inspect landing pages (like nexdrive, linksmod, fast-dl aggregators)
-    is_landing_page = any(k in landing_url.lower() for k in ["nexdrive", "linksmod", "fast-dl.one/dl", "fastdl"])
+    # Only inspect landing pages (like fxlinks, nexdrive, linksmod, fast-dl aggregators)
+    is_landing_page = any(k in landing_url.lower() for k in ["fxlinks", "nexdrive", "linksmod", "fast-dl.one/dl", "fastdl"])
     if not (is_series_title or is_landing_page):
         return [base_movie]
 
@@ -676,36 +678,51 @@ def expand_series_episodes(base_movie, referer=""):
             is_series_title = True
 
         fastdl_links = []
+        zip_links = []
         mirror_links = []
         for a in soup.find_all("a", href=True):
             href = a["href"].strip()
+            a_txt = a.get_text(" ", strip=True).lower()
+            is_zip = any(z in a_txt for z in ["zip", "pack", "batch", "complete"])
             if any(d in href for d in ["fast-dl", "fastdl", "instadl", "g-direct"]):
-                if href not in fastdl_links:
-                    fastdl_links.append(href)
+                if is_zip:
+                    if href not in zip_links:
+                        zip_links.append(href)
+                elif href not in fastdl_links:
+                    fastdl_links.append((a.get_text(" ", strip=True), href))
             elif any(d in href for d in ["vgmlinks", "gdflix", "gdrive"]):
                 if href not in mirror_links:
                     mirror_links.append(href)
 
         # Case A: Multiple episode links found (Episode-wise release)
         if len(fastdl_links) > 1:
-            print(f"  🎬 Web Series detected: Found {len(fastdl_links)} episodes on landing page!")
+            season_num = base_movie.get("season_num")
+            print(f"  🎬 Web Series detected: Found {len(fastdl_links)} episodes on landing page" + (f" (Season {season_num})" if season_num else "") + "!")
             episodes = []
-            for i, ep_url in enumerate(fastdl_links, 1):
+            for idx, (ep_txt, ep_url) in enumerate(fastdl_links, 1):
+                ep_m = re.search(r'(?:episode|ep)[\s_-]*0*(\d+)', ep_txt, re.I)
+                ep_num = int(ep_m.group(1)) if ep_m else idx
                 m_copy = dict(base_movie)
                 m_copy["is_series"] = True
-                m_copy["episode_num"] = i
+                m_copy["episode_num"] = ep_num
                 m_copy["total_episodes"] = len(fastdl_links)
-                m_copy["episode_label"] = f"Episode {i:02d}"
-                m_copy["title"] = f"{base_movie['title']} - Episode {i:02d}"
-                m_copy["slug"] = f"{base_movie['slug']}-ep{i:02d}"
+                if season_num:
+                    m_copy["episode_label"] = f"S{int(season_num):02d} • Episode {ep_num:02d}"
+                    m_copy["title"] = f"{base_movie['title']} - Episode {ep_num:02d}"
+                    m_copy["slug"] = f"{base_movie['slug']}-ep{ep_num:02d}"
+                else:
+                    m_copy["episode_label"] = f"Episode {ep_num:02d}"
+                    m_copy["title"] = f"{base_movie['title']} - Episode {ep_num:02d}"
+                    m_copy["slug"] = f"{base_movie['slug']}-ep{ep_num:02d}"
                 m_copy["fastdlUrl"] = ep_url
                 m_copy["fastdlPagesUrl"] = ep_url
-                m_copy["fallbackUrls"] = [mirror_links[i-1]] if i-1 < len(mirror_links) else []
+                m_copy["fallbackUrls"] = [mirror_links[idx-1]] if idx-1 < len(mirror_links) else []
                 episodes.append(m_copy)
             return episodes
 
         # Case B: Single link on series landing page (Complete Season / Batch Pack)
-        elif len(fastdl_links) == 1 and is_series_title:
+        elif (len(fastdl_links) == 1 or len(zip_links) == 1) and is_series_title:
+            only_url = fastdl_links[0][1] if fastdl_links else zip_links[0]
             print(f"  📦 Complete Web Series Batch / Single Pack detected!")
             m_copy = dict(base_movie)
             m_copy["is_series"] = True
@@ -713,8 +730,8 @@ def expand_series_episodes(base_movie, referer=""):
             m_copy["episode_num"] = 1
             m_copy["episode_label"] = "Complete Season Batch"
             m_copy["title"] = f"{base_movie['title']} (Complete Season Batch)"
-            m_copy["fastdlUrl"] = fastdl_links[0]
-            m_copy["fastdlPagesUrl"] = fastdl_links[0]
+            m_copy["fastdlUrl"] = only_url
+            m_copy["fastdlPagesUrl"] = only_url
             m_copy["fallbackUrls"] = mirror_links[:1]
             return [m_copy]
 
@@ -722,6 +739,79 @@ def expand_series_episodes(base_movie, referer=""):
         print(f"  ⚠️ Landing page series expansion notice: {e}")
 
     return [base_movie]
+
+def extract_series_seasons_from_bollyflix_html(html, page_url):
+    """Detects multi-season BollyFlix pages (e.g. Season 1..5) and returns ordered season base items."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    h1 = soup.find(["h1", "h2"], class_=lambda c: c and ("entry-title" in c or "title" in c)) or soup.find("h1")
+    raw_title = h1.get_text(" ", strip=True) if h1 else ""
+    base_clean = clean_movie_title(re.sub(r'\(\s*Season\s*\d+\s*[-–]\s*\d+\s*\)', '', raw_title, flags=re.I))
+    year_num = parse_year_num(raw_title)
+    base_slug = page_url.rstrip("/").split("/")[-1].replace(".html", "").replace("download-", "")
+    poster_url = None
+    meta_img = soup.find("meta", property="og:image")
+    if meta_img and meta_img.get("content"):
+        poster_url = meta_img["content"]
+
+    season_buckets = {}
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if not any(k in href.lower() for k in ["fxlinks", "fastdlserver", "fast-dl", "gdflix", "instadl", "linksmod", "nexdrive"]):
+            continue
+        h_txt = ""
+        for hel in a.find_all_previous(["h3", "h4", "h5", "h2"], limit=3):
+            cand_t = hel.get_text(" ", strip=True)
+            if re.search(r'season\s*0*(\d+)', cand_t, re.I):
+                h_txt = cand_t
+                break
+        if not h_txt:
+            for hel in a.find_all_previous(["p", "strong"], limit=4):
+                cand_t = hel.get_text(" ", strip=True)
+                if re.search(r'season\s*0*(\d+)', cand_t, re.I):
+                    h_txt = cand_t
+                    break
+        sm = re.search(r'season\s*0*(\d+)', h_txt, re.I)
+        if not sm:
+            continue
+        s_num = int(sm.group(1))
+        q = detect_link_quality(a)
+        if q not in ("720p", "1080p"):
+            if "720p" in h_txt.lower():
+                q = "720p"
+            elif "1080p" in h_txt.lower():
+                q = "1080p"
+            else:
+                continue
+        is_10bit = ("10bit" in h_txt.lower()) or ("hevc" in h_txt.lower())
+        priority = (0 if q == "720p" else 1, 1 if is_10bit else 0)
+        season_buckets.setdefault(s_num, []).append((priority, q, href))
+
+    if len(season_buckets) < 2:
+        return []
+
+    cat = "Hollywood" if any(w in raw_title.lower() for w in ["dual", "english", "hollywood"]) else ("South Hindi Dubbed" if any(w in raw_title.lower() for w in ["south", "telugu", "tamil"]) else "Bollywood")
+    seasons = []
+    for s_num in sorted(season_buckets.keys()):
+        opts = sorted(season_buckets[s_num], key=lambda x: x[0])
+        chosen = opts[0]
+        fallbacks = [o[2] for o in opts[1:] if o[1] == chosen[1]]
+        seasons.append({
+            "slug": f"{base_slug}-s{s_num:02d}",
+            "title": f"{base_clean} (Season {s_num})",
+            "raw_title": f"{raw_title} Season {s_num}",
+            "year": str(year_num) if year_num > 1900 else "2024",
+            "year_num": year_num,
+            "category": cat,
+            "qualityName": f"{chosen[1]} HD",
+            "fastdlUrl": chosen[2],
+            "fastdlPagesUrl": chosen[2],
+            "fallbackUrls": fallbacks,
+            "poster_url": poster_url,
+            "season_num": s_num,
+            "imdb": {},
+        })
+    return seasons
 
 def extract_from_bollyspice_html(html, page_url):
     from bs4 import BeautifulSoup
@@ -934,11 +1024,22 @@ def smart_search_and_resolve_movie(raw_input, all_movies):
             if r.status_code == 200:
                 if "bollyspice.in" in raw_input:
                     movie = extract_from_bollyspice_html(r.text, raw_input)
+                    if movie and movie.get("fastdlUrl"):
+                        print(f"  ✅ Extracted movie: {movie['title']} ({movie['year']}) with {movie['qualityName']}")
+                        return expand_series_episodes(movie, referer=raw_input)
                 else:
+                    seasons = extract_series_seasons_from_bollyflix_html(r.text, raw_input)
+                    if seasons:
+                        print(f"  📺 Multi-Season Web Series detected: {len(seasons)} season(s) found! Expanding all episodes...")
+                        all_eps = []
+                        for s_item in seasons:
+                            all_eps.extend(expand_series_episodes(s_item, referer=raw_input))
+                        if all_eps:
+                            return all_eps
                     movie = extract_from_bollyflix_html(r.text, raw_input)
-                if movie and movie.get("fastdlUrl"):
-                    print(f"  ✅ Extracted movie: {movie['title']} ({movie['year']}) with {movie['qualityName']}")
-                    return expand_series_episodes(movie, referer=raw_input)
+                    if movie and movie.get("fastdlUrl"):
+                        print(f"  ✅ Extracted movie: {movie['title']} ({movie['year']}) with {movie['qualityName']}")
+                        return expand_series_episodes(movie, referer=raw_input)
         except Exception as e:
             print(f"  ⚠️ Error scraping direct webpage URL: {e}")
             
@@ -2419,6 +2520,15 @@ async def main():
     work_dir.mkdir(parents=True, exist_ok=True)
 
     target_limit = args.limit
+    if args.slug:
+        already_posted_slugs = load_posted()
+        before_len = len(candidate_pool)
+        candidate_pool = [m for m in candidate_pool if m.get("slug") not in already_posted_slugs]
+        if before_len != len(candidate_pool):
+            print(f"  ⏭️ Skipped {before_len - len(candidate_pool)} already-posted episode(s)/movie(s). Remaining: {len(candidate_pool)}")
+        if not candidate_pool:
+            print("🎉 All matching episodes/movies are already posted!")
+            return
     if args.slug and len(candidate_pool) > args.limit:
         print(f"  🎬 Web Series / Multi-Episode query detected: Expanding upload target from {args.limit} to all {len(candidate_pool)} episodes!")
         target_limit = len(candidate_pool)
