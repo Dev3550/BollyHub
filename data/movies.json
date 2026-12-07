@@ -1,5 +1,75 @@
 [
   {
+    "id": "dune-part-two-2024-dual-audio-hindi-english-movie",
+    "title": "Dune: Part Two (2024) Dual Audio {Hindi-English} Movie",
+    "slug": "dune-part-two-2024-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt15239678/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt15239678/img",
+    "imdb": {
+      "id": "tt1796611156",
+      "rating": "8.4",
+      "title": "Dune: Part Two (2024) Dual Audio {Hindi-English} Movie",
+      "director": "Denis Villeneuve",
+      "cast": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Rebecca Ferguson"
+      ],
+      "genres": "Action, Adventure, Drama",
+      "summary": "Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the universe, he endeavors to prevent a terrible fu..."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 74,
+      "post_link": "https://t.me/c/5967420430/74",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s75.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s75.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ano3Mmtwdm1ncm56NGRDUVZBMXZqRjNObWJWV25xWFZwQlpQalNZbnhpTnVwbGpvS3BabFdUVnNnMVhPZXVoMQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Dune: Part Two (2024) Dual Audio {Hindi-English} 720p (10bit) [1.1GB]",
+        "file_id": "dune-part-two-2024-dual-audio-hindi-english-movie",
+        "filecode": "dune-part-two-2024-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s74.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/74"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ano3Mmtwdm1ncm56NGRDUVZBMXZqRjNObWJWV25xWFZwQlpQalNZbnhpTnVwbGpvS3BabFdUVnNnMVhPZXVoMQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "sarzameen-2025-hindi-movie",
     "title": "Sarzameen (2025) Hindi Movie",
     "slug": "sarzameen-2025-hindi-movie",
