@@ -400,12 +400,13 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       background: #000;
       z-index: 5;
     }
-    #IndStreamPlayer, #IndStreamPlayer iframe {
+    #IndStreamPlayer, #IndStreamPlayer :global(iframe) {
       width: 100% !important;
       height: 100% !important;
       position: absolute;
       inset: 0;
       border: 0;
+      display: block;
     }
     .cinema-poster-hero {
       display: none;
@@ -1009,15 +1010,15 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     <div class="server-switcher-bar">
       <div class="server-pills-group">
         <span class="server-label">Servers:</span>
-        {hasDirectStream && (
-          <button type="button" id="srv-direct" class="srv-pill active">
-            <span>Server 1 (Telegram Stream)</span>
+        {hasIndStream && (
+          <button type="button" id="srv-indstream" class="srv-pill active">
+            <span>Server 1 (HDVB Cloud Player)</span>
+            <span class="srv-tag">Instant HD</span>
           </button>
         )}
-        {hasIndStream && (
-          <button type="button" id="srv-indstream" class={`srv-pill ${!hasDirectStream ? 'active' : ''}`}>
-            <span>Server 2 (IndStream Cloud)</span>
-            <span class="srv-tag">Fast HD</span>
+        {hasDirectStream && (
+          <button type="button" id="srv-direct" class={`srv-pill ${!hasIndStream ? 'active' : ''}`}>
+            <span>Server 2 (Telegram Stream)</span>
           </button>
         )}
         <button type="button" id="srv-cinema" class={`srv-pill ${(!hasDirectStream && !hasIndStream) ? 'active' : ''}`}>
@@ -1071,21 +1072,35 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         <!-- MODE 1: Direct HTML5 Video Player -->
         <video
           id="cinema-video"
-          class={`cinema-media-element ${hasDirectStream ? 'active' : 'hidden'}`}
+          class={`cinema-media-element ${(!hasIndStream && hasDirectStream) ? 'active' : 'hidden'}`}
           src={directVideoUrl || undefined}
           poster={fastPoster}
           controls
           playsinline
           webkit-playsinline
-          preload="metadata"
+          preload={hasIndStream ? 'none' : 'metadata'}
         >
           Your browser does not support the video tag.
         </video>
 
-        <!-- MODE 2: IndStream Zero-Bandwidth Cloud Player -->
-        <div id="indstream-wrap" class="cinema-media-element hidden">
+        <!-- MODE 2: IndStream / HDVB Zero-Bandwidth Cloud Player -->
+        <div id="indstream-wrap" class={`cinema-media-element ${hasIndStream ? 'active' : 'hidden'}`}>
           <div id="IndStreamPlayer"></div>
         </div>
+        {hasIndStream && (
+          <Fragment>
+            <script is:inline define:vars={{ realImdbId }}>
+              window.IndStreamPlayerConfigs = {
+                width: '100%',
+                height: '100%',
+                id: 'IndStreamPlayer',
+                src: realImdbId,
+                tr: false
+              };
+            </script>
+            <script is:inline src="https://allmovieland.link/player.js?v=401"></script>
+          </Fragment>
+        )}
 
         <!-- MODE 3: In-Page Interactive Poster Fallback -->
         <div
@@ -1314,31 +1329,59 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     const btnPlayInPage = document.getElementById('btn-play-in-page');
     const containerImdbEl = document.getElementById('player-container');
     const realImdbId = containerImdbEl?.getAttribute('data-imdb-id') || '';
-    let indStreamLoaded = false;
+    let indHealthChecked = false;
+
+    function createFallbackIndIframe(force = false) {
+      if (!realImdbId || !indContainer) return;
+      if (force) indContainer.innerHTML = '';
+      if (!indContainer.querySelector('iframe')) {
+        const ifr = document.createElement('iframe');
+        ifr.src = `https://geffe448mik.com/play/${encodeURIComponent(realImdbId)}`;
+        ifr.setAttribute('referrerpolicy', 'no-referrer');
+        ifr.setAttribute('allowfullscreen', 'allowfullscreen');
+        ifr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+        ifr.setAttribute('frameborder', '0');
+        indContainer.appendChild(ifr);
+      }
+      verifyIndStreamAvailability();
+    }
+
+    function verifyIndStreamAvailability() {
+      if (indHealthChecked || !realImdbId || !indContainer) return;
+      const ifr = indContainer.querySelector('iframe');
+      if (!ifr || !ifr.src) return;
+      indHealthChecked = true;
+      fetch(ifr.src, { referrerPolicy: 'no-referrer' })
+        .then((res) => {
+          if (res.status === 404 && indWrap && indWrap.classList.contains('active')) {
+            switchServer('cinema');
+            showToast('📥', 'HDVB mirror unavailable for this title — use Telegram / FastDL below');
+          }
+        })
+        .catch(() => {});
+    }
 
     function loadIndStream(forceReload = false) {
       if (!realImdbId || !indContainer) return;
-      if (indStreamLoaded && !forceReload) return;
-      indStreamLoaded = true;
-      window.IndStreamPlayerConfigs = {
-        width: '100%',
-        height: '100%',
-        id: 'IndStreamPlayer',
-        src: realImdbId,
-        tr: false
-      };
       if (forceReload) {
-        indContainer.innerHTML = '';
-        const oldScript = document.getElementById('indstream-player-js');
-        if (oldScript) oldScript.remove();
+        indHealthChecked = false;
+        const ifr = indContainer.querySelector('iframe');
+        if (ifr && ifr.src) {
+          const cur = ifr.src;
+          ifr.src = 'about:blank';
+          setTimeout(() => { ifr.src = cur; }, 80);
+          return;
+        }
+        createFallbackIndIframe(true);
+        return;
       }
-      if (!document.getElementById('indstream-player-js')) {
-        const s = document.createElement('script');
-        s.id = 'indstream-player-js';
-        s.src = 'https://allmovieland.link/player.js?v=401';
-        s.async = true;
-        document.body.appendChild(s);
-      }
+      setTimeout(() => {
+        if (!indContainer.querySelector('iframe')) {
+          createFallbackIndIframe(false);
+        } else {
+          verifyIndStreamAvailability();
+        }
+      }, 1200);
     }
 
     function switchServer(target, isAutoFallback = false) {
@@ -1373,7 +1416,7 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         indWrap.classList.add('active');
         loadIndStream(false);
         if (isAutoFallback) {
-          showToast('⚡', 'Auto-switched to IndStream Cloud Server');
+          showToast('⚡', 'Auto-switched to HDVB Cloud Server');
         }
       } else if (target === 'earnvid' && iframeEl) {
         srvEarnvid?.classList.add('active');
@@ -1405,12 +1448,17 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
 
     if (videoEl) {
       videoEl.addEventListener('error', handleDirectStreamFailure);
-      if (videoEl.error) {
+      if (videoEl.error && videoEl.classList.contains('active')) {
         handleDirectStreamFailure();
       }
     }
-    if ((!videoEl || !videoEl.getAttribute('src')) && realImdbId) {
-      switchServer('indstream', false);
+    if (realImdbId && indWrap && indWrap.classList.contains('active')) {
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => loadIndStream(false), 400);
+      });
+      if (document.readyState !== 'loading') {
+        setTimeout(() => loadIndStream(false), 400);
+      }
     }
 
     window.addEventListener('message', (event) => {
