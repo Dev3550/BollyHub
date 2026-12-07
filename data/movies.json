@@ -1,5 +1,75 @@
 [
   {
+    "id": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
+    "title": "Sardar 2 (2026) Multi Audio {Hindi-Tamil-Telugu-Kannada-Malayalam} Movie",
+    "slug": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt28541577/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt28541577/img",
+    "imdb": {
+      "id": "tt1796616638",
+      "rating": "7.5",
+      "title": "Sardar 2 (2026) Multi Audio {Hindi-Tamil-Telugu-Kannada-Malayalam} Movie",
+      "director": "P.S. Mithran",
+      "cast": [
+        "Rajisha Vijayan",
+        "Karthi",
+        "Malavika Mohanan"
+      ],
+      "genres": "South Hindi Dubbed, Action, Drama",
+      "summary": "Watch Sardar 2 (2026) Multi Audio {Hindi-Tamil-Telugu-Kannada-Malayalam} Movie in Full HD online with zero buffering on BollyHub."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 90,
+      "post_link": "https://t.me/c/5967420430/90",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+        "tamil": "https://bollyhub-streamer.onrender.com/stream/s91.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+      "tamil": "https://bollyhub-streamer.onrender.com/stream/s91.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=SUY3TFJnNTRadWhUMk1IeFVrZ2N2WWZzSStXWlByOUN1THhKUU13bHUzbHZTdlRsdm5JMm9kUVRuWUhEZVZCTw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Sardar 2 (2026) {Hindi-Tamil} 720p (10bit) [1.4GB]",
+        "file_id": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
+        "filecode": "sardar-2-2026-multi-audio-hindi-tamil-telugu-kannada-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s90.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/90"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=SUY3TFJnNTRadWhUMk1IeFVrZ2N2WWZzSStXWlByOUN1THhKUU13bHUzbHZTdlRsdm5JMm9kUVRuWUhEZVZCTw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "arthur-the-king-2024-hindi-fan-dub-movie",
     "title": "Arthur the King (2024) Hindi (Fan Dub) Movie",
     "slug": "arthur-the-king-2024-hindi-fan-dub-movie",
