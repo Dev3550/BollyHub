@@ -1,5 +1,75 @@
 [
   {
+    "id": "mension-house-mallesh-2026-dual-audio-hindi-telugu-movie",
+    "title": "Mension House Mallesh (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "mension-house-mallesh-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt33610673/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt33610673/img",
+    "imdb": {
+      "id": "tt1796614222",
+      "rating": "5.7",
+      "title": "Mension House Mallesh (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Bala Satish",
+      "cast": [
+        "Maganti Srinath",
+        "Gayathri Ramana",
+        "Kamakshi Bhaskarla"
+      ],
+      "genres": "Comedy, Drama",
+      "summary": "In a quiet village where gossip spreads faster than the wind, a swaggering young man becomes the talk of the town after his wedding night sparks unexpected rumours. What follows is a hilarious chain of misunderstandings, ego clashes, and small-town chaos. Mension House Mallesh is a lively rural entertainer packed with satire and nonstop laughter."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 86,
+      "post_link": "https://t.me/c/5967420430/86",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+        "telugu": "https://bollyhub-streamer.onrender.com/stream/s87.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+      "telugu": "https://bollyhub-streamer.onrender.com/stream/s87.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=bGh4ZEpaSHZTWUVyZ3ZBU2VycHBFVFBFQmJMZlNoSXRCbXBtU2RQb1U5V3p3clhLdlFMNGhsYVlDSnp4VGswZA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Mension House Mallesh (2026) {Hindi-Telugu} 720p HEVC [800MB]",
+        "file_id": "mension-house-mallesh-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "mension-house-mallesh-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s86.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/86"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=bGh4ZEpaSHZTWUVyZ3ZBU2VycHBFVFBFQmJMZlNoSXRCbXBtU2RQb1U5V3p3clhLdlFMNGhsYVlDSnp4VGswZA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "godari-gattupaina-2026-dual-audio-hindi-telugu-movie",
     "title": "Godari Gattupaina (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "godari-gattupaina-2026-dual-audio-hindi-telugu-movie",
