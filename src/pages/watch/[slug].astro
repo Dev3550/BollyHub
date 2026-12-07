@@ -99,9 +99,17 @@ function formatLangLabel(key: string) {
 }
 const displayAudioKeys = audioStreamKeys.length > 1 ? audioStreamKeys : ['hindi', 'english'];
 
+// Real 7-8 digit IMDb ID for Zero-Bandwidth IndStream fallback (exclude fake 10-digit tt179... timestamps)
+const posterBackdropMatch = `${movie.poster_url || ''} ${movie.backdrop_url || ''}`.match(/\b(tt\d{7,8})\b/i);
+const rawImdbId = String(movie.imdb?.id || '').trim();
+const validRawImdbId = /^tt\d{7,8}$/i.test(rawImdbId) && !rawImdbId.startsWith('tt179') ? rawImdbId : '';
+const realImdbId = (posterBackdropMatch && posterBackdropMatch[1]) || validRawImdbId || '';
+const hasIndStream = Boolean(realImdbId);
+
 // Download & Telegram URLs
 const tgPostUrl = activeEp?.post_link || movie.telegram?.post_link || '';
-const directDlUrl = tgPostUrl || directVideoUrl || '#';
+const fastdlUrl = activeEp?.fastdl_url || movie.fastdl_url || (movie.qualities && movie.qualities[0] && movie.qualities[0].fastdl_url) || '';
+const directDlUrl = tgPostUrl || fastdlUrl || directVideoUrl || '#';
 const hasDirectStream = Boolean(directVideoUrl);
 
 const pageTitle = `Watch ${cleanTitle} Online Free - BollyHub`;
@@ -320,6 +328,84 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       object-fit: contain;
       width: 100%;
       height: 100%;
+    }
+    .server-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    .server-pills-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .server-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+    }
+    .srv-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .srv-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .srv-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #f59e0b;
+      color: #020617;
+      font-weight: 800;
+      box-shadow: 0 2px 12px rgba(245, 158, 11, 0.35);
+    }
+    .srv-pill .srv-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      font-weight: 700;
+    }
+    .srv-pill.active .srv-tag {
+      background: rgba(2, 6, 23, 0.22);
+      color: #020617;
+    }
+    #indstream-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 5;
+    }
+    #IndStreamPlayer, #IndStreamPlayer iframe {
+      width: 100% !important;
+      height: 100% !important;
+      position: absolute;
+      inset: 0;
+      border: 0;
     }
     .cinema-poster-hero {
       display: none;
@@ -919,9 +1005,44 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
+    <!-- Server Switcher Bar -->
+    <div class="server-switcher-bar">
+      <div class="server-pills-group">
+        <span class="server-label">Servers:</span>
+        {hasDirectStream && (
+          <button type="button" id="srv-direct" class="srv-pill active">
+            <span>Server 1 (Telegram Stream)</span>
+          </button>
+        )}
+        {hasIndStream && (
+          <button type="button" id="srv-indstream" class={`srv-pill ${!hasDirectStream ? 'active' : ''}`}>
+            <span>Server 2 (IndStream Cloud)</span>
+            <span class="srv-tag">Fast HD</span>
+          </button>
+        )}
+        <button type="button" id="srv-cinema" class={`srv-pill ${(!hasDirectStream && !hasIndStream) ? 'active' : ''}`}>
+          <span>Download / Telegram</span>
+        </button>
+      </div>
+      {(tgPostUrl || fastdlUrl) && (
+        <div class="server-pills-group">
+          {tgPostUrl && (
+            <a href={tgPostUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="padding: 6px 12px; font-size: 12px;">
+              Telegram File
+            </a>
+          )}
+          {fastdlUrl && (
+            <a href={fastdlUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="padding: 6px 12px; font-size: 12px; border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
+              FastDL Mirror
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
-      <div class="video-aspect-ratio" id="player-container" data-audio-streams={audioStreamsJson}>
+      <div class="video-aspect-ratio" id="player-container" data-audio-streams={audioStreamsJson} data-imdb-id={realImdbId}>
         <!-- Floating Quick Audio & Subtitle Switchers (Only shown when Dual Audio or Subtitles exist) -->
         {(hasDualAudio || hasSubtitles) && (
           <div class="player-overlay-pills">
@@ -961,10 +1082,15 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
           Your browser does not support the video tag.
         </video>
 
-        <!-- MODE 2: In-Page Interactive Poster Fallback -->
+        <!-- MODE 2: IndStream Zero-Bandwidth Cloud Player -->
+        <div id="indstream-wrap" class="cinema-media-element hidden">
+          <div id="IndStreamPlayer"></div>
+        </div>
+
+        <!-- MODE 3: In-Page Interactive Poster Fallback -->
         <div
           id="cinema-poster-player"
-          class={`cinema-media-element cinema-poster-hero ${!hasDirectStream ? 'active' : 'hidden'}`}
+          class={`cinema-media-element cinema-poster-hero ${(!hasDirectStream && !hasIndStream) ? 'active' : 'hidden'}`}
           style={`background: linear-gradient(to top, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.7)), url(${fastPoster}) center/cover no-repeat;`}
         >
           <div class="poster-player-content">
@@ -973,7 +1099,18 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
               <button class="btn-play-now" id="btn-play-in-page">
                 <span>▶️</span> Watch Now
               </button>
+              {tgPostUrl && (
+                <a href={tgPostUrl} target="_blank" rel="noopener noreferrer" class="btn-fastdl-link">
+                  Watch / Download on Telegram
+                </a>
+              )}
+              {fastdlUrl && (
+                <a href={fastdlUrl} target="_blank" rel="noopener noreferrer" class="btn-fastdl-link" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                  FastDL Direct Mirror
+                </a>
+              )}
             </div>
+            <p class="stream-note" style="margin-top: 10px;">Tip: Try Server 2 (IndStream Cloud) or use Telegram / FastDL links above.</p>
           </div>
         </div>
       </div>
@@ -1166,20 +1303,55 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     const btnLights = document.getElementById('btn-lights');
     const btnReload = document.getElementById('btn-reload');
     const srvDirect = document.getElementById('srv-direct');
+    const srvIndstream = document.getElementById('srv-indstream');
     const srvEarnvid = document.getElementById('srv-earnvid');
     const srvCinema = document.getElementById('srv-cinema');
     const videoEl = document.getElementById('cinema-video');
+    const indWrap = document.getElementById('indstream-wrap');
+    const indContainer = document.getElementById('IndStreamPlayer');
     const iframeEl = document.getElementById('cinema-iframe');
     const posterPlayer = document.getElementById('cinema-poster-player');
     const btnPlayInPage = document.getElementById('btn-play-in-page');
+    const containerImdbEl = document.getElementById('player-container');
+    const realImdbId = containerImdbEl?.getAttribute('data-imdb-id') || '';
+    let indStreamLoaded = false;
 
-    function switchServer(target) {
-      document.querySelectorAll('.lang-pill').forEach(btn => btn.classList.remove('active'));
+    function loadIndStream(forceReload = false) {
+      if (!realImdbId || !indContainer) return;
+      if (indStreamLoaded && !forceReload) return;
+      indStreamLoaded = true;
+      window.IndStreamPlayerConfigs = {
+        width: '100%',
+        height: '100%',
+        id: 'IndStreamPlayer',
+        src: realImdbId,
+        tr: false
+      };
+      if (forceReload) {
+        indContainer.innerHTML = '';
+        const oldScript = document.getElementById('indstream-player-js');
+        if (oldScript) oldScript.remove();
+      }
+      if (!document.getElementById('indstream-player-js')) {
+        const s = document.createElement('script');
+        s.id = 'indstream-player-js';
+        s.src = 'https://allmovieland.link/player.js?v=401';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+    }
+
+    function switchServer(target, isAutoFallback = false) {
+      document.querySelectorAll('.lang-pill, .srv-pill').forEach(btn => btn.classList.remove('active'));
 
       if (videoEl) {
         videoEl.classList.remove('active');
         videoEl.classList.add('hidden');
         try { videoEl.pause(); } catch (e) {}
+      }
+      if (indWrap) {
+        indWrap.classList.remove('active');
+        indWrap.classList.add('hidden');
       }
       if (iframeEl) {
         iframeEl.classList.remove('active');
@@ -1190,11 +1362,19 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
         posterPlayer.classList.add('hidden');
       }
 
-      if (target === 'direct' && videoEl) {
+      if (target === 'direct' && videoEl && (videoEl.getAttribute('src') || videoEl.currentSrc)) {
         srvDirect?.classList.add('active');
         videoEl.classList.remove('hidden');
         videoEl.classList.add('active');
         videoEl.play().catch(() => {});
+      } else if (target === 'indstream' && indWrap && realImdbId) {
+        srvIndstream?.classList.add('active');
+        indWrap.classList.remove('hidden');
+        indWrap.classList.add('active');
+        loadIndStream(false);
+        if (isAutoFallback) {
+          showToast('⚡', 'Auto-switched to IndStream Cloud Server');
+        }
       } else if (target === 'earnvid' && iframeEl) {
         srvEarnvid?.classList.add('active');
         iframeEl.classList.remove('hidden');
@@ -1210,20 +1390,46 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     }
 
     if (srvDirect) srvDirect.addEventListener('click', () => switchServer('direct'));
+    if (srvIndstream) srvIndstream.addEventListener('click', () => switchServer('indstream'));
     if (srvEarnvid) srvEarnvid.addEventListener('click', () => switchServer('earnvid'));
     if (srvCinema) srvCinema.addEventListener('click', () => switchServer('cinema'));
 
+    function handleDirectStreamFailure() {
+      if (videoEl && !videoEl.classList.contains('active')) return;
+      if (realImdbId && indWrap) {
+        switchServer('indstream', true);
+      } else {
+        switchServer('cinema', true);
+      }
+    }
+
+    if (videoEl) {
+      videoEl.addEventListener('error', handleDirectStreamFailure);
+      if (videoEl.error) {
+        handleDirectStreamFailure();
+      }
+    }
+    if ((!videoEl || !videoEl.getAttribute('src')) && realImdbId) {
+      switchServer('indstream', false);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event && event.data && typeof event.data === 'object' && event.data.event === 'error') {
+        if (indWrap && indWrap.classList.contains('active')) {
+          switchServer('cinema');
+          showToast('📥', 'IndStream unavailable — use Telegram or FastDL below');
+        }
+      }
+    });
+
     if (btnPlayInPage) {
       btnPlayInPage.addEventListener('click', () => {
-        if (videoEl && videoEl.src && videoEl.src.length > 5) {
+        if (realImdbId && indWrap) {
+          switchServer('indstream');
+        } else if (videoEl && videoEl.src && videoEl.src.length > 5) {
           switchServer('direct');
         } else if (iframeEl && iframeEl.getAttribute('data-src')) {
           switchServer('earnvid');
-        } else {
-          btnPlayInPage.innerHTML = '<span>⚡</span> In-Page Stream Connecting...';
-          setTimeout(() => {
-            btnPlayInPage.innerHTML = '<span>▶️</span> Playing Full HD';
-          }, 1000);
         }
       });
     }
@@ -1492,7 +1698,10 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
     // Reload Active Stream
     if (btnReload) {
       btnReload.addEventListener('click', () => {
-        if (videoEl && videoEl.classList.contains('active')) {
+        if (indWrap && indWrap.classList.contains('active')) {
+          loadIndStream(true);
+          showToast('🔄', 'Reloading IndStream Player...');
+        } else if (videoEl && videoEl.classList.contains('active')) {
           const t = videoEl.currentTime;
           videoEl.load();
           videoEl.currentTime = t;

@@ -387,6 +387,10 @@ def sync_movie_to_website_catalog(movie, msg_id, target_chat, direct_url=None, a
     try:
         with open(MOVIES_FILE, "w", encoding="utf-8") as f:
             json.dump(website_movies, f, indent=2, ensure_ascii=False)
+        public_movies_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(MOVIES_FILE))), "public", "data", "movies.json")
+        os.makedirs(os.path.dirname(public_movies_file), exist_ok=True)
+        with open(public_movies_file, "w", encoding="utf-8") as pf:
+            json.dump(website_movies, pf, indent=2, ensure_ascii=False)
         print(f"  ✅ Website catalog successfully updated! Total movies on website: {len(website_movies)}")
     except Exception as e:
         print(f"  ⚠️ Failed to save website catalog: {e}")

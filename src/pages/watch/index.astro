@@ -1,22 +1,27 @@
 ---
 // Redirect /watch?id=slug to clean /watch/[slug]/
+import moviesData from '../../../data/movies.json';
+const firstSlug = Array.isArray(moviesData) && moviesData.length > 0 && moviesData[0]?.slug
+  ? moviesData[0].slug
+  : '';
+const fallbackUrl = firstSlug ? `/watch/${encodeURIComponent(firstSlug)}/` : '/';
 ---
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
   <title>Redirecting to Watch - BollyHub</title>
-  <script is:inline>
+  <script is:inline define:vars={{ fallbackUrl }}>
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (id) {
       window.location.replace('/watch/' + encodeURIComponent(id) + '/');
     } else {
-      window.location.replace('/watch/leo-2023/');
+      window.location.replace(fallbackUrl);
     }
   </script>
 </head>
 <body>
-  <p>Redirecting to BollyHub Watch... <a href="/watch/leo-2023/">Click here if not redirected</a>.</p>
+  <p>Redirecting to BollyHub Watch... <a href={fallbackUrl}>Click here if not redirected</a>.</p>
 </body>
 </html>
