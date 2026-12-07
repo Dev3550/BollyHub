@@ -83,9 +83,8 @@ def infer_categories(text: str, is_series: bool, meta: dict | None = None, page_
     primary_lang = meta_lang.split(",")[0].strip() if meta_lang else ""
     primary_country = country.split(",")[0].strip() if country else ""
 
-    page_low = (page_html or "").lower()
-    is_vm_bollywood = "/bollywood-movies/" in page_low or "bollywood movies" in page_low[:8000]
-    is_vm_south = "/south-indian-" in page_low or "south indian hindi dubbed" in page_low[:8000]
+    is_vm_bollywood = "/bollywood-movies/" in low
+    is_vm_south = "/south-indian-" in low
 
     cats = []
     if is_series or re.search(r"\b(season\s*\d+|web\s*series|tv-show)\b", low):
@@ -231,7 +230,7 @@ def fetch_page_links(page_url: str, pattern: str) -> list[str]:
     return []
 
 
-def collect_all_candidates() -> tuple[list[str], list[str]]:
+def collect_all_candidates(include_series: bool = True, existing_slugs: set[str] | None = None) -> tuple[list[str], list[str]]:
     """Collect diverse web series and movie candidate URLs from Vegamovies and BollyFlix."""
     vm_pat = r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html'
     bf_pat = r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series|season)[^"\'\s<>]*/'
@@ -250,31 +249,65 @@ def collect_all_candidates() -> tuple[list[str], list[str]]:
         for p in range(1, 5)
     ]
 
-    movie_pages = (
-        ["https://vegamovies25.co.in/"]
-        + [f"https://vegamovies25.co.in/page/{p}/" for p in range(2, 14)]
-        + [f"https://vegamovies25.co.in/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
-        + [f"https://vegamovies25.co.in/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
-        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 7)]
+    bolly_pages = (
+        [f"https://vegamovies25.co.in/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 20)]
+        + [f"https://new1.bollyflix.tours/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
     )
-    bf_movie_pages = [
-        "https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/"
-        for p in range(1, 10)
-    ]
+    holly_pages = (
+        [f"https://vegamovies25.co.in/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 20)]
+        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 12)]
+        + [f"https://new1.bollyflix.tours/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
+    )
+    south_pages = (
+        [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/south-indian-dubbed-movies-download/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 16)]
+        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/dual-audio-hindi-telugu-movie/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 8)]
+        + [f"https://new1.bollyflix.tours/south-indian-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
+    )
+    general_pages = (
+        ["https://vegamovies25.co.in/"]
+        + [f"https://vegamovies25.co.in/page/{p}/" for p in range(2, 22)]
+        + ["https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/" for p in range(1, 16)]
+    )
 
-    series_urls = []
+    def gather_bucket(pages: list[str]) -> list[str]:
+        out = []
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            futs = [
+                pool.submit(fetch_page_links, u, bf_pat if "bollyflix.tours" in u else vm_pat)
+                for u in pages
+            ]
+            for fut in as_completed(futs):
+                out.extend(fut.result())
+        return list(dict.fromkeys(out))
+
+    series_urls = gather_bucket(series_pages + bf_series_pages) if include_series else []
+    bolly_urls = gather_bucket(bolly_pages)
+    holly_urls = gather_bucket(holly_pages)
+    south_urls = gather_bucket(south_pages)
+    gen_urls = gather_bucket(general_pages)
+
+    # Fast URL-level dedupe hint against existing slugs so we skip already-posted titles without HTTP fetches
+    slug_prefixes = set()
+    for s in (existing_slugs or set()):
+        parts = [p for p in s.split("-") if p and not re.match(r"^\d{4}$", p)]
+        if len(parts) >= 2:
+            slug_prefixes.add("-".join(parts[:3]))
+
+    def is_likely_new(url: str) -> bool:
+        path = url.rstrip("/").split("/")[-1].lower()
+        path = re.sub(r"^\d+-", "", path).replace(".html", "")
+        parts = [p for p in path.split("-") if p and not re.match(r"^\d{4}$", p)]
+        if len(parts) >= 2 and "-".join(parts[:3]) in slug_prefixes:
+            return False
+        return True
+
+    # Interleave Bollywood, Hollywood, South, and General so batches stay balanced
     movie_urls = []
-
-    with ThreadPoolExecutor(max_workers=10) as pool:
-        s_futs = [pool.submit(fetch_page_links, u, vm_pat) for u in series_pages]
-        s_futs += [pool.submit(fetch_page_links, u, bf_pat) for u in bf_series_pages]
-        m_futs = [pool.submit(fetch_page_links, u, vm_pat) for u in movie_pages]
-        m_futs += [pool.submit(fetch_page_links, u, bf_pat) for u in bf_movie_pages]
-
-        for fut in as_completed(s_futs):
-            series_urls.extend(fut.result())
-        for fut in as_completed(m_futs):
-            movie_urls.extend(fut.result())
+    max_len = max(len(bolly_urls), len(holly_urls), len(south_urls), len(gen_urls), 0)
+    for i in range(max_len):
+        for bucket in (south_urls, bolly_urls, holly_urls, gen_urls):
+            if i < len(bucket) and is_likely_new(bucket[i]):
+                movie_urls.append(bucket[i])
 
     return list(dict.fromkeys(series_urls)), list(dict.fromkeys(movie_urls))
 
@@ -526,12 +559,15 @@ def main():
         print(f"Checking {len(manual_urls)} candidate link(s) on HDVBPlayer...")
         total_added = process_pool(manual_urls, len(manual_urls), seen_tt, seen_slug, "MANUAL")
     else:
-        print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, Web Series)...")
-        series_urls, movie_urls = collect_all_candidates()
-        print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} movie candidates!")
-        added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES")
+        print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, South)...", flush=True)
+        series_urls, movie_urls = collect_all_candidates(
+            include_series=(args.series_count > 0),
+            existing_slugs=existing_slugs,
+        )
+        print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} fresh movie candidates!", flush=True)
+        added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES") if args.series_count > 0 else []
         remaining_movie_urls = [u for u in movie_urls if u not in set(series_urls)]
-        added_movies = process_pool(remaining_movie_urls, args.movies_count, seen_tt, seen_slug, "MOVIE")
+        added_movies = process_pool(remaining_movie_urls, args.movies_count, seen_tt, seen_slug, "MOVIE") if args.movies_count > 0 else []
         total_added = added_series + added_movies
 
     print(f"\nVerified total new playable posts: {len(total_added)}")
