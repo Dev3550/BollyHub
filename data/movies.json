@@ -1,5 +1,77 @@
 [
   {
+    "id": "society-of-the-snow-2024-multi-audio-hindi-english-spanish-movie",
+    "title": "Society of the Snow (2024) Multi Audio [Hindi-English-Spanish] Movie",
+    "slug": "society-of-the-snow-2024-multi-audio-hindi-english-spanish-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt16277242/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt16277242/img",
+    "imdb": {
+      "id": "tt1796603755",
+      "rating": "7.8",
+      "title": "Society of the Snow (2024) Multi Audio [Hindi-English-Spanish] Movie",
+      "director": "J.A. Bayona",
+      "cast": [
+        "Enzo Vogrincic",
+        "Agustín Pardella",
+        "Matías Recalt"
+      ],
+      "genres": "Adventure, Biography, Drama",
+      "summary": "The flight of a rugby team crashes on a glacier in the Andes. The few passengers who survive the crash find themselves in one of the world's toughest environments to survive."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 141,
+      "post_link": "https://t.me/c/4487173033/141",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+        "english": "https://bollyhub-streamer.onrender.com/stream/s67.mp4",
+        "audio3": "https://bollyhub-streamer.onrender.com/stream/s68.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+      "english": "https://bollyhub-streamer.onrender.com/stream/s67.mp4",
+      "audio3": "https://bollyhub-streamer.onrender.com/stream/s68.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ZFhETU5tK1phRndpdW5qVTFzdVJYM0cwRGpKT0ZtUVZQUFlBM2hRTG8vN2tLSjJ5RW13WjdxVTFMc0VWeEx5Sw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Society of the Snow (2024) [Hindi-English-Spanish] 720p [1.5GB]",
+        "file_id": "society-of-the-snow-2024-multi-audio-hindi-english-spanish-movie",
+        "filecode": "society-of-the-snow-2024-multi-audio-hindi-english-spanish-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/141.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/141.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/141"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ZFhETU5tK1phRndpdW5qVTFzdVJYM0cwRGpKT0ZtUVZQUFlBM2hRTG8vN2tLSjJ5RW13WjdxVTFMc0VWeEx5Sw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "vijeyta-2025-hindi-movie",
     "title": "Vijeyta (2025) Hindi Movie",
     "slug": "vijeyta-2025-hindi-movie",
