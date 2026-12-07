@@ -1,5 +1,73 @@
 [
   {
+    "id": "monkey-man-2024-hindi-hq-dub-movie",
+    "title": "Monkey Man (2024) Hindi (HQ Dub) Movie",
+    "slug": "monkey-man-2024-hindi-hq-dub-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt9214772/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt9214772/img",
+    "imdb": {
+      "id": "tt1796613525",
+      "rating": "6.8",
+      "title": "Monkey Man (2024) Hindi (HQ Dub) Movie",
+      "director": "Dev Patel",
+      "cast": [
+        "Dev Patel",
+        "Sharlto Copley",
+        "Pitobash"
+      ],
+      "genres": "Action, Crime, Thriller",
+      "summary": "An anonymous young man unleashes a campaign of vengeance against the corrupt leaders who murdered his mother and continue to systematically victimize the poor and powerless."
+    },
+    "telegram": {
+      "chat_id": "-1005967420430",
+      "message_id": 83,
+      "post_link": "https://t.me/c/5967420430/83",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4",
+      "channel_link": "https://t.me/+SQa3oZMjtbBmY2Vl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/s83.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/s83.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=N0VYRXVyYXdmbmhyVmxIMi90ZUxQUkxCWnpDVjBYSjdDZ3JJS0FJZUd3Zmw1SHNEMnVEVjFDTU5jQ2xnQTVUMw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Monkey Man (2024) Hindi (HQ Dub) 720p [1.1GB]",
+        "file_id": "monkey-man-2024-hindi-hq-dub-movie",
+        "filecode": "monkey-man-2024-hindi-hq-dub-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/s83.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/5967420430/83"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=N0VYRXVyYXdmbmhyVmxIMi90ZUxQUkxCWnpDVjBYSjdDZ3JJS0FJZUd3Zmw1SHNEMnVEVjFDTU5jQ2xnQTVUMw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
     "title": "Jana Nayagan (2026) Dual Audio {Hindi-Tamil} Movie",
     "slug": "jana-nayagan-2026-dual-audio-hindi-tamil-movie",
