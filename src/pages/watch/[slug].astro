@@ -1006,41 +1006,6 @@ const pageDescription = `Watch ${cleanTitle} online in High Definition with mult
       </div>
     </div>
 
-    <!-- Server Switcher Bar -->
-    <div class="server-switcher-bar">
-      <div class="server-pills-group">
-        <span class="server-label">Servers:</span>
-        {hasIndStream && (
-          <button type="button" id="srv-indstream" class="srv-pill active">
-            <span>Server 1 (HDVB Cloud Player)</span>
-            <span class="srv-tag">Instant HD</span>
-          </button>
-        )}
-        {hasDirectStream && (
-          <button type="button" id="srv-direct" class={`srv-pill ${!hasIndStream ? 'active' : ''}`}>
-            <span>Server 2 (Telegram Stream)</span>
-          </button>
-        )}
-        <button type="button" id="srv-cinema" class={`srv-pill ${(!hasDirectStream && !hasIndStream) ? 'active' : ''}`}>
-          <span>Download / Telegram</span>
-        </button>
-      </div>
-      {(tgPostUrl || fastdlUrl) && (
-        <div class="server-pills-group">
-          {tgPostUrl && (
-            <a href={tgPostUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="padding: 6px 12px; font-size: 12px;">
-              Telegram File
-            </a>
-          )}
-          {fastdlUrl && (
-            <a href={fastdlUrl} target="_blank" rel="noopener noreferrer" class="tool-btn" style="padding: 6px 12px; font-size: 12px; border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
-              FastDL Mirror
-            </a>
-          )}
-        </div>
-      )}
-    </div>
-
     <!-- Video Player Shell -->
     <div class="cinema-player-shell" id="cinema-shell">
       <div class="video-aspect-ratio" id="player-container" data-audio-streams={audioStreamsJson} data-imdb-id={realImdbId}>
