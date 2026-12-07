@@ -1,5 +1,73 @@
 [
   {
+    "id": "sarzameen-2025-hindi-movie",
+    "title": "Sarzameen (2025) Hindi Movie",
+    "slug": "sarzameen-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://live.metahub.space/poster/medium/tt23865942/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt23865942/img",
+    "imdb": {
+      "id": "tt1796609395",
+      "rating": "3.9",
+      "title": "Sarzameen (2025) Hindi Movie",
+      "director": "Kayoze Irani",
+      "cast": [
+        "Prithviraj Sukumaran",
+        "Kajol",
+        "Ibrahim Ali Khan"
+      ],
+      "genres": "Drama, Thriller, Action, Mystery",
+      "summary": "Set in Kashmir, the film follows an Indian Army officer who discovers that his estranged son has joined a militant group."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 145,
+      "post_link": "https://t.me/c/4487173033/145",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/145.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/145.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/145.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/145.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/145.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=V1VrTVVsZVlxYTFBK0oyazBYYW9xZXpiSjhna0dkbEl1Zzl1Nlh2S0I5dW4rcjF3UENMZHRYbUVyN3p3cUFkWg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Sarzameen (2025) Hindi 720p [1.1GB]",
+        "file_id": "sarzameen-2025-hindi-movie",
+        "filecode": "sarzameen-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/145.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/145.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/145.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/145"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=V1VrTVVsZVlxYTFBK0oyazBYYW9xZXpiSjhna0dkbEl1Zzl1Nlh2S0I5dW4rcjF3UENMZHRYbUVyN3p3cUFkWg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "argylle-2024-dual-audio-hindi-english-movie",
     "title": "Argylle (2024) Dual Audio {Hindi-English} Movie",
     "slug": "argylle-2024-dual-audio-hindi-english-movie",
