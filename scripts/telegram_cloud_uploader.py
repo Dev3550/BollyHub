@@ -2337,6 +2337,7 @@ async def main():
     parser.add_argument("--daily-limit", type=int, default=35, help="Max total auto uploads per day IST (Default: 35 = 5 Main + 30 Storage)")
     parser.add_argument("--main-limit", type=int, default=5, help="Max showcase uploads to Main Channel per day IST (Default: 5)")
     parser.add_argument("--storage-limit", type=int, default=30, help="Max archive uploads to Storage Channel per day IST (Default: 30)")
+    parser.add_argument("--main-only", action="store_true", help="Upload only to Main Channel (skip Storage & Trailer channels)")
     parser.add_argument("--dump-candidates", help="Internal low-RAM helper: dump top candidate pool JSON and exit")
     args = parser.parse_args()
 
@@ -2418,7 +2419,8 @@ async def main():
     except ValueError:
         pass
 
-    trailer_chat = args.trailer_chat or TRAILER_CHAT_ID
+    main_only_mode = bool(args.main_only or (args.scheduled and args.storage_limit <= 0))
+    trailer_chat = None if main_only_mode else (args.trailer_chat or TRAILER_CHAT_ID)
     try:
         if trailer_chat and (str(trailer_chat).startswith("-100") or str(trailer_chat).startswith("-")):
             trailer_chat = int(trailer_chat)
@@ -2837,7 +2839,7 @@ async def main():
                 }
 
                 # 4B & 5B. Upload EVERY additional language track (English/Tamil/Telugu/Kannada/etc.) as Single-Track MP4 into Storage Channel!
-                extra_target_chat = int(STORAGE_CHAT_ID) if STORAGE_CHAT_ID else trailer_chat
+                extra_target_chat = None if main_only_mode else (int(STORAGE_CHAT_ID) if STORAGE_CHAT_ID else trailer_chat)
                 extra_prefix = "s" if STORAGE_CHAT_ID else "t"
                 extra_posted_notes = []
                 if ffmpeg_exe and len(ordered_tracks) >= 2 and extra_target_chat:
