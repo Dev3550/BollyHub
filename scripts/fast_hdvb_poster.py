@@ -220,9 +220,24 @@ def pick_best_poster(tt_id: str, fallback_img: str) -> tuple[str, str]:
     return poster, metahub_bg
 
 
+def resolve_vegamovies_base() -> str:
+    """Detect current live Vegamovies domain (e.g. vegamovies27.co.in)."""
+    for seed in ("https://vegamovies27.co.in/", "https://vegamovies25.co.in/"):
+        try:
+            r = requests.get(seed, headers=HEADERS, timeout=6)
+            if r.status_code == 200:
+                m = re.search(r"https://vegamovies\d*\.co\.in", r.text)
+                if m:
+                    return m.group(0)
+                return seed.rstrip("/")
+        except Exception:
+            continue
+    return "https://vegamovies27.co.in"
+
+
 def fetch_page_links(page_url: str, pattern: str) -> list[str]:
     try:
-        r = requests.get(page_url, headers=HEADERS, timeout=10)
+        r = requests.get(page_url, headers=HEADERS, timeout=6)
         if r.status_code == 200:
             return re.findall(pattern, r.text)
     except Exception:
@@ -232,41 +247,49 @@ def fetch_page_links(page_url: str, pattern: str) -> list[str]:
 
 def collect_all_candidates(include_series: bool = True, existing_slugs: set[str] | None = None) -> tuple[list[str], list[str]]:
     """Collect diverse web series and movie candidate URLs from Vegamovies and BollyFlix."""
-    vm_pat = r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html'
+    vm_base = resolve_vegamovies_base()
+    vm_pat = r'https://vegamovies\d*\.co\.in/\d+-[^"\'\s<>]+\.html'
     bf_pat = r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series|season)[^"\'\s<>]*/'
 
+    # Quick probe whether BollyFlix mirror responds fast right now
+    bf_alive = False
+    try:
+        bf_alive = requests.head("https://new1.bollyflix.tours/", headers=HEADERS, timeout=4).status_code == 200
+    except Exception:
+        bf_alive = False
+
     series_pages = (
-        ["https://vegamovies25.co.in/tv-shows/web-series-hindi/"]
-        + [f"https://vegamovies25.co.in/tv-shows/web-series-hindi/page/{p}/" for p in range(2, 7)]
-        + ["https://vegamovies25.co.in/tv-shows/hindi-dubbed-tv-shows/"]
-        + [f"https://vegamovies25.co.in/tv-shows/hindi-dubbed-tv-shows/page/{p}/" for p in range(2, 7)]
-        + ["https://vegamovies25.co.in/tv-shows/"]
-        + [f"https://vegamovies25.co.in/tv-shows/page/{p}/" for p in range(2, 5)]
+        [f"{vm_base}/tv-shows/web-series-hindi/"]
+        + [f"{vm_base}/tv-shows/web-series-hindi/page/{p}/" for p in range(2, 7)]
+        + [f"{vm_base}/tv-shows/hindi-dubbed-tv-shows/"]
+        + [f"{vm_base}/tv-shows/hindi-dubbed-tv-shows/page/{p}/" for p in range(2, 7)]
+        + [f"{vm_base}/tv-shows/"]
+        + [f"{vm_base}/tv-shows/page/{p}/" for p in range(2, 5)]
     )
     bf_series_pages = [
         f"https://new1.bollyflix.tours/web-series/{cat}/" + (f"page/{p}/" if p > 1 else "")
         for cat in ("netflix", "amazon-prime-video", "hotstar", "hindi-dubbed-web-series")
         for p in range(1, 5)
-    ]
+    ] if bf_alive else []
 
     bolly_pages = (
-        [f"https://vegamovies25.co.in/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 20)]
-        + [f"https://new1.bollyflix.tours/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
+        [f"{vm_base}/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 22)]
+        + ([f"https://new1.bollyflix.tours/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     holly_pages = (
-        [f"https://vegamovies25.co.in/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 20)]
-        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 12)]
-        + [f"https://new1.bollyflix.tours/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
+        [f"{vm_base}/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 22)]
+        + [f"{vm_base}/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 14)]
+        + ([f"https://new1.bollyflix.tours/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     south_pages = (
-        [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/south-indian-dubbed-movies-download/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 16)]
-        + [f"https://vegamovies25.co.in/dual-audio-hindi-english-movies/dual-audio-hindi-telugu-movie/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 8)]
-        + [f"https://new1.bollyflix.tours/south-indian-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)]
+        [f"{vm_base}/dual-audio-hindi-english-movies/south-indian-dubbed-movies-download/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 18)]
+        + [f"{vm_base}/dual-audio-hindi-english-movies/dual-audio-hindi-telugu-movie/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
+        + ([f"https://new1.bollyflix.tours/south-indian-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     general_pages = (
-        ["https://vegamovies25.co.in/"]
-        + [f"https://vegamovies25.co.in/page/{p}/" for p in range(2, 22)]
-        + ["https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/" for p in range(1, 16)]
+        [f"{vm_base}/"]
+        + [f"{vm_base}/page/{p}/" for p in range(2, 24)]
+        + (["https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/" for p in range(1, 14)] if bf_alive else [])
     )
 
     def gather_bucket(pages: list[str]) -> list[str]:
@@ -490,9 +513,10 @@ def search_manual_candidates(query: str) -> list[str]:
     """Search Vegamovies and BollyFlix by movie/series name."""
     q = quote_plus((query or "").strip())
     urls = []
-    vm_pat = r'https://vegamovies25\.co\.in/\d+-[^"\'\s<>]+\.html'
+    vm_base = resolve_vegamovies_base()
+    vm_pat = r'https://vegamovies\d*\.co\.in/\d+-[^"\'\s<>]+\.html'
     bf_pat = r'https://new1\.bollyflix\.tours/[a-z0-9-]+-(?:movie|hindi|dual-audio|web-series|season)[^"\'\s<>]*/'
-    urls.extend(fetch_page_links(f"https://vegamovies25.co.in/index.php?do=search&subaction=search&story={q}", vm_pat)[:6])
+    urls.extend(fetch_page_links(f"{vm_base}/index.php?do=search&subaction=search&story={q}", vm_pat)[:6])
     urls.extend(fetch_page_links(f"https://new1.bollyflix.tours/?s={q}", bf_pat)[:6])
     return list(dict.fromkeys(urls))
 
