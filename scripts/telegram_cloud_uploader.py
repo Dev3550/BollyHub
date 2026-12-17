@@ -14,6 +14,7 @@ import json
 import time
 import re
 import gc
+import hashlib
 import random
 import argparse
 import asyncio
@@ -94,22 +95,126 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 MOVIES_FILE = DATA_DIR / "movies.json"
 LINKS_FILE = DATA_DIR / "bollyflix_categorized_download_links.json"
 POSTED_FILE = DATA_DIR / "telegram_cloud_uploaded.json"
+TG_POSTED_LOG_FILE = DATA_DIR / "telegram-posted.json"
 SKIPPED_FILE = DATA_DIR / "telegram_cloud_skipped.json"
 LARGE_DEFERRED_FILE = DATA_DIR / "telegram_large_deferred.json"
 DAILY_STATS_FILE = DATA_DIR / "daily_upload_stats.json"
 LAST_DOWNLOAD_DEFERRED = False
 DEFAULT_THUMB = DATA_DIR / "default_thumb.jpg"
 
+_TG_STATE_CACHE = None
+
+def normalize_movie_key(title: str, year: str = "") -> str:
+    """Canonical dedup key stripping edition/audio/quality clutter so duplicate slugs never repeat."""
+    t = re.sub(r"\(\d{4}\)", " ", str(title or "").lower())
+    t = re.sub(r"[-_]+", " ", t)
+    t = re.sub(
+        r"\b(19\d{2}|20\d{2}|download|dual\s*audio|multi\s*audio|hindi\s*dubbed|hindi\s*hq\s*dub|hq\s*dub|hindi|english|tamil|telugu|malayalam|kannada|punjabi|marathi|bengali|dubbed|full\s*movie|movie|extended\s*version|directors?\s*cut|theatrical\s*cut|uncut|unrated|remastered|imax|480p|540p|720p|1080p|2160p|4k|hd|web\s*dl|webrip|hdrip|bluray|esub|esubs)\b",
+        " ",
+        t,
+    )
+    t = re.sub(r"[^a-z0-9]+", "", t)
+    y = str(year or "").strip()
+    if y and not re.match(r"^(19|20)\d{2}$", y):
+        y = ""
+    return f"{t}:{y}" if (t and y) else t
+
+def _hash10(text: str) -> str:
+    return hashlib.sha1(str(text or "").encode("utf-8")).hexdigest()[:10]
+
+def load_telegram_state(force_refresh: bool = False) -> dict:
+    """Reads persistent pinned state (BH_STATE_V1) from STORAGE_CHAT_ID via Bot API so repeats/quota never reset even if Git push fails."""
+    global _TG_STATE_CACHE
+    if _TG_STATE_CACHE is not None and not force_refresh:
+        return _TG_STATE_CACHE
+    state = {"msg_id": None, "date": "", "main_count": 0, "hashes": []}
+    if not BOT_TOKEN or not STORAGE_CHAT_ID:
+        _TG_STATE_CACHE = state
+        return state
+    try:
+        r = requests.get(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
+            params={"chat_id": str(STORAGE_CHAT_ID)},
+            timeout=6,
+        )
+        data = r.json() if r.status_code == 200 else {}
+        pm = (data.get("result") or {}).get("pinned_message") or {}
+        txt = str(pm.get("text") or "").strip()
+        if txt.startswith("BH_STATE_V1|"):
+            parts = txt.split("|")
+            state["msg_id"] = pm.get("message_id")
+            for p in parts[1:]:
+                if p.startswith("DATE="):
+                    state["date"] = p[5:].strip()
+                elif p.startswith("MAIN="):
+                    try:
+                        state["main_count"] = int(p[5:].strip())
+                    except Exception:
+                        pass
+                elif p:
+                    state["hashes"] = [h.strip() for h in p.split(",") if h.strip()]
+    except Exception:
+        pass
+    _TG_STATE_CACHE = state
+    return state
+
+def save_telegram_state(slug: str, title: str, year: str, today_str: str, main_count: int):
+    """Updates pinned BH_STATE_V1 message in STORAGE_CHAT_ID with latest uploaded hashes & today's IST count."""
+    global _TG_STATE_CACHE
+    if not BOT_TOKEN or not STORAGE_CHAT_ID:
+        return
+    try:
+        state = load_telegram_state(force_refresh=True)
+        hashes = list(state.get("hashes") or [])
+        nkey = normalize_movie_key(title, year)
+        for cand in (slug, nkey):
+            if cand:
+                h = _hash10(cand)
+                if h not in hashes:
+                    hashes.append(h)
+        hashes = hashes[-300:]
+        eff_main = main_count
+        if state.get("date") == today_str:
+            eff_main = max(main_count, int(state.get("main_count") or 0))
+        text = f"BH_STATE_V1|DATE={today_str}|MAIN={eff_main}|{','.join(hashes)}"
+        if state.get("msg_id"):
+            er = requests.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/editMessageText",
+                json={"chat_id": str(STORAGE_CHAT_ID), "message_id": int(state["msg_id"]), "text": text},
+                timeout=8,
+            )
+            if er.status_code == 200 and er.json().get("ok"):
+                _TG_STATE_CACHE = {"msg_id": state["msg_id"], "date": today_str, "main_count": eff_main, "hashes": hashes}
+                return
+        sr = requests.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+            json={"chat_id": str(STORAGE_CHAT_ID), "text": text, "disable_notification": True},
+            timeout=8,
+        )
+        sdata = sr.json() if sr.status_code == 200 else {}
+        new_mid = (sdata.get("result") or {}).get("message_id")
+        if new_mid:
+            requests.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/pinChatMessage",
+                json={"chat_id": str(STORAGE_CHAT_ID), "message_id": int(new_mid), "disable_notification": True},
+                timeout=8,
+            )
+            _TG_STATE_CACHE = {"msg_id": new_mid, "date": today_str, "main_count": eff_main, "hashes": hashes}
+    except Exception:
+        pass
+
 def get_today_ist():
     return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
 
 def load_daily_stats():
     today = get_today_ist()
+    data = {"date": today, "count": 0, "auto_count": 0, "manual_count": 0, "main_count": 0, "storage_count": 0}
     if DAILY_STATS_FILE.exists():
         try:
             with open(DAILY_STATS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if data.get("date") == today:
+                loaded = json.load(f)
+            if loaded.get("date") == today:
+                data = loaded
                 if "auto_count" not in data:
                     data["auto_count"] = int(data.get("count", 0))
                 if "manual_count" not in data:
@@ -118,10 +223,14 @@ def load_daily_stats():
                     data["main_count"] = int(data["auto_count"])
                 if "storage_count" not in data:
                     data["storage_count"] = 0
-                return data
         except Exception:
             pass
-    return {"date": today, "count": 0, "auto_count": 0, "manual_count": 0, "main_count": 0, "storage_count": 0}
+    tg_state = load_telegram_state()
+    if tg_state.get("date") == today and int(tg_state.get("main_count") or 0) > int(data.get("main_count") or 0):
+        data["main_count"] = int(tg_state["main_count"])
+        data["auto_count"] = int(data["main_count"]) + int(data.get("storage_count") or 0)
+        data["count"] = int(data["auto_count"]) + int(data.get("manual_count") or 0)
+    return data
 
 def increment_daily_stats(is_scheduled: bool = False, channel_role: str = "main"):
     stats = load_daily_stats()
@@ -147,20 +256,30 @@ BROWSER_HEADERS = {
 }
 
 def load_posted():
+    merged = set()
+    for pfile in (POSTED_FILE, TG_POSTED_LOG_FILE):
+        if pfile.exists():
+            try:
+                with open(pfile, "r", encoding="utf-8") as f:
+                    items = json.load(f)
+                if isinstance(items, list):
+                    merged.update(str(x).strip() for x in items if x)
+            except Exception:
+                pass
+    return merged
+
+def save_posted(slug):
+    posted = set()
     if POSTED_FILE.exists():
         try:
             with open(POSTED_FILE, "r", encoding="utf-8") as f:
-                return set(json.load(f))
+                posted = set(json.load(f))
         except Exception:
             pass
-    return set()
-
-def save_posted(slug):
-    posted = load_posted()
     posted.add(slug)
     POSTED_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(POSTED_FILE, "w", encoding="utf-8") as f:
-        json.dump(list(posted), f, indent=2)
+        json.dump(sorted(list(posted)), f, indent=2)
 
 def load_skipped():
     if SKIPPED_FILE.exists():
@@ -1094,29 +1213,49 @@ def smart_search_and_resolve_movie(raw_input, all_movies):
 def load_all_categorized_movies():
     """
     Loads all movies from bollyflix_categorized_download_links.json.
-    1. EXCLUDES movies already on the website (movies.json).
-    2. STRICTLY filters Hollywood for Dual Audio / Hindi content only!
+    1. EXCLUDES movies already on the website (movies.json) or Telegram history (files + pinned state) by BOTH slug AND normalized title key.
+    2. STRICTLY filters Hollywood/South for Dual Audio / Hindi content only!
     3. SORTS all categories by year descending (2026, 2025, 2024 newest first!).
     """
     website_slugs = set()
+    excluded_norm_keys = set()
     enrich_map = {}
     if MOVIES_FILE.exists():
         try:
             with open(MOVIES_FILE, "r", encoding="utf-8") as f:
                 for m in json.load(f):
                     s = m.get("slug") or m.get("id") or ""
+                    y = str(m.get("release_year") or "")
                     if s:
                         website_slugs.add(s)
                         enrich_map[s] = m
-                    t = m.get("title", "").lower()
+                        n_s = normalize_movie_key(s, y)
+                        if n_s:
+                            excluded_norm_keys.add(n_s)
+                    raw_t = m.get("title", "")
+                    t = raw_t.lower()
                     if t:
                         website_slugs.add(t)
                         enrich_map[t] = m
+                        n_t = normalize_movie_key(raw_t, y)
+                        if n_t:
+                            excluded_norm_keys.add(n_t)
         except Exception:
             pass
 
+    posted_all = load_posted()
+    for ps in posted_all:
+        website_slugs.add(ps)
+        ym = re.search(r"\b(19\d{2}|20\d{2})\b", ps)
+        n_ps = normalize_movie_key(ps, ym.group(1) if ym else "")
+        if n_ps:
+            excluded_norm_keys.add(n_ps)
+
+    tg_hashes = set(load_telegram_state().get("hashes") or [])
+
     categories = {"Bollywood": [], "South Hindi Dubbed": [], "Hollywood": []}
     seen_slugs = set()
+    seen_norm_keys = set()
 
     if LINKS_FILE.exists():
         with open(LINKS_FILE, "r", encoding="utf-8") as f:
@@ -1136,11 +1275,7 @@ def load_all_categorized_movies():
                 if not movie_id or not fastdl:
                     continue
 
-                if movie_id in seen_slugs:
-                    continue
-
-                # STRICT RULE: Skip if already on the website!
-                if movie_id in website_slugs:
+                if movie_id in seen_slugs or movie_id in website_slugs:
                     continue
 
                 raw_title = item.get("title", "")
@@ -1151,7 +1286,10 @@ def load_all_categorized_movies():
                     if "hindi" not in title_lower:
                         continue
 
-                seen_slugs.add(movie_id)
+                # STRICT FILTER: Ensure quality is strictly 720p HD (reject any 480p)
+                q_label = item.get("qualityName", "")
+                if "480p" in q_label.lower():
+                    continue
 
                 year_str = item.get("year", "")
                 year_num = parse_year_num(raw_title, year_str)
@@ -1159,10 +1297,15 @@ def load_all_categorized_movies():
                 clean_title = re.sub(r'^Download\s+', '', raw_title, flags=re.IGNORECASE)
                 clean_title = re.split(r'\s+(?:480p|720p|1080p|2160p|WEB-DL|HDRip|BluRay|HDTC|Pre-DVDRip|Full Movie)', clean_title, flags=re.IGNORECASE)[0].strip()
 
-                # STRICT FILTER: Ensure quality is strictly 720p HD (reject any 480p)
-                q_label = item.get("qualityName", "")
-                if "480p" in q_label.lower():
+                nkey = normalize_movie_key(clean_title or movie_id, str(year_num) if year_num > 1900 else "")
+                if nkey and (nkey in excluded_norm_keys or nkey in seen_norm_keys):
                     continue
+                if _hash10(movie_id) in tg_hashes or (nkey and _hash10(nkey) in tg_hashes):
+                    continue
+
+                seen_slugs.add(movie_id)
+                if nkey:
+                    seen_norm_keys.add(nkey)
 
                 enriched = enrich_map.get(movie_id) or enrich_map.get(clean_title.lower()) or {}
 
@@ -1188,7 +1331,9 @@ def load_all_categorized_movies():
         pass
     enrich_map.clear()
     website_slugs.clear()
+    excluded_norm_keys.clear()
     seen_slugs.clear()
+    seen_norm_keys.clear()
     free_unused_ram()
 
     # Sort each category: LATEST RELEASES FIRST (2026 -> 2025 -> 2024...)
@@ -2256,25 +2401,15 @@ async def post_official_trailer_to_promo(client, trailer_chat, main_chat, main_m
             except Exception: pass
 
 def interleave_latest_and_mid(items):
-    """Mixes latest releases (top slice) with mid-catalog movies (middle slice) so every batch has both."""
-    if len(items) <= 6:
-        return list(items)
-    top_cut = min(30, max(5, len(items) // 5))
-    latest = list(items[:top_cut])
-    mid_start = top_cut
-    mid_end = max(mid_start + 1, (len(items) * 4) // 5)
-    mid = list(items[mid_start:mid_end])
-    rest = list(items[mid_end:])
-    random.shuffle(mid)
-    mixed = []
-    max_len = max(len(latest), len(mid))
-    for i in range(max_len):
-        if i < len(latest):
-            mixed.append(latest[i])
-        if i < len(mid):
-            mixed.append(mid[i])
-    mixed.extend(rest)
-    return mixed
+    """Prioritizes NEW releases (2026 -> 2025 -> 2024) with light variety inside the same year; older movies only as fallback."""
+    recent_2026 = [m for m in items if int(m.get("year_num") or 0) >= 2026]
+    recent_2025 = [m for m in items if int(m.get("year_num") or 0) == 2025]
+    recent_2024 = [m for m in items if int(m.get("year_num") or 0) == 2024]
+    older = [m for m in items if int(m.get("year_num") or 0) < 2024]
+    random.shuffle(recent_2026)
+    random.shuffle(recent_2025)
+    random.shuffle(recent_2024)
+    return recent_2026 + recent_2025 + recent_2024 + older
 
 def build_balanced_candidate_pool(bolly_candidates, south_candidates, holly_candidates):
     """
@@ -2561,6 +2696,14 @@ async def main():
         category = movie.get("category")
         fastdl_url = movie.get("fastdlUrl") or movie.get("fastdlPagesUrl")
 
+        if not args.slug:
+            live_posted = load_posted()
+            live_tg_hashes = set(load_telegram_state().get("hashes") or [])
+            nkey_chk = normalize_movie_key(title or slug, str(year or ""))
+            if slug in live_posted or _hash10(slug) in live_tg_hashes or (nkey_chk and _hash10(nkey_chk) in live_tg_hashes):
+                print(f"  ⏭️ Duplicate guard caught already-posted movie: {title} ({slug}). Skipping...")
+                continue
+
         print(f"\n[Attempt {attempt_count} | Goal: {successful_uploads}/{target_limit}] [{category} - {year}] {title} ({slug})")
 
         if not fastdl_url:
@@ -2833,6 +2976,11 @@ async def main():
             if msg_id:
                 save_posted(slug)
                 auto_total, today_total = increment_daily_stats(is_scheduled=bool(args.scheduled and not args.slug), channel_role=active_role)
+                try:
+                    cur_stats = load_daily_stats()
+                    save_telegram_state(slug, title, str(year or ""), get_today_ist(), int(cur_stats.get("main_count") or 0))
+                except Exception:
+                    pass
 
                 audio_streams_map = {
                     primary_lang_key: f"https://bollyhub-streamer.onrender.com/stream/{active_prefix}{msg_id}.mp4"

@@ -34,6 +34,13 @@ def slugify(text: str) -> str:
     return re.sub(r"-{2,}", "-", s)[:90].strip("-")
 
 
+def normalize_title_key(title: str, year: str = "") -> str:
+    t = re.sub(r"\(\d{4}\)", " ", (title or "").lower())
+    t = re.sub(r"\b(season\s*\d+|s\d{1,2}|dual\s*audio|multi\s*audio|hindi\s*dubbed|hindi|english|tamil|telugu|malayalam|kannada|full\s*movie|movie|extended\s*version|directors?\s*cut|uncut|unrated|hd|480p|720p|1080p|2160p|4k|web-?dl|hdrip|bluray)\b", " ", t)
+    t = re.sub(r"[^a-z0-9]+", "", t)
+    return f"{t}:{year}" if year else t
+
+
 def clean_post_title(raw: str, url: str = "") -> tuple[str, str, bool]:
     """Return (clean_title, year, is_series) cleanly formatted without scraper clutter."""
     t = html.unescape(raw or "").strip()
@@ -221,18 +228,25 @@ def pick_best_poster(tt_id: str, fallback_img: str) -> tuple[str, str]:
 
 
 def resolve_vegamovies_base() -> str:
-    """Detect current live Vegamovies domain (e.g. vegamovies27.co.in)."""
-    for seed in ("https://vegamovies27.co.in/", "https://vegamovies25.co.in/"):
+    """Detect current live Vegamovies domain (e.g. vegamovies31.co.in)."""
+    for seed in (
+        "https://vegamovies31.co.in/",
+        "https://vegamovies32.co.in/",
+        "https://vegamovies30.co.in/",
+        "https://vegamovies26.co.in/",
+        "https://vegamovies27.co.in/",
+        "https://vegamovies25.co.in/",
+    ):
         try:
-            r = requests.get(seed, headers=HEADERS, timeout=6)
+            r = requests.get(seed, headers=HEADERS, timeout=4)
             if r.status_code == 200:
                 m = re.search(r"https://vegamovies\d*\.co\.in", r.text)
                 if m:
                     return m.group(0)
-                return seed.rstrip("/")
+                return r.url.rstrip("/")
         except Exception:
             continue
-    return "https://vegamovies27.co.in"
+    return "https://vegamovies31.co.in"
 
 
 def fetch_page_links(page_url: str, pattern: str) -> list[str]:
@@ -254,17 +268,17 @@ def collect_all_candidates(include_series: bool = True, existing_slugs: set[str]
     # Quick probe whether BollyFlix mirror responds fast right now
     bf_alive = False
     try:
-        bf_alive = requests.head("https://new1.bollyflix.tours/", headers=HEADERS, timeout=4).status_code == 200
+        bf_alive = requests.head("https://new1.bollyflix.tours/", headers=HEADERS, timeout=2).status_code == 200
     except Exception:
         bf_alive = False
 
     series_pages = (
         [f"{vm_base}/tv-shows/web-series-hindi/"]
-        + [f"{vm_base}/tv-shows/web-series-hindi/page/{p}/" for p in range(2, 7)]
+        + [f"{vm_base}/tv-shows/web-series-hindi/page/{p}/" for p in range(2, 16)]
         + [f"{vm_base}/tv-shows/hindi-dubbed-tv-shows/"]
-        + [f"{vm_base}/tv-shows/hindi-dubbed-tv-shows/page/{p}/" for p in range(2, 7)]
+        + [f"{vm_base}/tv-shows/hindi-dubbed-tv-shows/page/{p}/" for p in range(2, 16)]
         + [f"{vm_base}/tv-shows/"]
-        + [f"{vm_base}/tv-shows/page/{p}/" for p in range(2, 5)]
+        + [f"{vm_base}/tv-shows/page/{p}/" for p in range(2, 12)]
     )
     bf_series_pages = [
         f"https://new1.bollyflix.tours/web-series/{cat}/" + (f"page/{p}/" if p > 1 else "")
@@ -273,22 +287,22 @@ def collect_all_candidates(include_series: bool = True, existing_slugs: set[str]
     ] if bf_alive else []
 
     bolly_pages = (
-        [f"{vm_base}/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 22)]
+        [f"{vm_base}/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 36)]
         + ([f"https://new1.bollyflix.tours/bollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     holly_pages = (
-        [f"{vm_base}/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 22)]
-        + [f"{vm_base}/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 14)]
+        [f"{vm_base}/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 36)]
+        + [f"{vm_base}/dual-audio-hindi-english-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 22)]
         + ([f"https://new1.bollyflix.tours/hollywood-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     south_pages = (
-        [f"{vm_base}/dual-audio-hindi-english-movies/south-indian-dubbed-movies-download/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 18)]
-        + [f"{vm_base}/dual-audio-hindi-english-movies/dual-audio-hindi-telugu-movie/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 9)]
+        [f"{vm_base}/dual-audio-hindi-english-movies/south-indian-dubbed-movies-download/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 28)]
+        + [f"{vm_base}/dual-audio-hindi-english-movies/dual-audio-hindi-telugu-movie/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 14)]
         + ([f"https://new1.bollyflix.tours/south-indian-movies/" + (f"page/{p}/" if p > 1 else "") for p in range(1, 10)] if bf_alive else [])
     )
     general_pages = (
         [f"{vm_base}/"]
-        + [f"{vm_base}/page/{p}/" for p in range(2, 24)]
+        + [f"{vm_base}/page/{p}/" for p in range(2, 36)]
         + (["https://new1.bollyflix.tours/" if p == 1 else f"https://new1.bollyflix.tours/page/{p}/" for p in range(1, 14)] if bf_alive else [])
     )
 
@@ -445,7 +459,7 @@ def scrape_and_verify_candidate(url: str) -> dict | None:
     }
 
 
-def process_pool(urls: list[str], target: int, seen_tt: set[str], seen_slug: set[str], label: str) -> list[dict]:
+def process_pool(urls: list[str], target: int, seen_tt: set[str], seen_slug: set[str], label: str, seen_norm: set[str] | None = None) -> list[dict]:
     added = []
     batch_size = 24
     idx = 0
@@ -462,10 +476,13 @@ def process_pool(urls: list[str], target: int, seen_tt: set[str], seen_slug: set
                     continue
                 tt_id = res["imdb"]["id"]
                 slug = res["slug"]
-                if tt_id in seen_tt or slug in seen_slug:
+                nkey = normalize_title_key(res.get("title", ""), res.get("release_year", ""))
+                if tt_id in seen_tt or slug in seen_slug or (seen_norm is not None and nkey and nkey in seen_norm):
                     continue
                 seen_tt.add(tt_id)
                 seen_slug.add(slug)
+                if seen_norm is not None and nkey:
+                    seen_norm.add(nkey)
                 added.append(res)
                 print(f"  [{label} {len(added)}/{target}] OK {tt_id} -> {res['title']} ({res['categories'][0]})")
     return added
@@ -570,6 +587,7 @@ def main():
 
     seen_tt = set(existing_imdb)
     seen_slug = set(existing_slugs)
+    seen_norm = {normalize_title_key(m.get("title", ""), str(m.get("release_year") or "")) for m in existing_movies if m.get("title")}
 
     if args.url or args.name:
         manual_urls = list(args.url or [])
@@ -581,7 +599,7 @@ def main():
             print("No matching movie/series URLs found.")
             return
         print(f"Checking {len(manual_urls)} candidate link(s) on HDVBPlayer...")
-        total_added = process_pool(manual_urls, len(manual_urls), seen_tt, seen_slug, "MANUAL")
+        total_added = process_pool(manual_urls, len(manual_urls), seen_tt, seen_slug, "MANUAL", seen_norm=seen_norm)
     else:
         print("Collecting candidate URLs across Vegamovies + BollyFlix (Bollywood, Hollywood, South)...", flush=True)
         series_urls, movie_urls = collect_all_candidates(
@@ -589,9 +607,9 @@ def main():
             existing_slugs=existing_slugs,
         )
         print(f"Found {len(series_urls)} web-series candidates and {len(movie_urls)} fresh movie candidates!", flush=True)
-        added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES") if args.series_count > 0 else []
+        added_series = process_pool(series_urls, args.series_count, seen_tt, seen_slug, "SERIES", seen_norm=seen_norm) if args.series_count > 0 else []
         remaining_movie_urls = [u for u in movie_urls if u not in set(series_urls)]
-        added_movies = process_pool(remaining_movie_urls, args.movies_count, seen_tt, seen_slug, "MOVIE") if args.movies_count > 0 else []
+        added_movies = process_pool(remaining_movie_urls, args.movies_count, seen_tt, seen_slug, "MOVIE", seen_norm=seen_norm) if args.movies_count > 0 else []
         total_added = added_series + added_movies
 
     print(f"\nVerified total new playable posts: {len(total_added)}")
