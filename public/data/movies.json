@@ -1,5 +1,73 @@
 [
   {
+    "id": "param-sundari-2025-hindi-movie",
+    "title": "Param Sundari (2025) Hindi Movie",
+    "slug": "param-sundari-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt33996113/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt33996113/img",
+    "imdb": {
+      "id": "tt1797542709",
+      "rating": "5.0",
+      "title": "Param Sundari (2025) Hindi Movie",
+      "director": "Tushar Jalota",
+      "cast": [
+        "Sidharth Malhotra",
+        "Janhvi Kapoor",
+        "Manjot Singh"
+      ],
+      "genres": "Romance",
+      "summary": "In Kerala's picturesque backwaters, a North Indian and South Indian find unexpected love. Their cultural differences spark a hilarious and chaotic romance, full of twists and turns. Two diverse worlds collide in a heartwarming story."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 231,
+      "post_link": "https://t.me/c/4487173033/231",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/231.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/231.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/231.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/231.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/231.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=ODc4Q0tpbk0xRXlZRXlTSTBGbjJlZm55bDIzVWhXNW1XWVB5a1dvRDZPV2ZlelNUSXdLV1NkdmpEOHNTb0ZRSw==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Param Sundari (2025) Hindi 720p (10bit) [700MB]",
+        "file_id": "param-sundari-2025-hindi-movie",
+        "filecode": "param-sundari-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/231.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/231.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/231.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/231"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=ODc4Q0tpbk0xRXlZRXlTSTBGbjJlZm55bDIzVWhXNW1XWVB5a1dvRDZPV2ZlelNUSXdLV1NkdmpEOHNTb0ZRSw==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "120-bahadur-2025-hindi-movie",
     "title": "120 Bahadur (2025) Hindi Movie",
     "slug": "120-bahadur-2025-hindi-movie",
