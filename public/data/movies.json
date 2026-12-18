@@ -1,5 +1,73 @@
 [
   {
+    "id": "ordinary-angels-2024-dual-audio-hindi-english-movie",
+    "title": "Ordinary Angels (2024) Dual Audio {Hindi-English} Movie",
+    "slug": "ordinary-angels-2024-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt4996328/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt4996328/img",
+    "imdb": {
+      "id": "tt1797564377",
+      "rating": "7.4",
+      "title": "Ordinary Angels (2024) Dual Audio {Hindi-English} Movie",
+      "director": "Jon Gunn",
+      "cast": [
+        "Hilary Swank",
+        "Alan Ritchson",
+        "Emily Mitchell"
+      ],
+      "genres": "Biography, Drama",
+      "summary": "Inspired by the incredible true story of a hairdresser who single-handedly rallies an entire community to help a widowed father save the life of his critically ill young daughter."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 238,
+      "post_link": "https://t.me/c/4487173033/238",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/238.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/238.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/238.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/238.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/238.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=V2FvREwrYkRYRkowdjBOQThxa0FDbkxmNXFneGwycC9seDJkaDJXNGJkeWRaa3J4VFkzQ0F5RlptTXFFQVZsNQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Ordinary Angels (2024) {Hindi-English} 720p [1.1GB]",
+        "file_id": "ordinary-angels-2024-dual-audio-hindi-english-movie",
+        "filecode": "ordinary-angels-2024-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/238.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/238.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/238.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/238"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=V2FvREwrYkRYRkowdjBOQThxa0FDbkxmNXFneGwycC9seDJkaDJXNGJkeWRaa3J4VFkzQ0F5RlptTXFFQVZsNQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
     "title": "Mahendragiri Vaaraahi (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
