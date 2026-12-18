@@ -1,5 +1,73 @@
 [
   {
+    "id": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
+    "title": "Mahendragiri Vaaraahi (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt30050236/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt30050236/img",
+    "imdb": {
+      "id": "tt1797560817",
+      "rating": "7.3",
+      "title": "Mahendragiri Vaaraahi (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Santosh Jagarlapudi",
+      "cast": [
+        "Sumanth",
+        "Meenakshi Goswami",
+        "Aishwarya Rajesh"
+      ],
+      "genres": "Fantasy, Thriller, Mystery",
+      "summary": "Siddharth, an atheist and skeptic, is drawn into a mysterious journey surrounding the ancient Varahi temple at Mahendragiri. As he uncovers secrets connected to the sacred site, he is forced to confront forces beyond his understanding, challenging his beliefs and changing his perception of faith, destiny, and the supernatural."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 237,
+      "post_link": "https://t.me/c/4487173033/237",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/237.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/237.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/237.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/237.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/237.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=dGJtWFlFNjZOcUlkRDczK1hUQmNXNTE4UzgxUGdaWXRVQVEzY09oL1pVWWN4ZXF5TXU5eitZbjRGMUhlY3NUNA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Mahendragiri Vaaraahi (2026) {Hindi-Telugu} 720p HEVC [850MB]",
+        "file_id": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "mahendragiri-vaaraahi-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/237.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/237.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/237.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/237"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=dGJtWFlFNjZOcUlkRDczK1hUQmNXNTE4UzgxUGdaWXRVQVEzY09oL1pVWWN4ZXF5TXU5eitZbjRGMUhlY3NUNA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "unbroken-the-unmukt-chand-story-2025-hindi-movie",
     "title": "Unbroken: The Unmukt Chand Story (2025) Hindi Movie",
     "slug": "unbroken-the-unmukt-chand-story-2025-hindi-movie",
