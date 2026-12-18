@@ -1,5 +1,73 @@
 [
   {
+    "id": "bethlehem-kudumba-unit-2026-dual-audio-hindi-malayalam-movie",
+    "title": "Bethlehem Kudumba Unit (2026) Dual Audio {Hindi-Malayalam} Movie",
+    "slug": "bethlehem-kudumba-unit-2026-dual-audio-hindi-malayalam-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://images.metahub.space/poster/medium/tt37535100/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt37535100/img",
+    "imdb": {
+      "id": "tt1797555000",
+      "rating": "7.5",
+      "title": "Bethlehem Kudumba Unit (2026) Dual Audio {Hindi-Malayalam} Movie",
+      "director": "Girish A.D.",
+      "cast": [
+        "Mamitha Baiju",
+        "Nivin Pauly",
+        "Sangeeth Prathap"
+      ],
+      "genres": "Comedy, Drama, Romance",
+      "summary": "Follows a couple with a significant age difference as they navigate their romantic relationship."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 235,
+      "post_link": "https://t.me/c/4487173033/235",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/235.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/235.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/235.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/235.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/235.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=N1ZLSkJWdG92aWhFMFprVGIxOCtzRDVuOFRyQkRtS092WnJ3anY3MXRBU2dERE0xMGE2ckNOOUlTUnVCS0x4cg==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Bethlehem Kudumba Unit (2026) {Hindi-Malayalam} 720p HEVC [850MB]",
+        "file_id": "bethlehem-kudumba-unit-2026-dual-audio-hindi-malayalam-movie",
+        "filecode": "bethlehem-kudumba-unit-2026-dual-audio-hindi-malayalam-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/235.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/235.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/235.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/235"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=N1ZLSkJWdG92aWhFMFprVGIxOCtzRDVuOFRyQkRtS092WnJ3anY3MXRBU2dERE0xMGE2ckNOOUlTUnVCS0x4cg==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "godzilla-x-kong-the-new-empire-2024-dual-audio-hindi-english-movie",
     "title": "Godzilla x Kong: The New Empire (2024) Dual Audio [Hindi-English] Movie",
     "slug": "godzilla-x-kong-the-new-empire-2024-dual-audio-hindi-english-movie",
