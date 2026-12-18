@@ -1,5 +1,73 @@
 [
   {
+    "id": "nikita-roy-2025-hindi-movie",
+    "title": "Nikita Roy (2025) Hindi Movie",
+    "slug": "nikita-roy-2025-hindi-movie",
+    "categories": [
+      "BOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2025",
+    "poster_url": "https://images.metahub.space/poster/medium/tt18939362/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt18939362/img",
+    "imdb": {
+      "id": "tt1797567257",
+      "rating": "5.4",
+      "title": "Nikita Roy (2025) Hindi Movie",
+      "director": "Kussh Sinha",
+      "cast": [
+        "Arjun Rampal",
+        "Paresh Rawal",
+        "Sonakshi Sinha"
+      ],
+      "genres": "Horror, Mystery",
+      "summary": "A skeptical author-investigator who debunks supernatural claims faces a case that challenges her rational beliefs and scientific worldview."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 239,
+      "post_link": "https://t.me/c/4487173033/239",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/239.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/239.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/239.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/239.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/239.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=WHVNeTY3SDZ2cUozMmE1RHBFOGgyeTk1cld3N0JVM1QzT2R6a0I5b1g1MEVPbkxIM1lSWm8yOCtUZ3FJbk9CbQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Nikita Roy (2025) Hindi 720p (10bit) [660MB]",
+        "file_id": "nikita-roy-2025-hindi-movie",
+        "filecode": "nikita-roy-2025-hindi-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/239.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/239.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/239.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/239"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=WHVNeTY3SDZ2cUozMmE1RHBFOGgyeTk1cld3N0JVM1QzT2R6a0I5b1g1MEVPbkxIM1lSWm8yOCtUZ3FJbk9CbQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "ordinary-angels-2024-dual-audio-hindi-english-movie",
     "title": "Ordinary Angels (2024) Dual Audio {Hindi-English} Movie",
     "slug": "ordinary-angels-2024-dual-audio-hindi-english-movie",
