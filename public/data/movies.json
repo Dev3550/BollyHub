@@ -1,5 +1,73 @@
 [
   {
+    "id": "sonic-the-hedgehog-3-2024-dual-audio-hindi-english-movie",
+    "title": "Sonic the Hedgehog 3 (2024) Dual Audio [Hindi-English] Movie",
+    "slug": "sonic-the-hedgehog-3-2024-dual-audio-hindi-english-movie",
+    "categories": [
+      "HOLLYWOOD",
+      "HD MOVIES"
+    ],
+    "release_year": "2024",
+    "poster_url": "https://images.metahub.space/poster/medium/tt18259086/img",
+    "backdrop_url": "https://images.metahub.space/background/medium/tt18259086/img",
+    "imdb": {
+      "id": "tt1797573683",
+      "rating": "6.9",
+      "title": "Sonic the Hedgehog 3 (2024) Dual Audio [Hindi-English] Movie",
+      "director": "Jeff Fowler",
+      "cast": [
+        "Jim Carrey",
+        "Ben Schwartz",
+        "Keanu Reeves"
+      ],
+      "genres": "Action, Adventure, Comedy",
+      "summary": "Sonic, Knuckles, and Tails reunite against a powerful new adversary, Shadow, a mysterious villain with powers unlike anything they have faced before. With their abilities outmatched, Team Sonic must seek out an unlikely alliance."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 241,
+      "post_link": "https://t.me/c/4487173033/241",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/241.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/241.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/241.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/241.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/241.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=TnNZeHczR0FkVWRlRTl4SU0vcVZnRXoyNlJsalVyVVU3b0wvRXoxRWVKaVFWcjVFMG14ZkZFOVJENmZUdzZHOA==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Sonic the Hedgehog 3 (2024) [Hindi-English] 720p [1.1GB]",
+        "file_id": "sonic-the-hedgehog-3-2024-dual-audio-hindi-english-movie",
+        "filecode": "sonic-the-hedgehog-3-2024-dual-audio-hindi-english-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/241.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/241.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/241.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/241"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=TnNZeHczR0FkVWRlRTl4SU0vcVZnRXoyNlJsalVyVVU3b0wvRXoxRWVKaVFWcjVFMG14ZkZFOVJENmZUdzZHOA==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "vadala-2026-dual-audio-hindi-telugu-movie",
     "title": "Vadala (2026) Dual Audio {Hindi-Telugu} Movie",
     "slug": "vadala-2026-dual-audio-hindi-telugu-movie",
