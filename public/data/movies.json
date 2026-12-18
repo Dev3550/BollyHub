@@ -1,5 +1,73 @@
 [
   {
+    "id": "vadala-2026-dual-audio-hindi-telugu-movie",
+    "title": "Vadala (2026) Dual Audio {Hindi-Telugu} Movie",
+    "slug": "vadala-2026-dual-audio-hindi-telugu-movie",
+    "categories": [
+      "SOUTH HINDI DUBBED",
+      "HD MOVIES"
+    ],
+    "release_year": "2026",
+    "poster_url": "https://live.metahub.space/poster/medium/tt41874413/img",
+    "backdrop_url": "https://live.metahub.space/background/medium/tt41874413/img",
+    "imdb": {
+      "id": "tt1797570139",
+      "rating": "3.9",
+      "title": "Vadala (2026) Dual Audio {Hindi-Telugu} Movie",
+      "director": "Vamsi Krishna Akella",
+      "cast": [
+        "Jagapati Babu",
+        "Laya",
+        "Hrithika Srinivas"
+      ],
+      "genres": "Drama, Thriller",
+      "summary": "A seemingly perfect couple's life takes an unsettling turn when an unexpected presence enters their world. What begins as admiration slowly spirals into emotional chaos, blurring the lines between love, attachment, and obsession."
+    },
+    "telegram": {
+      "chat_id": "-1004487173033",
+      "message_id": 240,
+      "post_link": "https://t.me/c/4487173033/240",
+      "stream_url": "https://bollyhub-streamer.onrender.com/stream/240.mp4",
+      "channel_link": "https://t.me/+mu3upENk3GFmZTFl",
+      "audio_streams": {
+        "hindi": "https://bollyhub-streamer.onrender.com/stream/240.mp4"
+      }
+    },
+    "canplay": 1,
+    "direct_url": "https://bollyhub-streamer.onrender.com/stream/240.mp4",
+    "stream_url": "https://bollyhub-streamer.onrender.com/stream/240.mp4",
+    "audio_streams": {
+      "hindi": "https://bollyhub-streamer.onrender.com/stream/240.mp4"
+    },
+    "has_dual_audio": true,
+    "has_subtitles": true,
+    "fastdl_url": "https://dl.fastdlserver.site/?id=SkJVdThJZVFvUUVNdGRnVThISFl6WGxyWWgycUJ0YW1wbktvNnpEeElLVU01b24yTjBtd3dJQWZGYkNBWEt5ZQ==&type=file",
+    "qualities": [
+      {
+        "quality_name": "Vadala (2026) {Hindi-Telugu} 720p HEVC [620MB]",
+        "file_id": "vadala-2026-dual-audio-hindi-telugu-movie",
+        "filecode": "vadala-2026-dual-audio-hindi-telugu-movie",
+        "direct_url": "https://bollyhub-streamer.onrender.com/stream/240.mp4",
+        "stream_url": "https://bollyhub-streamer.onrender.com/stream/240.mp4",
+        "embed_url": "",
+        "mirrors": [
+          {
+            "provider": "BollyHub Telegram Cloud Stream (Permanent No-Expiry)",
+            "url": "https://bollyhub-streamer.onrender.com/stream/240.mp4"
+          },
+          {
+            "provider": "Telegram Cloud HD Stream (Optional App Link)",
+            "url": "https://t.me/c/4487173033/240"
+          },
+          {
+            "provider": "BollyHub FastDL Direct Download",
+            "url": "https://dl.fastdlserver.site/?id=SkJVdThJZVFvUUVNdGRnVThISFl6WGxyWWgycUJ0YW1wbktvNnpEeElLVU01b24yTjBtd3dJQWZGYkNBWEt5ZQ==&type=file"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "nikita-roy-2025-hindi-movie",
     "title": "Nikita Roy (2025) Hindi Movie",
     "slug": "nikita-roy-2025-hindi-movie",
